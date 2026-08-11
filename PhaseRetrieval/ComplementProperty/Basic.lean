@@ -1,4 +1,5 @@
 import PhaseRetrieval.Basic
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 /-!
 # Complement property
@@ -17,6 +18,13 @@ variable [InnerProductSpace 𝕜 H]
 variable [CompleteSpace H]
 variable {I : Type*}
 
+
+/-- A family has the complement property if every subset or its complement densely spans the
+space. -/
+def HasComplementProperty (Φ : I → H) : Prop :=
+  ∀ (S : Set I),
+    Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' S)) = ⊤ ∨
+    Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
 
 omit [CompleteSpace H] in
 private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : IsFrame (𝕜 := 𝕜) Φ)

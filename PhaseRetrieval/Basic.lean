@@ -1,15 +1,11 @@
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Normed.Lp.lpSpace
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Topology.Bases
-import Mathlib.Data.Complex.Basic
 
 /-!
 # Basic definitions for phase retrieval
 
-Definitions of frames, phase equivalence, phase retrieval, and the complement property in
-real or complex Hilbert spaces.
+Definitions of frames, analysis operators, phase equivalence, phase retrieval,
+and phase distance in Hilbert spaces.
 -/
 
 open scoped InnerProductSpace
@@ -113,12 +109,5 @@ def DoesPhaseRetrieval (Φ : I → H) : Prop :=
 any phase equivalent vector. -/
 noncomputable def phaseDistance (f g : H) : ℝ :=
   sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f - α • g‖}
-
-/-- A family has the complement property if every subset or its complement densely spans the
-space. -/
-def HasComplementProperty (Φ : I → H) : Prop :=
-  ∀ (S : Set I),
-    Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' S)) = ⊤ ∨
-    Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
 
 end PhaseRetrieval
