@@ -1,0 +1,98 @@
+import PhaseRetrieval.Basic
+
+/-!
+# Complement property
+
+The complement property and its relationship with phase retrieval in Hilbert spaces.
+-/
+
+open scoped InnerProductSpace
+
+namespace PhaseRetrieval
+
+variable {𝕜 H : Type*}
+variable [RCLike 𝕜]
+variable [NormedAddCommGroup H]
+variable [InnerProductSpace 𝕜 H]
+variable [CompleteSpace H]
+variable {I : Type*}
+
+
+omit [CompleteSpace H] in
+private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : IsFrame (𝕜 := 𝕜) Φ)
+    {f : H} (hf : ∀ n : I, ⟪f, Φ n⟫_𝕜 = 0) : f = 0 := by
+  obtain ⟨A, _, hA, _, h_lower, _⟩ := h_frame
+  have h_bound := h_lower f
+  have h_sum : ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 = 0 := by simp [hf]
+  rw [h_sum] at h_bound
+  have h_norm : ‖f‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖f‖]
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
+
+/-- A frame that does phase retrieval has the complement property. -/
+theorem hasComplementProperty_of_doesPhaseRetrieval
+    {Φ : I → H} (h_frame : IsFrame (𝕜 := 𝕜) Φ) (h_phase : DoesPhaseRetrieval (𝕜 := 𝕜) Φ) :
+    HasComplementProperty (𝕜 := 𝕜) Φ := by
+  intro S
+  by_contra h_complement
+  push Not at h_complement
+  have h_left_ne_bot : (Submodule.span 𝕜 (Φ '' S))ᗮ ≠ ⊥ := by
+    intro h
+    apply h_complement.1
+    exact Submodule.topologicalClosure_eq_top_iff.mpr h
+  have h_right_ne_bot : (Submodule.span 𝕜 (Φ '' (Sᶜ)))ᗮ ≠ ⊥ := by
+    intro h
+    apply h_complement.2
+    exact Submodule.topologicalClosure_eq_top_iff.mpr h
+  obtain ⟨f, hf, hf_ne_zero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h_left_ne_bot
+  obtain ⟨g, hg, hg_ne_zero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h_right_ne_bot
+  have hf_inner : ∀ n ∈ S, ⟪f, Φ n⟫_𝕜 = 0 := by
+    intro n hn
+    exact (Submodule.mem_orthogonal' _ _).mp hf _
+      (Submodule.subset_span ⟨n, hn, rfl⟩)
+  have hg_inner : ∀ n ∈ Sᶜ, ⟪g, Φ n⟫_𝕜 = 0 := by
+    intro n hn
+    exact (Submodule.mem_orthogonal' _ _).mp hg _
+      (Submodule.subset_span ⟨n, hn, rfl⟩)
+  have h_not_smul : ∀ a : 𝕜, f ≠ a • g := by
+    intro a hfg
+    apply hf_ne_zero
+    apply eq_zero_of_forall_inner_eq_zero h_frame
+    intro n
+    by_cases hn : n ∈ S
+    · exact hf_inner n hn
+    · rw [hfg]
+      simp [inner_smul_left, hg_inner n hn]
+  have h_measurements : ∀ n : I, ‖⟪f + g, Φ n⟫_𝕜‖ = ‖⟪f - g, Φ n⟫_𝕜‖ := by
+    intro n
+    by_cases hn : n ∈ S
+    · simp [inner_add_left, inner_sub_left, hf_inner n hn]
+    · have hn' : n ∈ Sᶜ := hn
+      simp [inner_add_left, inner_sub_left, hg_inner n hn']
+  obtain ⟨a, ha, hfg⟩ := h_phase (f + g) (f - g) h_measurements
+  have ha_ne_one : a ≠ 1 := by
+    intro ha
+    apply hg_ne_zero
+    have hfg' := hfg
+    rw [ha] at hfg'
+    have hneg : g = -g := by
+      apply add_left_cancel (a := f)
+      simpa [sub_eq_add_neg, add_assoc] using hfg'
+    have hsum : g + g = 0 := by
+      calc
+        g + g = g + -g := congrArg (g + ·) hneg
+        _ = 0 := add_neg_cancel _
+    have htwo : (2 : 𝕜) • g = 0 := by simpa [two_smul] using hsum
+    exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)
+  have h_linear : (1 - a) • f = (-(1 + a)) • g := by
+    calc
+      (1 - a) • f = (f + g) - a • f - g := by module
+      _ = (a • (f - g)) - a • f - g := by rw [hfg]
+      _ = (-(1 + a)) • g := by module
+  have h_scalar_ne_zero : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm ha_ne_one)
+  apply h_not_smul ((1 - a)⁻¹ * (-(1 + a)))
+  calc
+    f = (1 - a)⁻¹ • ((1 - a) • f) := by
+      rw [← mul_smul, inv_mul_cancel₀ h_scalar_ne_zero, one_smul]
+    _ = ((1 - a)⁻¹ * (-(1 + a))) • g := by rw [h_linear, ← mul_smul]
+
+end PhaseRetrieval
