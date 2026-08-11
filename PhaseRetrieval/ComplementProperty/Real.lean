@@ -72,4 +72,15 @@ theorem doesPhaseRetrieval_of_hasComplementProperty {Φ : I → H}
     apply h_add_ne_zero
     simpa [h_bot] using h_add_orthogonal
 
+/-- A frame in a real Hilbert space does phase retrieval if and only if it has the
+complement property. -/
+theorem doesPhaseRetrieval_iff_hasComplementProperty {Φ : I → H}
+    (h_frame : IsFrame (𝕜 := ℝ) Φ) :
+    DoesPhaseRetrieval (𝕜 := ℝ) Φ ↔ HasComplementProperty (𝕜 := ℝ) Φ := by
+  have forwards : DoesPhaseRetrieval (𝕜 := ℝ) Φ → HasComplementProperty (𝕜 := ℝ) Φ :=
+    hasComplementProperty_of_doesPhaseRetrieval h_frame
+  have backwards : HasComplementProperty (𝕜 := ℝ) Φ → DoesPhaseRetrieval (𝕜 := ℝ) Φ :=
+    doesPhaseRetrieval_of_hasComplementProperty
+  exact Iff.intro forwards backwards
+
 end PhaseRetrieval
