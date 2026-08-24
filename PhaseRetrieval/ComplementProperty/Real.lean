@@ -31,8 +31,9 @@ private lemma mem_orthogonal_span_of_forall_inner_eq_zero {s : Set H} {f : H}
     simpa [inner_smul_right] using congrArg (a * ·) hx
 
 /-- A family with the complement property does phase retrieval over the real scalar field. -/
-theorem doesPhaseRetrieval_of_hasComplementProperty {Φ : I → H}
-    (h_complement : HasComplementProperty (𝕜 := ℝ) Φ) : DoesPhaseRetrieval (𝕜 := ℝ) Φ := by
+theorem does_phase_retrieval_of_has_complement_property {Φ : I → H}
+    (h_complement : has_complement_property (𝕜 := ℝ) Φ) :
+    does_phase_retrieval (𝕜 := ℝ) Φ := by
   intro f g h_measurements
   by_contra h_phase
   let S : Set I := {n | ⟪f, Φ n⟫_ℝ = ⟪g, Φ n⟫_ℝ}
@@ -74,13 +75,13 @@ theorem doesPhaseRetrieval_of_hasComplementProperty {Φ : I → H}
 
 /-- A frame in a real Hilbert space does phase retrieval if and only if it has the
 complement property. -/
-theorem doesPhaseRetrieval_iff_hasComplementProperty {Φ : I → H}
-    (h_frame : IsFrame (𝕜 := ℝ) Φ) :
-    DoesPhaseRetrieval (𝕜 := ℝ) Φ ↔ HasComplementProperty (𝕜 := ℝ) Φ := by
-  have forwards : DoesPhaseRetrieval (𝕜 := ℝ) Φ → HasComplementProperty (𝕜 := ℝ) Φ :=
-    hasComplementProperty_of_doesPhaseRetrieval h_frame
-  have backwards : HasComplementProperty (𝕜 := ℝ) Φ → DoesPhaseRetrieval (𝕜 := ℝ) Φ :=
-    doesPhaseRetrieval_of_hasComplementProperty
+theorem does_phase_retrieval_iff_has_complement_property {Φ : I → H}
+    (h_frame : is_frame (𝕜 := ℝ) Φ) :
+    does_phase_retrieval (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ := by
+  have forwards : does_phase_retrieval (𝕜 := ℝ) Φ → has_complement_property (𝕜 := ℝ) Φ :=
+    has_complement_property_of_does_phase_retrieval h_frame
+  have backwards : has_complement_property (𝕜 := ℝ) Φ → does_phase_retrieval (𝕜 := ℝ) Φ :=
+    does_phase_retrieval_of_has_complement_property
   exact Iff.intro forwards backwards
 
 end PhaseRetrieval

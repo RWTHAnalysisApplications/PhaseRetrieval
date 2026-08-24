@@ -21,13 +21,13 @@ variable {I : Type*}
 
 /-- A family has the complement property if every subset or its complement densely spans the
 space. -/
-def HasComplementProperty (Φ : I → H) : Prop :=
+def has_complement_property (Φ : I → H) : Prop :=
   ∀ (S : Set I),
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' S)) = ⊤ ∨
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
 
 omit [CompleteSpace H] in
-private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : IsFrame (𝕜 := 𝕜) Φ)
+private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : is_frame (𝕜 := 𝕜) Φ)
     {f : H} (hf : ∀ n : I, ⟪f, Φ n⟫_𝕜 = 0) : f = 0 := by
   obtain ⟨A, _, hA, _, h_lower, _⟩ := h_frame
   have h_bound := h_lower f
@@ -37,9 +37,10 @@ private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : IsFrame 
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
 
 /-- A frame that does phase retrieval has the complement property. -/
-theorem hasComplementProperty_of_doesPhaseRetrieval
-    {Φ : I → H} (h_frame : IsFrame (𝕜 := 𝕜) Φ) (h_phase : DoesPhaseRetrieval (𝕜 := 𝕜) Φ) :
-    HasComplementProperty (𝕜 := 𝕜) Φ := by
+theorem has_complement_property_of_does_phase_retrieval
+    {Φ : I → H} (h_frame : is_frame (𝕜 := 𝕜) Φ)
+    (h_phase : does_phase_retrieval (𝕜 := 𝕜) Φ) :
+    has_complement_property (𝕜 := 𝕜) Φ := by
   intro S
   by_contra h_complement
   push Not at h_complement

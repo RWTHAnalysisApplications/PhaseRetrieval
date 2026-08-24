@@ -19,6 +19,7 @@ with a few library-specific additions noted inline.
 | Functions returning a value (non-`Prop`) | `lowerCamelCase` | `toFun` |
 | Functions whose name is derived from a type | named like the type | `vectorLatticeOfFoo` |
 | `UpperCamelCase` embedded in `snake_case` | convert to `lowerCamelCase` | `map_natCast` |
+| `lowerCamelCase` embedded in `snake_case` | keep name `lowerCamelCase` | `map_natCast` |
 | Acronyms | treated as a single word | `Ne` not `NE` |
 
 File names use `UpperCamelCase` (e.g. `Basic.lean`, `PhaseRetrieval.lean`).

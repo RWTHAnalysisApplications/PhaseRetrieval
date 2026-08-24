@@ -50,7 +50,7 @@ private lemma norm_one_sub_sq_add_norm_one_add_sq (α : 𝕜) (hα : ‖α‖ = 
   simp
   nlinarith
 
-private lemma tsum_outside_Icc_eq (a : ℕ → ℝ) (ha : Summable a) {N m : ℕ} (hNm : N < m) :
+private lemma tsum_outside_icc_eq (a : ℕ → ℝ) (ha : Summable a) {N m : ℕ} (hNm : N < m) :
     (∑' n : {n : ℕ // n ∉ Finset.Icc (N + 1) m}, a n) =
       ∑ n ∈ Finset.range (N + 1), a n + ∑' n : {n : ℕ // m < n}, a n := by
   change (∑' n : ((↑(Finset.Icc (N + 1) m) : Set ℕ)ᶜ : Set ℕ), a n) = _
@@ -75,7 +75,7 @@ private lemma tsum_outside_Icc_eq (a : ℕ → ℝ) (ha : Summable a) {N m : ℕ
 interval starting at that initial index has arbitrarily small total squared
 correlation with the frame vectors indexed outside that finite interval. -/
 lemma exists_frame_vector_with_small_correlation_outside_interval
-    (Φ : ℕ → H) (hΦ : IsFrame (𝕜 := 𝕜) Φ)
+    (Φ : ℕ → H) (hΦ : is_frame (𝕜 := 𝕜) Φ)
     (ε : ℝ) (hε : 0 < ε) (N : ℕ) :
     ∃ k > N, ∃ m > k,
       (∑' n : {n : ℕ // n ∉ Finset.Icc (N + 1) m}, ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2) < ε := by
@@ -154,19 +154,19 @@ lemma exists_frame_vector_with_small_correlation_outside_interval
     rw [← e.tsum_eq (fun n ↦ a n)] at htail_range
     exact htail_range
   refine ⟨k, hkN, m, hkm, ?_⟩
-  rw [tsum_outside_Icc_eq a ha (hkN.trans hkm)]
+  rw [tsum_outside_icc_eq a ha (hkN.trans hkm)]
   linarith
 
 /-- In an infinite-dimensional Hilbert space, frame magnitude measurements cannot be
 uniformly stable when the frame-vector norms are uniformly bounded below. -/
 theorem exists_phase_separated_vectors_with_close_measurements
     (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {A B c : ℝ}
-    (hΦ : IsFrameWithBounds (𝕜 := 𝕜) A B Φ)
+    (hΦ : is_frame_with_bounds (𝕜 := 𝕜) A B Φ)
     (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
     ∀ δ > 0, ∃ f g : H,
       1 ≤ phaseDistance (𝕜 := 𝕜) f g ∧
-      ‖magnitudeAnalysisOperator Φ hΦ.upperFrameBound f -
-        magnitudeAnalysisOperator Φ hΦ.upperFrameBound g‖ < δ := by
+      ‖magnitudeAnalysisOperator Φ hΦ.upper_frame_bound f -
+        magnitudeAnalysisOperator Φ hΦ.upper_frame_bound g‖ < δ := by
   classical
   intro δ hδ
   have hc0 : c ≠ 0 := ne_of_gt hc
@@ -217,8 +217,8 @@ theorem exists_phase_separated_vectors_with_close_measurements
       nlinarith [norm_nonneg (f - α • g)]
   · let q : ℕ → ℝ := fun n ↦
       (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2
-    let x := magnitudeAnalysisOperator Φ hΦ.upperFrameBound f -
-      magnitudeAnalysisOperator Φ hΦ.upperFrameBound g
+    let x := magnitudeAnalysisOperator Φ hΦ.upper_frame_bound f -
+      magnitudeAnalysisOperator Φ hΦ.upper_frame_bound g
     have hq_summable : Summable q := by
       have hx := (lp.memℓp x).summable (by norm_num)
       exact hx.congr fun n ↦ by
@@ -226,7 +226,7 @@ theorem exists_phase_separated_vectors_with_close_measurements
         simp [q, Real.norm_eq_abs, sq_abs]
     have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := by
       simpa [x, q] using
-        norm_magnitudeAnalysisOperator_sub_sq_eq_tsum Φ hΦ.upperFrameBound f g
+        norm_magnitudeAnalysisOperator_sub_sq_eq_tsum Φ hΦ.upper_frame_bound f g
     have hψ_inner (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : ⟪ψ, Φ n⟫_𝕜 = 0 := by
       rw [inner_eq_zero_symm]
       apply hψ_orth
@@ -260,7 +260,7 @@ theorem exists_phase_separated_vectors_with_close_measurements
           ring
     have hcorr_summable : Summable (fun n : {n : ℕ // n ∉ Finset.Icc 1 m} ↦
         ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2) :=
-      (hΦ.upperFrameBound.summable (Φ k)).subtype _
+      (hΦ.upper_frame_bound.summable (Φ k)).subtype _
     have hsum_le : (∑' n : ℕ, q n) ≤
         4 * ‖Φ k‖⁻¹ ^ 2 *
           ∑' n : {n : ℕ // n ∉ Finset.Icc 1 m}, ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2 := by
