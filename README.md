@@ -14,5 +14,5 @@ Here we just want to give a very quick setup guide.
 3. Install [Lean MCP](https://github.com/oOo0oOo/lean-lsp-mcp) (*I partially followed the setup guide, namely installing uv and ripgrep, although I installed both using homebrew. I added the MCP server using the Codex Extensions Settings UI using the command `uvx` and the arg `lean-lsp-mcp` and gave it the name `lean-lsp`. A quick sanity check with `/mcp` in the Codex chat should show the MCP server after a reload.*)
 
 The files `STYLE.md` and `AGENTS.md` tell Codex what to do.
-These files and workflow are borrowed from the BanLat library on GitHub.
+These files (only small adjustements were made) and workflow are borrowed from the BanLat library on GitHub.
 A helpful introduction to the whole setup is given [here](https://davidmunozlahoz.github.io/aymath/The-LLM/#the-llm).

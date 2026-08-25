@@ -29,6 +29,7 @@ added one at a time and verified before proceeding.
   the blocker instead of weakening this rule.
 - After writing or modifying any declaration, use the Lean MCP
   (`lean_diagnostic_messages`) to confirm the file compiles before moving on.
+- Always check if each import is actually needed and remove that import if it is not necessary.
 
 There are two operating modes:
 
