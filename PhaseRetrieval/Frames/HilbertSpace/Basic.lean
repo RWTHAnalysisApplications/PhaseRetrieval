@@ -1,3 +1,4 @@
+import PhaseRetrieval.Core.Basic
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Lp.lpSpace
 
@@ -203,16 +204,22 @@ theorem is_frame.has_upper_frame_bound {Φ : I → H}
   obtain ⟨_, _, hAB⟩ := hΦ
   exact hAB.has_upper_frame_bound
 
-/-- Two vectors are phase equivalent if one is a unimodular scalar multiple of the other. -/
-def phase_equivalent (f g : H) : Prop :=
-  ∃ (α : 𝕜), (‖α‖ = 1) ∧ (f = α • g)
-
-/-- A family does phase retrieval if its magnitude measurements determine vectors up to phase. -/
+/-- A family does phase retrieval if equality of its magnitude-measurement functions determines
+vectors up to phase. -/
 def does_phase_retrieval (Φ : I → H) : Prop :=
-  ∀ (f g : H),
-    ((∀ n : I,
-      ‖⟪f, (Φ n)⟫_𝕜‖ = ‖⟪g, (Φ n)⟫_𝕜‖) →
-      phase_equivalent (𝕜 := 𝕜) f g)
+  is_phase_retrievable (𝕜 := 𝕜) (fun f n ↦ ‖⟪f, Φ n⟫_𝕜‖)
+
+/-- Pointwise characterization of phase retrieval by equality of all magnitude measurements. -/
+theorem does_phase_retrieval_iff_pointwise (Φ : I → H) :
+    does_phase_retrieval (𝕜 := 𝕜) Φ ↔
+      ∀ f g : H,
+        (∀ n : I, ‖⟪f, Φ n⟫_𝕜‖ = ‖⟪g, Φ n⟫_𝕜‖) →
+          phase_equivalent (𝕜 := 𝕜) f g := by
+  constructor
+  · intro h f g hfg
+    exact h (funext hfg)
+  · intro h f g hfg
+    exact h f g (fun n ↦ congrFun hfg n)
 
 /-- The phase distance between two vectors is the infimum of the distances from one to
 any phase equivalent vector. -/

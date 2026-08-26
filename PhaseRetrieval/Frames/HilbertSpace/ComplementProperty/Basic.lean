@@ -42,6 +42,7 @@ theorem has_complement_property_of_does_phase_retrieval
     {Φ : I → H} (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
     (h_phase : does_phase_retrieval (𝕜 := 𝕜) Φ) :
     has_complement_property (𝕜 := 𝕜) Φ := by
+  rw [does_phase_retrieval_iff_pointwise] at h_phase
   intro S
   by_contra h_complement
   push Not at h_complement

@@ -34,6 +34,7 @@ private lemma mem_orthogonal_span_of_forall_inner_eq_zero {s : Set H} {f : H}
 theorem does_phase_retrieval_of_has_complement_property {Φ : I → H}
     (h_complement : has_complement_property (𝕜 := ℝ) Φ) :
     does_phase_retrieval (𝕜 := ℝ) Φ := by
+  rw [does_phase_retrieval_iff_pointwise]
   intro f g h_measurements
   by_contra h_phase
   let S : Set I := {n | ⟪f, Φ n⟫_ℝ = ⟪g, Φ n⟫_ℝ}

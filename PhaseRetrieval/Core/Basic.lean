@@ -1,0 +1,52 @@
+import Mathlib.Analysis.Complex.Basic
+
+/-!
+# Abstract phase retrieval
+
+Basic predicates describing measurements that respect an ambiguity relation and recover signals
+up to that relation.
+-/
+
+namespace PhaseRetrieval
+
+universe u v w
+
+variable {X : Type u} {Y : Type v}
+
+/-- Equality of measurements determines the signal up to `r`. -/
+def is_retrievable (r : Setoid X) (M : X → Y) : Prop :=
+  ∀ ⦃x y : X⦄, M x = M y → r.r x y
+
+/-- Equivalence of vectors up to multiplication by a scalar of norm one. -/
+def phaseSetoid (𝕜 : Type w) (X : Type u) [RCLike 𝕜] [AddCommMonoid X]
+    [Module 𝕜 X] : Setoid X where
+  r f g := ∃ α : 𝕜, ‖α‖ = 1 ∧ f = α • g
+  iseqv := by
+    constructor
+    · intro f
+      exact ⟨1, norm_one, (one_smul 𝕜 f).symm⟩
+    · rintro f g ⟨α, hα, rfl⟩
+      have hα0 : α ≠ 0 := by
+        intro h
+        simp [h] at hα
+      exact ⟨α⁻¹, by simp [hα], (inv_smul_smul₀ hα0 g).symm⟩
+    · rintro f g h ⟨α, hα, rfl⟩ ⟨β, hβ, rfl⟩
+      exact ⟨α * β, by simp [norm_mul, hα, hβ], (mul_smul α β h).symm⟩
+
+/-- Two vectors are phase equivalent if one is a unimodular scalar multiple of the other. -/
+def phase_equivalent {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
+    [Module 𝕜 X] (f g : X) : Prop :=
+  (phaseSetoid 𝕜 X).r f g
+
+/-- Equal measurements determine vectors up to multiplication by a scalar of norm one. -/
+def is_phase_retrievable {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
+    [Module 𝕜 X] (M : X → Y) : Prop :=
+  is_retrievable (phaseSetoid 𝕜 X) M
+
+/-- A measurement on phase-equivalence classes is exactly phase retrievable when it is
+injective. -/
+def is_phase_retrievable_quotient {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
+    [Module 𝕜 X] (M : Quotient (phaseSetoid 𝕜 X) → Y) : Prop :=
+  Function.Injective M
+
+end PhaseRetrieval
