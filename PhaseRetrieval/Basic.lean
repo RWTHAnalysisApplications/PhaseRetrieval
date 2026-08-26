@@ -21,8 +21,31 @@ variable {I : Type*}
 
 /-- `A` is a lower frame bound for a family of vectors. -/
 def is_lower_frame_bound (A : ℝ) (Φ : I → H) : Prop :=
+  0 < A ∧
   ∀ f : H,
     A * ‖f‖ ^ 2 ≤ ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2
+
+/-- The lower bound of a frame is positive. -/
+theorem is_lower_frame_bound.pos {A : ℝ} {Φ : I → H}
+    (hΦ : is_lower_frame_bound (𝕜 := 𝕜) A Φ) :
+    0 < A :=
+  hΦ.1
+
+/-- The frame-coefficient sum satisfies its specified lower frame bound. -/
+theorem is_lower_frame_bound.le {A : ℝ} {Φ : I → H}
+    (hΦ : is_lower_frame_bound (𝕜 := 𝕜) A Φ) (f : H) :
+    A * ‖f‖ ^ 2 ≤ ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 :=
+  hΦ.2 f
+
+/-- A family has a lower frame bound if it admits some specified lower frame bound. -/
+def has_lower_frame_bound (Φ : I → H) : Prop :=
+  ∃ A : ℝ, is_lower_frame_bound (𝕜 := 𝕜) A Φ
+
+/-- A specified lower frame bound witnesses that the family has a lower frame bound. -/
+theorem is_lower_frame_bound.has_lower_frame_bound {B : ℝ} {Φ : I → H}
+    (hΦ : is_lower_frame_bound (𝕜 := 𝕜) B Φ) :
+    has_lower_frame_bound (𝕜 := 𝕜) Φ := by
+  exact ⟨B, hΦ⟩
 
 /-- Every vector has square-summable analysis coefficients. -/
 def has_square_summable_coefficients (Φ : I → H) : Prop :=
@@ -134,7 +157,7 @@ theorem magnitudeMeasurementDistance_sq_eq_tsum
 
 /-- A family of vectors satisfies the frame inequalities with bounds `A` and `B`. -/
 def is_frame_with_bounds (A B : ℝ) (Φ : I → H) : Prop :=
-  0 < A ∧ A ≤ B ∧
+  A ≤ B ∧
   is_lower_frame_bound (𝕜 := 𝕜) A Φ ∧
   is_upper_frame_bound (𝕜 := 𝕜) B Φ
 
@@ -142,11 +165,43 @@ def is_frame_with_bounds (A B : ℝ) (Φ : I → H) : Prop :=
 theorem is_frame_with_bounds.upper_frame_bound {A B : ℝ} {Φ : I → H}
     (hΦ : is_frame_with_bounds (𝕜 := 𝕜) A B Φ) :
     is_upper_frame_bound (𝕜 := 𝕜) B Φ :=
-  hΦ.2.2.2
+  hΦ.2.2
+
+/-- A family with specified frame bounds has the specified lower frame bound. -/
+theorem is_frame_with_bounds.lower_frame_bound {A B : ℝ} {Φ : I → H}
+    (hΦ : is_frame_with_bounds (𝕜 := 𝕜) A B Φ) :
+    is_lower_frame_bound (𝕜 := 𝕜) A Φ :=
+  hΦ.2.1
+
+/-- A family with specified frame bounds has an upper frame bound. -/
+theorem is_frame_with_bounds.has_upper_frame_bound {A B : ℝ} {Φ : I → H}
+    (hΦ : is_frame_with_bounds (𝕜 := 𝕜) A B Φ) :
+    has_upper_frame_bound (𝕜 := 𝕜) Φ :=
+  hΦ.2.2.has_upper_frame_bound
+
+/-- A family with specified frame bounds has a lower frame bound. -/
+theorem is_frame_with_bounds.has_lower_frame_bound {A B : ℝ} {Φ : I → H}
+    (hΦ : is_frame_with_bounds (𝕜 := 𝕜) A B Φ) :
+    has_lower_frame_bound (𝕜 := 𝕜) Φ :=
+  hΦ.2.1.has_lower_frame_bound
 
 /-- A family of vectors is a frame if it admits positive lower and upper frame bounds. -/
 def is_frame (Φ : I → H) : Prop :=
   ∃ A B : ℝ, is_frame_with_bounds (𝕜 := 𝕜) A B Φ
+
+/-- A frame has a lower frame bound. -/
+theorem is_frame.has_lower_frame_bound {Φ : I → H}
+    (hΦ : is_frame (𝕜 := 𝕜) Φ) :
+    has_lower_frame_bound (𝕜 := 𝕜) Φ := by
+  obtain ⟨_, _, hAB⟩ := hΦ
+  exact hAB.has_lower_frame_bound
+
+/-- A frame has an upper frame bound. -/
+theorem is_frame.has_upper_frame_bound {Φ : I → H}
+    (hΦ : is_frame (𝕜 := 𝕜) Φ) :
+    has_upper_frame_bound (𝕜 := 𝕜) Φ := by
+  obtain ⟨_, _, hAB⟩ := hΦ
+  exact hAB.has_upper_frame_bound
 
 /-- Two vectors are phase equivalent if one is a unimodular scalar multiple of the other. -/
 def phase_equivalent (f g : H) : Prop :=
