@@ -76,10 +76,10 @@ theorem does_phase_retrieval_of_has_complement_property {Φ : I → H}
 /-- A frame in a real Hilbert space does phase retrieval if and only if it has the
 complement property. -/
 theorem does_phase_retrieval_iff_has_complement_property {Φ : I → H}
-    (h_frame : is_frame (𝕜 := ℝ) Φ) :
+    (h_lower : has_lower_frame_bound (𝕜 := ℝ) Φ) :
     does_phase_retrieval (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ := by
   have forwards : does_phase_retrieval (𝕜 := ℝ) Φ → has_complement_property (𝕜 := ℝ) Φ :=
-    has_complement_property_of_does_phase_retrieval h_frame
+    has_complement_property_of_does_phase_retrieval h_lower
   have backwards : has_complement_property (𝕜 := ℝ) Φ → does_phase_retrieval (𝕜 := ℝ) Φ :=
     does_phase_retrieval_of_has_complement_property
   exact Iff.intro forwards backwards

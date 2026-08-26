@@ -93,7 +93,6 @@ theorem has_upper_lipschitz_bound_for_magnitude_measurements_of_is_upper_frame_b
 /-- A family has the `σ`-strong complement property if, for every subset of indices, the
 restriction to that subset or its complement is a frame with lower frame bound at least `σ`. -/
 def has_sigma_strong_complement_property (σ : ℝ) (Φ : I → H) : Prop :=
-  --0 < σ ∧
   ∀ (S : Set I),
     (is_frame (𝕜 := 𝕜) (fun n : S ↦ Φ n) ∧
       is_lower_frame_bound (𝕜 := 𝕜) σ (fun n : S ↦ Φ n)) ∨

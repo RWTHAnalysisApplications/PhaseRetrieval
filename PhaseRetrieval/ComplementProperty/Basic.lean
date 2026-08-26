@@ -27,18 +27,19 @@ def has_complement_property (Φ : I → H) : Prop :=
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
 
 omit [CompleteSpace H] in
-private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H} (h_frame : is_frame (𝕜 := 𝕜) Φ)
+private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H}
+    (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
     {f : H} (hf : ∀ n : I, ⟪f, Φ n⟫_𝕜 = 0) : f = 0 := by
-  obtain ⟨A, _, hA, _, h_lower, _⟩ := h_frame
-  have h_bound := h_lower f
+  obtain ⟨_, hA⟩ := h_lower
+  have h_bound := hA.le f
   have h_sum : ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 = 0 := by simp [hf]
   rw [h_sum] at h_bound
-  have h_norm : ‖f‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖f‖]
+  have h_norm : ‖f‖ ^ 2 = 0 := by nlinarith [hA.pos, sq_nonneg ‖f‖]
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
 
 /-- A frame that does phase retrieval has the complement property. -/
 theorem has_complement_property_of_does_phase_retrieval
-    {Φ : I → H} (h_frame : is_frame (𝕜 := 𝕜) Φ)
+    {Φ : I → H} (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
     (h_phase : does_phase_retrieval (𝕜 := 𝕜) Φ) :
     has_complement_property (𝕜 := 𝕜) Φ := by
   intro S
@@ -65,7 +66,7 @@ theorem has_complement_property_of_does_phase_retrieval
   have h_not_smul : ∀ a : 𝕜, f ≠ a • g := by
     intro a hfg
     apply hf_ne_zero
-    apply eq_zero_of_forall_inner_eq_zero h_frame
+    apply eq_zero_of_forall_inner_eq_zero h_lower
     intro n
     by_cases hn : n ∈ S
     · exact hf_inner n hn
