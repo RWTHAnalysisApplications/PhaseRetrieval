@@ -224,7 +224,7 @@ theorem exists_phase_separated_vectors_with_close_measurements
         simp [q, Real.norm_eq_abs, sq_abs]
     have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := by
       simpa [x, q, magnitudeMeasurementDistance] using
-        norm_magnitudeAnalysisOperator_sub_sq_eq_tsum Φ hΦ.summable f g
+        magnitudeMeasurementDistance_sq_eq_tsum Φ hΦ.summable f g
     have hψ_inner (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : ⟪ψ, Φ n⟫_𝕜 = 0 := by
       rw [inner_eq_zero_symm]
       apply hψ_orth
