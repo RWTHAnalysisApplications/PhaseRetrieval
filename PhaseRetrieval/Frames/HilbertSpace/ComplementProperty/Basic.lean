@@ -1,4 +1,4 @@
-import PhaseRetrieval.Basic
+import PhaseRetrieval.Frames.HilbertSpace.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 /-!

@@ -1,4 +1,4 @@
-import PhaseRetrieval.Stability.Basic
+import PhaseRetrieval.Frames.HilbertSpace.Stability.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!

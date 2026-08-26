@@ -1,5 +1,5 @@
-import PhaseRetrieval.Basic
-import PhaseRetrieval.ComplementProperty.Basic
-import PhaseRetrieval.ComplementProperty.Real
-import PhaseRetrieval.Stability.Basic
-import PhaseRetrieval.Stability.InfiniteDimensional
+import PhaseRetrieval.Frames.HilbertSpace.Basic
+import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Basic
+import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Real
+import PhaseRetrieval.Frames.HilbertSpace.Stability.Basic
+import PhaseRetrieval.Frames.HilbertSpace.Stability.InfiniteDimensional

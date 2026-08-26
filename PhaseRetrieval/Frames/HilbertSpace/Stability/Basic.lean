@@ -1,4 +1,4 @@
-import PhaseRetrieval.Basic
+import PhaseRetrieval.Frames.HilbertSpace.Basic
 
 /-!
 # Stability of phase retrieval

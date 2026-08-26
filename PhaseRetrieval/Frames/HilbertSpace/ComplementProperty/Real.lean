@@ -1,4 +1,4 @@
-import PhaseRetrieval.ComplementProperty.Basic
+import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Basic
 
 /-!
 # Complement property in real Hilbert spaces
