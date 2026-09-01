@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Steffen Carstensen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Steffen Carstensen
+-/
 import PhaseRetrieval.Frames.HilbertSpace.Stability.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
