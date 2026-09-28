@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Frames.HilbertSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 /-!
 # Complement property
@@ -30,6 +29,25 @@ def has_complement_property (Φ : I → H) : Prop :=
   ∀ (S : Set I),
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' S)) = ⊤ ∨
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
+
+omit [CompleteSpace H] in
+/-- A full-spark family with at least twice the dimension minus one vectors has the
+complement property. -/
+theorem has_complement_property_of_is_full_spark
+    [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H}
+    (h_full_spark : is_full_spark (𝕜 := 𝕜) Φ)
+    (h_card : 2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I) :
+    has_complement_property (𝕜 := 𝕜) Φ := by
+  classical
+  intro S
+  have h_sum := Finset.card_add_card_compl S.toFinset
+  have h_size : Module.finrank 𝕜 H ≤ S.toFinset.card ∨
+      Module.finrank 𝕜 H ≤ S.toFinsetᶜ.card := by omega
+  have h_closure (s : Finset I) (hs : Module.finrank 𝕜 H ≤ s.card) :
+      Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' s)) = ⊤ :=
+    eq_top_mono (Submodule.le_topologicalClosure _) (h_full_spark.span_image_eq_top s hs)
+  simpa only [Finset.coe_compl, Set.coe_toFinset] using
+    h_size.imp (h_closure _) (h_closure _)
 
 omit [CompleteSpace H] in
 private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H}
