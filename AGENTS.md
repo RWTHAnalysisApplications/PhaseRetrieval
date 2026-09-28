@@ -63,11 +63,15 @@ There are two operating modes:
    tactic block be replaced by a single lemma call? Aim for a soft cap of
    **~20 lines per proof body** (excluding `private` helpers). If a proof
    exceeds this, consider extracting the heavy step into a `private lemma`.
+5. **Style check.** Verify the changes against STYLE.md before reporting completion.
+
 
 ## Style
 
 See **[STYLE.md](STYLE.md)** for the full naming conventions, documentation
 standards, and code-style rules.
+The styling rules are explicitely imported below:
+@STYLE.md
 
 **Never reference monographs or external sources in Lean files.** No named
 monograph references, theorem-number citations, corollary labels, or similar
