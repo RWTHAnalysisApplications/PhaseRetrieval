@@ -4,15 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Core.Basic
-import PhaseRetrieval.Frames.Basic
+import PhaseRetrieval.FrameTheory.Discrete.Basic
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Lp.lpSpace
 
 /-!
-# Basic definitions for phase retrieval
+# Phase retrieval with discrete frames
 
-Definitions of analysis operators, phase equivalence, phase retrieval,
-and phase distance in Hilbert spaces.
+Magnitude measurements of a family of vectors in an inner product space and the distance between
+them, phase retrieval by a family, and the phase distance between vectors.
 -/
 
 open scoped InnerProductSpace

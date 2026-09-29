@@ -3,12 +3,13 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Frames.HilbertSpace.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
 
 /-!
 # Stability of phase retrieval
 
-Definitions for stability properties of phase retrieval.
+Lipschitz bounds relating magnitude measurements to phase distance, and the `σ`-strong
+complement property. An upper frame bound yields an upper Lipschitz bound.
 -/
 
 open scoped InnerProductSpace

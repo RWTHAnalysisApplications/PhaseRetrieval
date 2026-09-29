@@ -3,12 +3,13 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
 
 /-!
 # Complement property in real Hilbert spaces
 
-The complement property implies phase retrieval over the real scalar field.
+Over the real scalar field, the complement property implies phase retrieval. For families with a
+lower frame bound, phase retrieval and the complement property are equivalent.
 -/
 
 open scoped InnerProductSpace

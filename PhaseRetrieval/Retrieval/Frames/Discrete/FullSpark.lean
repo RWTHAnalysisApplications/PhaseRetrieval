@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Real
+import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real
 import PhaseRetrieval.LinearAlgebra.Topology
 
 /-!

@@ -9,7 +9,9 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Topology of linearly independent families
 
-Density of linearly independent families in finite-dimensional inner product spaces.
+In a finite-dimensional inner product space, linearly independent families with at most as many
+vectors as the dimension are dense. The same holds for families that are linearly independent
+on a fixed finite set of indices, and these sets are moreover open.
 -/
 
 namespace PhaseRetrieval

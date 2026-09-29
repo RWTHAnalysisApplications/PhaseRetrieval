@@ -3,13 +3,15 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Frames.HilbertSpace.Stability.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Infinite-dimensional stability
+# Stability of phase retrieval in infinite dimensions
 
-Auxiliary results for studying the stability of phase retrieval in infinite-dimensional spaces.
+In an infinite-dimensional Hilbert space, a family with an upper frame bound whose vectors are
+bounded below in norm does not have Lipschitz-stable magnitude measurements. Hölder stability
+still holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces.
 -/
 
 open scoped InnerProductSpace

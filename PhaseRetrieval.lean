@@ -1,7 +1,10 @@
-import PhaseRetrieval.Frames.HilbertSpace.Basic
-import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Basic
-import PhaseRetrieval.Frames.HilbertSpace.ComplementProperty.Real
-import PhaseRetrieval.Frames.HilbertSpace.FullSpark
-import PhaseRetrieval.Frames.HilbertSpace.Stability.Basic
-import PhaseRetrieval.Frames.HilbertSpace.Stability.InfiniteDimensional
+import PhaseRetrieval.Core.Basic
+import PhaseRetrieval.FrameTheory.Discrete.Basic
+import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
 import PhaseRetrieval.LinearAlgebra.Topology
+import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real
+import PhaseRetrieval.Retrieval.Frames.Discrete.FullSpark
+import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
+import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional
