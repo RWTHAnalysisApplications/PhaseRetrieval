@@ -8,3 +8,5 @@ import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real
 import PhaseRetrieval.Retrieval.Frames.Discrete.FullSpark
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional
+import PhaseRetrieval.TimeFrequency.Operators
+import PhaseRetrieval.TimeFrequency.STFT.Basic
