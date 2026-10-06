@@ -10,3 +10,4 @@ import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional
 import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Basic
+import PhaseRetrieval.TimeFrequency.STFT.Gaussian

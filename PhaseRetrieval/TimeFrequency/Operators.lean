@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-!
 # Time-frequency shifts
@@ -32,6 +33,14 @@ noncomputable def modulation (ω : V) (f : V → ℂ) : V → ℂ :=
 /-- The time-frequency shift `π(z) = M_ω T_x` by the point `z = (x, ω)`. -/
 noncomputable def timeFrequencyShift (z : V × V) (f : V → ℂ) : V → ℂ :=
   modulation z.2 (timeShift z.1 f)
+
+/-- Reflection of a function at the origin. -/
+def reflection (f : V → ℂ) : V → ℂ :=
+  fun t ↦ f (-t)
+
+/-- Multiplication by the chirp `𝐞 (c ‖t‖² / 2) = exp (πi c ‖t‖²)`. -/
+noncomputable def chirp (c : ℝ) (f : V → ℂ) : V → ℂ :=
+  fun t ↦ 𝐞 (c * ‖t‖ ^ 2 / 2) • f t
 
 /-! ### Algebraic rules -/
 
@@ -106,6 +115,54 @@ theorem norm_timeFrequencyShift_apply (z : V × V) (f : V → ℂ) (t : V) :
     ‖timeFrequencyShift z f t‖ = ‖f (t - z.1)‖ := by
   simp
 
+/-! ### Reflection and chirps -/
+
+omit [InnerProductSpace ℝ V] in
+/-- Helper theorem for unpacking reflections. -/
+@[simp] theorem reflection_apply (f : V → ℂ) (t : V) :
+    reflection f t = f (-t) :=
+  rfl
+
+omit [InnerProductSpace ℝ V] in
+/-- Reflection is an involution. -/
+@[simp] theorem reflection_reflection (f : V → ℂ) : reflection (reflection f) = f :=
+  funext fun t ↦ by simp
+
+omit [InnerProductSpace ℝ V] in
+/-- Helper theorem for unpacking chirp multiplications. -/
+@[simp] theorem chirp_apply (c : ℝ) (f : V → ℂ) (t : V) :
+    chirp c f t = 𝐞 (c * ‖t‖ ^ 2 / 2) • f t :=
+  rfl
+
+omit [InnerProductSpace ℝ V] in
+/-- Multiplication by the trivial chirp is the identity. -/
+@[simp] theorem chirp_zero (f : V → ℂ) : chirp 0 f = f :=
+  funext fun t ↦ by simp
+
+omit [InnerProductSpace ℝ V] in
+/-- Chirps compose additively. -/
+theorem chirp_chirp (c d : ℝ) (f : V → ℂ) :
+    chirp c (chirp d f) = chirp (c + d) f :=
+  funext fun t ↦ by
+    simp only [chirp_apply, smul_smul, ← AddChar.map_add_eq_mul]
+    ring_nf
+
+omit [InnerProductSpace ℝ V] in
+/-- Multiplication by the chirp `c` undoes multiplication by the chirp `-c`. -/
+@[simp] theorem chirp_chirp_neg (c : ℝ) (f : V → ℂ) : chirp c (chirp (-c) f) = f := by
+  rw [chirp_chirp, add_neg_cancel, chirp_zero]
+
+omit [InnerProductSpace ℝ V] in
+/-- Multiplication by the chirp `-c` undoes multiplication by the chirp `c`. -/
+@[simp] theorem chirp_neg_chirp (c : ℝ) (f : V → ℂ) : chirp (-c) (chirp c f) = f := by
+  rw [chirp_chirp, neg_add_cancel, chirp_zero]
+
+omit [InnerProductSpace ℝ V] in
+/-- Chirp multiplication does not change the pointwise modulus. -/
+theorem norm_chirp_apply (c : ℝ) (f : V → ℂ) (t : V) :
+    ‖chirp c f t‖ = ‖f t‖ :=
+  by simp
+
 /-! ### Integrability and `Lᵖ`-norms -/
 
 variable [MeasurableSpace V] [BorelSpace V] [FiniteDimensional ℝ V]
@@ -148,6 +205,37 @@ private lemma memLp_modulation (ω : V) {f : V → ℂ} {p : ENNReal} (hf : MemL
 @[simp] theorem memLp_timeFrequencyShift_iff {z : V × V} {f : V → ℂ} {p : ENNReal} :
     MemLp (timeFrequencyShift z f) p ↔ MemLp f p := by
   rw [timeFrequencyShift, memLp_modulation_iff, memLp_timeShift_iff]
+
+/-- Reflection preserves `Lᵖ`-norms. -/
+@[simp] theorem eLpNorm_reflection (f : V → ℂ) (p : ENNReal) :
+    eLpNorm (reflection f) p volume = eLpNorm f p volume := by
+  change eLpNorm (f ∘ MeasurableEquiv.neg V) p volume = _
+  rw [← (MeasurableEquiv.neg V).measurableEmbedding.eLpNorm_map_measure]
+  exact congrArg (fun μ ↦ eLpNorm f p μ) (Measure.map_neg_eq_self (volume : Measure V))
+
+/-- A reflected function lies in `Lᵖ` if and only if the function does. -/
+@[simp] theorem memLp_reflection_iff {f : V → ℂ} {p : ENNReal} :
+    MemLp (reflection f) p ↔ MemLp f p := by
+  change MemLp (f ∘ MeasurableEquiv.neg V) p volume ↔ _
+  rw [← (MeasurableEquiv.neg V).measurableEmbedding.memLp_map_measure_iff]
+  exact iff_of_eq (congrArg (fun μ ↦ MemLp f p μ) (Measure.map_neg_eq_self (volume : Measure V)))
+
+/-- Chirp multiplication preserves `Lᵖ`-norms. -/
+@[simp] theorem eLpNorm_chirp (c : ℝ) (f : V → ℂ) (p : ENNReal) :
+    eLpNorm (chirp c f) p volume = eLpNorm f p volume :=
+  eLpNorm_congr_norm_ae <| Filter.Eventually.of_forall <| norm_chirp_apply c f
+
+private lemma memLp_chirp (c : ℝ) {f : V → ℂ} {p : ENNReal} (hf : MemLp f p) :
+    MemLp (chirp c f) p :=
+  have hc : Continuous fun t : V ↦ 𝐞 (c * ‖t‖ ^ 2 / 2) :=
+    Real.continuous_fourierChar.comp ((continuous_const.mul (continuous_norm.pow 2)).div_const 2)
+  hf.of_le (hc.aestronglyMeasurable.smul hf.1)
+    (Filter.Eventually.of_forall fun t ↦ (norm_chirp_apply c f t).le)
+
+/-- A chirp-multiplied function lies in `Lᵖ` if and only if the function does. -/
+@[simp] theorem memLp_chirp_iff {c : ℝ} {f : V → ℂ} {p : ENNReal} :
+    MemLp (chirp c f) p ↔ MemLp f p :=
+  ⟨fun h ↦ by simpa using memLp_chirp (-c) h, memLp_chirp c⟩
 
 /-- The integral is invariant under translation. -/
 @[simp] theorem integral_timeShift (x : V) (f : V → ℂ) :

@@ -181,4 +181,49 @@ theorem norm_stft_timeFrequencyShift (g f : V → ℂ) (w z : V × V) :
     ‖stft g (timeFrequencyShift w f) z‖ = ‖stft g f (z - w)‖ := by
   rw [stft_timeFrequencyShift, Circle.norm_smul]
 
+/-! ### Reflection and chirps -/
+
+private lemma fourierChar_smul_stft_reflection_eq_integral (g : V → ℂ) (z : V × V) :
+    𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflection g) z =
+      ∫ u, 𝐞 (-⟪u, z.2⟫_ℝ) • (g (-u - (2⁻¹ : ℝ) • z.1) * conj (g (u - (2⁻¹ : ℝ) • z.1))) := by
+  set a : V := (2⁻¹ : ℝ) • z.1
+  have hx : z.1 = a + a := by rw [← add_smul]; norm_num
+  rw [stft, Circle.smul_def, ← integral_smul, ← integral_add_right_eq_self
+    (fun t ↦ (𝐞 (⟪z.1, z.2⟫_ℝ / 2) : ℂ) • 𝐞 (-⟪t, z.2⟫_ℝ) • (reflection g t * conj (g (t - z.1))))
+    a]
+  refine integral_congr_ae <| Filter.Eventually.of_forall fun u ↦ ?_
+  have hp : (𝐞 (⟪z.1, z.2⟫_ℝ / 2) : ℂ) * 𝐞 (-⟪u + a, z.2⟫_ℝ) = 𝐞 (-⟪u, z.2⟫_ℝ) := by
+    rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, hx, inner_add_left, inner_add_left]
+    ring_nf
+  have hs : u + a - z.1 = u - a := by rw [hx]; abel
+  simp only [reflection_apply, Circle.smul_def, smul_eq_mul, neg_add, ← sub_eq_add_neg, hs, ← hp]
+  ring
+
+/-- Multiplying the short-time Fourier transform of the reflected signal by `𝐞 (⟪x, ω⟫ / 2)`
+gives a real number. -/
+theorem conj_fourierChar_smul_stft_reflection (g : V → ℂ) (z : V × V) :
+    conj (𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflection g) z) =
+      𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflection g) z := by
+  rw [fourierChar_smul_stft_reflection_eq_integral, ← integral_conj, ← integral_neg_eq_self]
+  refine integral_congr_ae <| Filter.Eventually.of_forall fun u ↦ ?_
+  simp only [Circle.smul_def, smul_eq_mul, map_mul, conj_fourierChar, Complex.conj_conj, neg_neg,
+    inner_neg_left]
+  ring
+
+/-- Multiplying window and signal by the same chirp shears the short-time Fourier transform in
+frequency, up to a phase factor. -/
+theorem stft_chirp (c : ℝ) (g f : V → ℂ) (z : V × V) :
+    stft (chirp c g) (chirp c f) z =
+      𝐞 (-(c * ‖z.1‖ ^ 2 / 2)) • stft g f (z.1, z.2 - c • z.1) := by
+  simp only [stft, chirp_apply, Circle.smul_def, smul_eq_mul, ← integral_const_mul]
+  refine integral_congr_ae <| Filter.Eventually.of_forall fun t ↦ ?_
+  have h : (𝐞 (-⟪t, z.2⟫_ℝ) : ℂ) * 𝐞 (c * ‖t‖ ^ 2 / 2) * 𝐞 (-(c * ‖t - z.1‖ ^ 2 / 2)) =
+      𝐞 (-(c * ‖z.1‖ ^ 2 / 2)) * 𝐞 (-⟪t, z.2 - c • z.1⟫_ℝ) := by
+    simp only [← Circle.coe_mul, ← AddChar.map_add_eq_mul]
+    congr 2
+    rw [norm_sub_sq_real, inner_sub_right, real_inner_smul_right]
+    ring
+  simp only [map_mul, conj_fourierChar]
+  linear_combination (f t * conj (g (t - z.1))) * h
+
 end PhaseRetrieval
