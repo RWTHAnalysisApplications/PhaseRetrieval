@@ -2,6 +2,7 @@ import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
 import PhaseRetrieval.LinearAlgebra.Topology
+import PhaseRetrieval.LinearAlgebra.ZLattice
 import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real
