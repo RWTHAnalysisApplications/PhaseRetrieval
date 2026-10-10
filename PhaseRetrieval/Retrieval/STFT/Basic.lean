@@ -45,4 +45,35 @@ theorem does_phase_retrieval_gaborSystem_iff_norm_stft (g : V →₂[volume] ℂ
     rw [norm_inner_symm, gaborSystem, ← stft_eq_inner]
   simp only [does_phase_retrieval_iff_pointwise, key, Subtype.forall]
 
+private lemma phase_equivalent_linearIsometryEquiv_iff
+    (e : (V →₂[volume] ℂ) ≃ₗᵢ[ℂ] (V →₂[volume] ℂ)) {f h : V →₂[volume] ℂ} :
+    phase_equivalent (𝕜 := ℂ) (e f) (e h) ↔ phase_equivalent (𝕜 := ℂ) f h := by
+  constructor
+  · rintro ⟨α, hα, heq⟩
+    exact ⟨α, hα, e.injective (by rw [heq, map_smul])⟩
+  · rintro ⟨α, hα, rfl⟩
+    exact ⟨α, hα, map_smul e α h⟩
+
+/-- Phase retrieval with a Gabor system is invariant under shears: multiplying the window by the
+chirp `c` and shearing the sampling set by `(x, ω) ↦ (x, ω - c x)` gives equivalent problems. -/
+theorem does_phase_retrieval_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂[volume] ℂ)
+    (S : Set (V × V)) :
+    does_phase_retrieval (𝕜 := ℂ) (gaborSystem (chirpₗᵢ c g) S) ↔
+      does_phase_retrieval (𝕜 := ℂ)
+        (gaborSystem g ((fun z : V × V ↦ (z.1, z.2 - c • z.1)) '' S)) := by
+  have key (f : V →₂[volume] ℂ) (z : V × V) :
+      ‖stft (chirpₗᵢ c g) (chirpₗᵢ c f) z‖ = ‖stft g f (z.1, z.2 - c • z.1)‖ := by
+    rw [stft_chirpₗᵢ, Circle.norm_smul]
+  simp only [does_phase_retrieval_gaborSystem_iff_norm_stft, Set.forall_mem_image]
+  constructor
+  · intro H f h hfh
+    rw [← phase_equivalent_linearIsometryEquiv_iff (chirpₗᵢ c)]
+    exact H _ _ fun z hz ↦ by rw [key, key]; exact hfh hz
+  · intro H f h hfh
+    rw [← (chirpₗᵢ c).apply_symm_apply f, ← (chirpₗᵢ c).apply_symm_apply h,
+      phase_equivalent_linearIsometryEquiv_iff]
+    refine H _ _ fun z hz ↦ ?_
+    rw [← key, ← key, LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]
+    exact hfh z hz
+
 end PhaseRetrieval

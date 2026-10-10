@@ -14,7 +14,7 @@ signal the short-time Fourier transform is the `L²` inner product `V_g f (z) = 
 -/
 
 open MeasureTheory
-open scoped InnerProductSpace
+open scoped InnerProductSpace FourierTransform ComplexConjugate
 
 namespace PhaseRetrieval
 
@@ -199,5 +199,27 @@ theorem linearIndependent_timeFrequencyShiftₗᵢ {h : V →₂[volume] ℂ} (h
   refine hh (Lp.eq_zero_iff_ae_eq_zero.mpr ?_)
   filter_upwards [ae_eq_zero_of_ae_comp_sub_eq hF (fun t ↦ by positivity) hz hper] with t ht
   simpa using ht
+
+/-- Time-frequency shifting an `L²` signal translates its short-time Fourier transform in the
+time-frequency plane, up to a phase factor. -/
+theorem stft_timeFrequencyShiftₗᵢ (g f : V →₂[volume] ℂ) (w z : V × V) :
+    stft g (timeFrequencyShiftₗᵢ w f) z = 𝐞 (-⟪w.1, z.2 - w.2⟫_ℝ) • stft g f (z - w) := by
+  rw [stft_congr_ae (Filter.EventuallyEq.refl _ _) (coeFn_timeFrequencyShiftₗᵢ w f) z,
+    stft_timeFrequencyShift]
+
+/-- Multiplying the short-time Fourier transform of the `L²` reflection of a window, taken with
+respect to the window itself, by `𝐞 (⟪x, ω⟫ / 2)` gives a real number. -/
+theorem conj_fourierChar_smul_stft_reflectionₗᵢ (g : V →₂[volume] ℂ) (z : V × V) :
+    conj (𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflectionₗᵢ g) z) =
+      𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflectionₗᵢ g) z := by
+  rw [stft_congr_ae (Filter.EventuallyEq.refl _ _) (coeFn_reflectionₗᵢ g) z]
+  exact conj_fourierChar_smul_stft_reflection g z
+
+/-- Multiplying an `L²` window and signal by the same chirp shears the short-time Fourier
+transform in frequency, up to a phase factor. -/
+theorem stft_chirpₗᵢ (c : ℝ) (g f : V →₂[volume] ℂ) (z : V × V) :
+    stft (chirpₗᵢ c g) (chirpₗᵢ c f) z =
+      𝐞 (-(c * ‖z.1‖ ^ 2 / 2)) • stft g f (z.1, z.2 - c • z.1) := by
+  rw [stft_congr_ae (coeFn_chirpₗᵢ c g) (coeFn_chirpₗᵢ c f) z, stft_chirp]
 
 end PhaseRetrieval

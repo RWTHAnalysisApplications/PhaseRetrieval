@@ -199,8 +199,8 @@ private lemma fourierChar_smul_stft_reflection_eq_integral (g : V → ℂ) (z : 
   simp only [reflection_apply, Circle.smul_def, smul_eq_mul, neg_add, ← sub_eq_add_neg, hs, ← hp]
   ring
 
-/-- Multiplying the short-time Fourier transform of the reflected signal by `𝐞 (⟪x, ω⟫ / 2)`
-gives a real number. -/
+/-- Multiplying the short-time Fourier transform of the reflected window, taken with respect to
+the window itself, by `𝐞 (⟪x, ω⟫ / 2)` gives a real number. -/
 theorem conj_fourierChar_smul_stft_reflection (g : V → ℂ) (z : V × V) :
     conj (𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflection g) z) =
       𝐞 (⟪z.1, z.2⟫_ℝ / 2) • stft g (reflection g) z := by
