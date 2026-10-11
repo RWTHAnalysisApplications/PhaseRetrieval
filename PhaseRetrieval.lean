@@ -2,11 +2,13 @@ import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
+import PhaseRetrieval.Geometry.Euclidean.Trilateration
 import PhaseRetrieval.LinearAlgebra.Topology
 import PhaseRetrieval.LinearAlgebra.ZLattice
 import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real
+import PhaseRetrieval.Retrieval.Frames.Discrete.ComplexTwoDim
 import PhaseRetrieval.Retrieval.Frames.Discrete.FullSpark
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional

@@ -5,8 +5,7 @@ Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Phase retrieval with discrete frames
@@ -92,6 +91,37 @@ theorem does_phase_retrieval_iff_pointwise (Φ : I → H) :
     exact h (funext hfg)
   · intro h f g hfg
     exact h f g (fun n ↦ congrFun hfg n)
+
+private lemma does_phase_retrieval_comp [CompleteSpace H] (e : H ≃L[𝕜] H) {Φ : I → H}
+    (h : does_phase_retrieval (𝕜 := 𝕜) Φ) : does_phase_retrieval (𝕜 := 𝕜) (e ∘ Φ) := by
+  rw [does_phase_retrieval_iff_pointwise] at h ⊢
+  intro f g hfg
+  set A := ContinuousLinearMap.adjoint (e : H →L[𝕜] H)
+  have hA (x y : H) : ⟪x, e y⟫_𝕜 = ⟪A x, y⟫_𝕜 :=
+    (ContinuousLinearMap.adjoint_inner_left (e : H →L[𝕜] H) y x).symm
+  obtain ⟨α, hα, heq⟩ := h (A f) (A g) fun n ↦ by
+    simpa only [Function.comp_apply, hA] using hfg n
+  have h₀ : A (f - α • g) = 0 := by rw [map_sub, map_smul, heq, sub_self]
+  refine ⟨α, hα, sub_eq_zero.mp ((inner_self_eq_zero (𝕜 := 𝕜)).mp ?_)⟩
+  nth_rw 2 [← e.apply_symm_apply (f - α • g)]
+  rw [hA, h₀, inner_zero_left]
+
+/-- Phase retrieval is invariant under applying an invertible bounded operator to every vector of
+the family. -/
+theorem does_phase_retrieval_comp_iff [CompleteSpace H] (e : H ≃L[𝕜] H) (Φ : I → H) :
+    does_phase_retrieval (𝕜 := 𝕜) (e ∘ Φ) ↔ does_phase_retrieval (𝕜 := 𝕜) Φ := by
+  refine ⟨fun h ↦ ?_, does_phase_retrieval_comp e⟩
+  have := does_phase_retrieval_comp e.symm h
+  rwa [← Function.comp_assoc, ContinuousLinearEquiv.symm_comp_self, Function.id_comp] at this
+
+/-- Phase retrieval is invariant under rescaling the vectors of the family by nonzero scalars. -/
+theorem does_phase_retrieval_smul_iff {c : I → 𝕜} (hc : ∀ i, c i ≠ 0) (Φ : I → H) :
+    does_phase_retrieval (𝕜 := 𝕜) (c • Φ) ↔ does_phase_retrieval (𝕜 := 𝕜) Φ := by
+  have key (f g : H) (n : I) :
+      ‖⟪f, (c • Φ) n⟫_𝕜‖ = ‖⟪g, (c • Φ) n⟫_𝕜‖ ↔ ‖⟪f, Φ n⟫_𝕜‖ = ‖⟪g, Φ n⟫_𝕜‖ := by
+    rw [Pi.smul_apply', inner_smul_right, inner_smul_right, norm_mul, norm_mul,
+      mul_right_inj' (norm_ne_zero_iff.mpr (hc n))]
+  simp only [does_phase_retrieval_iff_pointwise, key]
 
 /-- The phase distance between two vectors is the infimum of the distances from one to
 any phase equivalent vector. -/
