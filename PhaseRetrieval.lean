@@ -1,3 +1,4 @@
+import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
@@ -15,3 +16,4 @@ import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Gaussian
 import PhaseRetrieval.TimeFrequency.STFT.L2
+import PhaseRetrieval.TimeFrequency.STFT.OrthogonalityRelations
