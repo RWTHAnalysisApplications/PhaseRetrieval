@@ -1,0 +1,92 @@
+/-
+Copyright (c) 2026 Steffen Carstensen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Steffen Carstensen
+-/
+import PhaseRetrieval.TimeFrequency.STFT.Gaussian
+
+/-!
+# The first two Hermite windows
+
+The windows `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t` on the real line. The window `h₀`
+is the `L²`-normalized Gaussian; `h₁` has `L²`-norm `√π`, so it is `√π` times the
+`L²`-normalized first Hermite function. With this normalization, the short-time Fourier
+transforms with windows `h₀` and `h₁` correspond to a function in Fock space and its
+translation-invariant derivative.
+-/
+
+open MeasureTheory
+open scoped Real ENNReal
+
+namespace PhaseRetrieval
+
+/-- The zeroth Hermite function `h₀ t = 2^{1/4} exp (-π t²)`, the `L²`-normalized Gaussian. -/
+noncomputable def hermite₀ (t : ℝ) : ℂ :=
+  (((2 : ℝ) ^ (1 / 4 : ℝ) : ℝ) : ℂ) * gaussian t
+
+/-- The first Hermite window `h₁ t = 2π t h₀ t`. -/
+noncomputable def hermite₁ (t : ℝ) : ℂ :=
+  2 * π * t * hermite₀ t
+
+private lemma norm_hermite₀ (t : ℝ) : ‖hermite₀ t‖ = 2 ^ (1 / 4 : ℝ) * Real.exp (-π * t ^ 2) := by
+  rw [hermite₀, gaussian_eq_ofReal, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (by positivity), Real.norm_eq_abs, sq_abs]
+
+private lemma memLp_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) (p : ℝ≥0∞) :
+    MemLp (fun t : ℝ ↦ Real.exp (-b * t ^ 2)) p := by
+  have hc : Continuous fun t : ℝ ↦ Real.exp (-b * t ^ 2) := by fun_prop
+  rcases eq_or_ne p 0 with rfl | hp0
+  · exact memLp_zero_iff_aestronglyMeasurable.mpr hc.aestronglyMeasurable
+  rcases eq_or_ne p ⊤ with rfl | hpt
+  · refine memLp_top_of_bound hc.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun t ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+    nlinarith [sq_nonneg t]
+  rw [← integrable_norm_rpow_iff hc.aestronglyMeasurable hp0 hpt]
+  refine (integrable_exp_neg_mul_sq (mul_pos hb (ENNReal.toReal_pos hp0 hpt))).congr
+    (Filter.Eventually.of_forall fun t ↦ ?_)
+  simp only [Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_mul]
+  ring_nf
+
+/-- The zeroth Hermite function lies in every `Lᵖ`. -/
+theorem memLp_hermite₀ (p : ℝ≥0∞) : MemLp hermite₀ p :=
+  (memLp_gaussian p).const_mul _
+
+/-- The first Hermite window lies in every `Lᵖ`. -/
+theorem memLp_hermite₁ (p : ℝ≥0∞) : MemLp hermite₁ p := by
+  -- `|t| exp (-π t²) ≤ exp (-π t² / 2)`, since `|t| ≤ 1 + t² ≤ exp (π t² / 2)`.
+  refine ((memLp_exp_neg_mul_sq (b := π / 2) (by positivity) p).const_mul
+    (2 * π * 2 ^ (1 / 4 : ℝ))).of_le
+    (show Continuous hermite₁ by unfold hermite₁ hermite₀ gaussian; fun_prop).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t ↦ ?_)
+  have h₁ : |t| ≤ Real.exp (π / 2 * t ^ 2) := by
+    have := Real.add_one_le_exp (π / 2 * t ^ 2)
+    nlinarith [sq_abs t, sq_nonneg (|t| - 1 / 2), Real.two_le_pi, sq_nonneg t]
+  have h₂ : Real.exp (π / 2 * t ^ 2) * Real.exp (-π * t ^ 2) = Real.exp (-(π / 2) * t ^ 2) := by
+    rw [← Real.exp_add]
+    ring_nf
+  rw [hermite₁, norm_mul, norm_hermite₀, Real.norm_of_nonneg (by positivity)]
+  simp only [norm_mul, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos Real.pi_pos]
+  calc 2 * π * |t| * (2 ^ (1 / 4 : ℝ) * Real.exp (-π * t ^ 2))
+      ≤ 2 * π * Real.exp (π / 2 * t ^ 2) * (2 ^ (1 / 4 : ℝ) * Real.exp (-π * t ^ 2)) := by
+        gcongr
+    _ = 2 * π * 2 ^ (1 / 4 : ℝ) * Real.exp (-(π / 2) * t ^ 2) := by
+        rw [← h₂]
+        ring
+
+/-- The zeroth Hermite function has `L²`-norm one. -/
+theorem eLpNorm_hermite₀ : eLpNorm hermite₀ 2 volume = 1 := by
+  have hsq (t : ℝ) : ‖hermite₀ t‖ ^ (2 : ℝ) = √2 * Real.exp (-(2 * π) * t ^ 2) := by
+    rw [norm_hermite₀, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul (by norm_num),
+      Real.sqrt_eq_rpow, ← Real.exp_mul]
+    norm_num
+    ring_nf
+  have hint : ∫ t : ℝ, ‖hermite₀ t‖ ^ (2 : ℝ) = 1 := by
+    simp_rw [hsq]
+    rw [integral_const_mul, integral_gaussian, ← Real.sqrt_mul (by norm_num)]
+    field_simp
+    simp
+  rw [(memLp_hermite₀ 2).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
+  simp only [ENNReal.toReal_ofNat, hint, Real.one_rpow, ENNReal.ofReal_one]
+
+end PhaseRetrieval

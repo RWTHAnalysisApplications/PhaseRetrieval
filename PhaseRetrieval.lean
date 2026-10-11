@@ -15,7 +15,9 @@ import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional
 import PhaseRetrieval.Retrieval.STFT.Basic
 import PhaseRetrieval.Retrieval.STFT.LatticeBarrier
 import PhaseRetrieval.TimeFrequency.Operators
+import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import PhaseRetrieval.TimeFrequency.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Gaussian
+import PhaseRetrieval.TimeFrequency.STFT.Hermite
 import PhaseRetrieval.TimeFrequency.STFT.L2
 import PhaseRetrieval.TimeFrequency.STFT.OrthogonalityRelations
