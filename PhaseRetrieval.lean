@@ -1,10 +1,13 @@
+import PhaseRetrieval.Analysis.Complex.UniquenessSets
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
 import PhaseRetrieval.LinearAlgebra.Topology
-import PhaseRetrieval.LinearAlgebra.ZLattice
+import PhaseRetrieval.LinearAlgebra.ZLattice.Density
+import PhaseRetrieval.LinearAlgebra.ZLattice.ParallelLines
+import PhaseRetrieval.MeasureTheory.Density
 import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Real

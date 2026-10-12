@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Steffen Carstensen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Steffen Carstensen
+-/
 import Mathlib.Analysis.Complex.Basic
 
 /-!
@@ -48,5 +53,10 @@ injective. -/
 def is_phase_retrievable_quotient {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
     [Module 𝕜 X] (M : Quotient (phaseSetoid 𝕜 X) → Y) : Prop :=
   Function.Injective M
+
+/-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if every function in `𝓕` that
+vanishes on `Z` vanishes identically. -/
+def is_uniqueness_set {X Y : Type*} [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
+  ∀ F ∈ 𝓕, Set.EqOn F 0 Z → F = 0
 
 end PhaseRetrieval
