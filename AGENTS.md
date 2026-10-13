@@ -16,6 +16,7 @@ added one at a time and verified before proceeding.
   repository. Reuse existing definitions, instances, notation, imports, helper
   lemmas, and file patterns before introducing anything new; never rebuild from
   scratch concepts that are already available.
+- When proposing new statements and the organisation of those, keep in mind, that this repository should be reusable for other Phase Retrieval results
 - When needed, search the codebase and Mathlib (use `lean_local_search`,
   `lean_loogle`, or `lean_leansearch`) for relevant results and definitions. If the result already exists in Mathlib,
   just import the right file and use it — do not reprove it or introduce an alias.
