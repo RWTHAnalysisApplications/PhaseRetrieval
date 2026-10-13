@@ -89,4 +89,8 @@ theorem eLpNorm_hermite₀ : eLpNorm hermite₀ 2 volume = 1 := by
   rw [(memLp_hermite₀ 2).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
   simp only [ENNReal.toReal_ofNat, hint, Real.one_rpow, ENNReal.ofReal_one]
 
+/-- The window `λ h₀ + μ h₁ ∈ L²` with coefficient vector `p = (λ, μ) ∈ ℂ²`. -/
+noncomputable def hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) : ℝ →₂[volume] ℂ :=
+  p 0 • (memLp_hermite₀ 2).toLp hermite₀ + p 1 • (memLp_hermite₁ 2).toLp hermite₁
+
 end PhaseRetrieval

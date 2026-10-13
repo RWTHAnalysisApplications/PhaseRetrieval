@@ -17,6 +17,7 @@ import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
 import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.InfiniteDimensional
 import PhaseRetrieval.Retrieval.STFT.Basic
 import PhaseRetrieval.Retrieval.STFT.LatticeBarrier
+import PhaseRetrieval.Retrieval.STFT.MultiWindow.FourWindow
 import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import PhaseRetrieval.TimeFrequency.STFT.Basic

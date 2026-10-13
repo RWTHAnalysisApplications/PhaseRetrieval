@@ -45,6 +45,24 @@ theorem does_phase_retrieval_gaborSystem_iff_norm_stft (g : V →₂[volume] ℂ
     rw [norm_inner_symm, gaborSystem, ← stft_eq_inner]
   simp only [does_phase_retrieval_iff_pointwise, key, Subtype.forall]
 
+/-- The multi-window Gabor system of a family of windows `g i ∈ L²` on a set `S` of the
+time-frequency plane: the family of time-frequency shifts `π(z) (g i)`, `i : ι`, `z ∈ S`. -/
+noncomputable def multiGaborSystem {ι : Type*} (g : ι → V →₂[volume] ℂ) (S : Set (V × V)) :
+    ι × S → (V →₂[volume] ℂ) :=
+  fun x ↦ timeFrequencyShiftₗᵢ x.2 (g x.1)
+
+/-- A multi-window Gabor system does phase retrieval if and only if equal spectrogram samples on
+`S` for all windows determine the signal up to a global phase. -/
+theorem does_phase_retrieval_multiGaborSystem_iff_norm_stft {ι : Type*}
+    (g : ι → V →₂[volume] ℂ) (S : Set (V × V)) :
+    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem g S) ↔
+      ∀ f h : V →₂[volume] ℂ, (∀ i, ∀ z ∈ S, ‖stft (g i) f z‖ = ‖stft (g i) h z‖) →
+        phase_equivalent (𝕜 := ℂ) f h := by
+  have key (f : V →₂[volume] ℂ) (x : ι × S) :
+      ‖⟪f, multiGaborSystem g S x⟫_ℂ‖ = ‖stft (g x.1) f x.2‖ := by
+    rw [norm_inner_symm, multiGaborSystem, ← stft_eq_inner]
+  simp only [does_phase_retrieval_iff_pointwise, key, Prod.forall, Subtype.forall]
+
 private lemma phase_equivalent_linearIsometryEquiv_iff
     (e : (V →₂[volume] ℂ) ≃ₗᵢ[ℂ] (V →₂[volume] ℂ)) {f h : V →₂[volume] ℂ} :
     phase_equivalent (𝕜 := ℂ) (e f) (e h) ↔ phase_equivalent (𝕜 := ℂ) f h := by
