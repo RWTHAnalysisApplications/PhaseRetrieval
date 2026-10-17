@@ -22,6 +22,10 @@ variable {X : Type u} {Y : Type v}
 def is_retrievable (r : Setoid X) (M : X → Y) : Prop :=
   ∀ ⦃x y : X⦄, M x = M y → r.r x y
 
+/-- Equality of measurements determines the signals in the class `𝒞` up to `r`. -/
+def is_retrievable_on (r : Setoid X) (M : X → Y) (𝒞 : Set X) : Prop :=
+  ∀ ⦃x⦄, x ∈ 𝒞 → ∀ ⦃y⦄, y ∈ 𝒞 → M x = M y → r.r x y
+
 /-- Equivalence of vectors up to multiplication by a scalar of norm one. -/
 def phaseSetoid (𝕜 : Type w) (X : Type u) [RCLike 𝕜] [AddCommMonoid X]
     [Module 𝕜 X] : Setoid X where
@@ -47,6 +51,12 @@ def phase_equivalent {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
 def is_phase_retrievable {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
     [Module 𝕜 X] (M : X → Y) : Prop :=
   is_retrievable (phaseSetoid 𝕜 X) M
+
+/-- Equal measurements determine the vectors in the class `𝒞` up to multiplication by a scalar
+of norm one. -/
+def is_phase_retrievable_on {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
+    [Module 𝕜 X] (M : X → Y) (𝒞 : Set X) : Prop :=
+  is_retrievable_on (phaseSetoid 𝕜 X) M 𝒞
 
 /-- A measurement on phase-equivalence classes is exactly phase retrievable when it is
 injective. -/

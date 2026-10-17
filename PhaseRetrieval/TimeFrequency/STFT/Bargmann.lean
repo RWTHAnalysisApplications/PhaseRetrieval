@@ -267,6 +267,14 @@ theorem bargmann_smul (c : ℂ) (f : ℝ →₂[volume] ℂ) : bargmann (c • f
     stft_smul_right]
   ring
 
+/-- The Bargmann transform of `conj ∘ f` at `z̄` is the complex conjugate of the Bargmann
+transform of `f` at `z`. -/
+theorem bargmann_conj (f : ℝ → ℂ) (z : ℂ) :
+    bargmann (fun t ↦ conj (f t)) (conj z) = conj (bargmann f z) := by
+  rw [bargmann, bargmann, map_mul, Complex.conj_ofReal, ← integral_conj]
+  congr 2 with t
+  simp [← Complex.exp_conj, map_ofNat]
+
 /-- The Bargmann transform is injective on `L²`. -/
 theorem bargmann_injective : Function.Injective fun f : ℝ →₂[volume] ℂ ↦ bargmann f := by
   set h := (memLp_hermite₀ 2).toLp hermite₀

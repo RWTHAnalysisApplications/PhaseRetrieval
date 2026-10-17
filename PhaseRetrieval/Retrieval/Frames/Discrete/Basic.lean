@@ -92,6 +92,28 @@ theorem does_phase_retrieval_iff_pointwise (Φ : I → H) :
   · intro h f g hfg
     exact h f g (fun n ↦ congrFun hfg n)
 
+/-- A family does phase retrieval on a class `𝒞` if equality of the magnitude measurements of
+two vectors in `𝒞` determines them up to phase. -/
+def does_phase_retrieval_on (Φ : I → H) (𝒞 : Set H) : Prop :=
+  is_phase_retrievable_on (𝕜 := 𝕜) (fun f n ↦ ‖⟪f, Φ n⟫_𝕜‖) 𝒞
+
+/-- Pointwise characterization of phase retrieval on a class by equality of all magnitude
+measurements. -/
+theorem does_phase_retrieval_on_iff_pointwise (Φ : I → H) (𝒞 : Set H) :
+    does_phase_retrieval_on (𝕜 := 𝕜) Φ 𝒞 ↔
+      ∀ f ∈ 𝒞, ∀ g ∈ 𝒞, (∀ n : I, ‖⟪f, Φ n⟫_𝕜‖ = ‖⟪g, Φ n⟫_𝕜‖) →
+        phase_equivalent (𝕜 := 𝕜) f g := by
+  constructor
+  · intro h f hf g hg hfg
+    exact h hf hg (funext hfg)
+  · intro h f hf g hg hfg
+    exact h f hf g hg (fun n ↦ congrFun hfg n)
+
+/-- Phase retrieval on the whole space is phase retrieval. -/
+theorem does_phase_retrieval_on_univ_iff (Φ : I → H) :
+    does_phase_retrieval_on (𝕜 := 𝕜) Φ Set.univ ↔ does_phase_retrieval (𝕜 := 𝕜) Φ := by
+  simp [does_phase_retrieval_on_iff_pointwise, does_phase_retrieval_iff_pointwise]
+
 private lemma does_phase_retrieval_comp [CompleteSpace H] (e : H ≃L[𝕜] H) {Φ : I → H}
     (h : does_phase_retrieval (𝕜 := 𝕜) Φ) : does_phase_retrieval (𝕜 := 𝕜) (e ∘ Φ) := by
   rw [does_phase_retrieval_iff_pointwise] at h ⊢
