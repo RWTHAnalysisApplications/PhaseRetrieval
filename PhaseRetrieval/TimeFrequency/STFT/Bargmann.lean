@@ -180,6 +180,11 @@ private lemma hasDerivAt_bargmann (f : ℝ →₂[volume] ℂ) (z₀ : ℂ) :
 theorem differentiable_bargmann (f : ℝ →₂[volume] ℂ) : Differentiable ℂ (bargmann f) :=
   fun z ↦ (hasDerivAt_bargmann f z).2.2.differentiableAt
 
+/-- The derivative of the Bargmann transform of a square-integrable function is entire. -/
+theorem differentiable_deriv_bargmann (f : ℝ →₂[volume] ℂ) :
+    Differentiable ℂ (deriv (bargmann f)) :=
+  fun z ↦ ((differentiable_bargmann f).analyticAt z).deriv.differentiableAt
+
 /-- The Bargmann transform is the short-time Fourier transform with window `h₀` at `(x, -y)`,
 up to the factor `exp (π |z|² / 2 - π i x y)`, where `z = x + i y`. -/
 theorem bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
@@ -211,6 +216,19 @@ theorem fockDeriv_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : 
   linear_combination (norm := (push_cast; ring_nf))
     (-(π : ℂ) * (((2 : ℝ) ^ (1 / 4 : ℝ) : ℝ) : ℂ) * f t *
       Complex.exp (2 * π * t * z - π * t ^ 2 - π / 2 * z ^ 2)) * Complex.add_conj z
+
+/-- The modulus of the Bargmann transform is the spectrogram with window `h₀` at `(x, -y)`,
+weighted by `exp (π |z|² / 2)`, where `z = x + i y`. -/
+theorem norm_bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    ‖bargmann f z‖ = Real.exp (π / 2 * ‖z‖ ^ 2) * ‖stft hermite₀ f (z.re, -z.im)‖ := by
+  rw [bargmann_eq_stft_hermite₀, norm_mul, Complex.norm_exp, norm_factor_re]
+
+/-- The modulus of the translation-invariant derivative of the Bargmann transform is the
+spectrogram with window `h₁` at `(x, -y)`, weighted by `exp (π |z|² / 2)`, where `z = x + i y`. -/
+theorem norm_fockDeriv_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    ‖fockDeriv π (bargmann f) z‖ =
+      Real.exp (π / 2 * ‖z‖ ^ 2) * ‖stft hermite₁ f (z.re, -z.im)‖ := by
+  rw [fockDeriv_bargmann_eq_stft_hermite₁, norm_mul, Complex.norm_exp, norm_factor_re]
 
 /-- The Bargmann transform grows at most like `‖f‖ exp (π |z|² / 2)`. -/
 theorem norm_bargmann_le (f : ℝ →₂[volume] ℂ) (z : ℂ) :
@@ -263,17 +281,18 @@ theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : bargmann f ∈ foc
     by rw [eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
 /-- The Bargmann transform is additive on `L²`. -/
-theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : bargmann (f + g) = bargmann f + bargmann g := by
+theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : bargmann ⇑(f + g) = bargmann f + bargmann g := by
   funext z
   rw [Pi.add_apply, bargmann_eq_stft_hermite₀_fun, bargmann_eq_stft_hermite₀_fun,
     bargmann_eq_stft_hermite₀_fun, ← mul_add,
+    stft_congr_ae (Filter.EventuallyEq.refl _ _) (Lp.coeFn_add f g),
     stft_add_right (memLp_hermite₀ 2) (Lp.memLp f) (Lp.memLp g)]
 
 /-- The Bargmann transform is homogeneous on `L²`. -/
-theorem bargmann_smul (c : ℂ) (f : ℝ →₂[volume] ℂ) : bargmann (c • f) = c • bargmann f := by
+theorem bargmann_smul (c : ℂ) (f : ℝ →₂[volume] ℂ) : bargmann ⇑(c • f) = c • bargmann f := by
   funext z
   rw [Pi.smul_apply, smul_eq_mul, bargmann_eq_stft_hermite₀_fun, bargmann_eq_stft_hermite₀_fun,
-    stft_smul_right]
+    stft_congr_ae (Filter.EventuallyEq.refl _ _) (Lp.coeFn_smul c f), stft_smul_right]
   ring
 
 /-- The Bargmann transform of `conj ∘ f` at `z̄` is the complex conjugate of the Bargmann

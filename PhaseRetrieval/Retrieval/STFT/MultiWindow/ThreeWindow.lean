@@ -91,29 +91,18 @@ private lemma mul_sub_mul_eq_zero {a b c d : ℂ} (h₁ : ‖a‖ = ‖c‖) (h�
       (c * conj c) * e₂
   rwa [Complex.mul_conj, Complex.ofReal_eq_zero, Complex.normSq_eq_zero] at hz
 
-private lemma differentiable_deriv_bargmann (p : ℝ →₂[volume] ℂ) :
-    Differentiable ℂ (deriv (bargmann p)) :=
-  fun z ↦ ((differentiable_bargmann p).analyticAt z).deriv.differentiableAt
-
 private lemma continuous_fockDeriv_bargmann (p : ℝ →₂[volume] ℂ) :
     Continuous (fockDeriv π (bargmann p)) := by
   unfold fockDeriv
   exact (differentiable_deriv_bargmann p).continuous.sub
     ((continuous_const.mul Complex.continuous_conj).mul (differentiable_bargmann p).continuous)
 
-private lemma norm_fockDeriv_bargmann (p : ℝ →₂[volume] ℂ) (z : ℂ) :
-    ‖fockDeriv π (bargmann p) z‖ =
-      Real.exp (π / 2 * ‖z‖ ^ 2) * ‖stft hermite₁ p (z.re, -z.im)‖ := by
-  rw [fockDeriv_bargmann_eq_stft_hermite₁, norm_mul, Complex.norm_exp, Complex.sub_re,
-    Complex.ofReal_re]
-  simp
-
 /-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B p)|²` into the spectrogram with window
 `h₁`. -/
 private lemma fockWeight_mul_enorm_sq (p : ℝ →₂[volume] ℂ) (z : ℂ) :
     ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (bargmann p) z‖ₑ ^ 2 =
       ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← ofReal_norm (stft _ _ _), norm_fockDeriv_bargmann,
+  rw [← ofReal_norm, ← ofReal_norm (stft _ _ _), norm_fockDeriv_bargmann_eq_stft_hermite₁,
     ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_pow (norm_nonneg _),
     ← ENNReal.ofReal_mul (by positivity), div_self Real.pi_ne_zero, one_mul, mul_pow,
     ← mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
@@ -323,13 +312,6 @@ private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ
     OfNat.ofNat_ne_zero, not_false_eq_true, pow_eq_zero_iff, c] at h₀ h₁ h₂
   linear_combination (F₁ z * deriv F₁ z) * h₁ - F₁ z ^ 2 * h₀ - deriv F₁ z ^ 2 * h₂
 
-private lemma bargmann_coe_smul (c : ℂ) (f : ℝ →₂[volume] ℂ) :
-    bargmann ⇑(c • f) = c • bargmann f := by
-  funext z
-  rw [bargmann_eq_stft_hermite₀ (c • f), stft_congr_ae (Filter.EventuallyEq.refl _ _)
-    (Lp.coeFn_smul c f), stft_smul_right, Pi.smul_apply, bargmann_eq_stft_hermite₀ f, smul_eq_mul]
-  ring
-
 /-- The window `h₁` detects every nonzero signal on `S`. -/
 private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
@@ -352,7 +334,7 @@ private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
       simp
       linear_combination this
   have hB : bargmann p = bargmann ⇑((0 : ℂ) • p) := by
-    rw [bargmann_coe_smul, zero_smul]
+    rw [bargmann_smul, zero_smul]
     funext z
     have := congrFun (congrFun hc 1) z
     simp only [Matrix.cons_val_one, Pi.zero_apply] at this
@@ -401,7 +383,7 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
   have hF₁₀ : bargmann (M 1 f) ≠ 0 := fun h0 ↦ hf₀ ((M 1).injective (by
     rw [map_zero]
     exact (bargmann_injective (show bargmann (M 1 f) = bargmann ⇑((0 : ℂ) • M 1 f) by
-      rw [bargmann_coe_smul, zero_smul, h0])).trans (zero_smul ℂ _)))
+      rw [bargmann_smul, zero_smul, h0])).trans (zero_smul ℂ _)))
   rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (U := Set.univ)
     (fun z _ ↦ (((hB _).mul (hd _)).sub ((hd _).mul (hB _))).analyticAt z)
     (fun z _ ↦ (((hd _).mul (hB _)).sub ((hB _).mul (hd _))).analyticAt z)
@@ -411,7 +393,7 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
       fun z ↦ hD z (Set.mem_univ z)
     exact absurd (eq_zero_of_modulation_eq_smul (bargmann_injective
       (show bargmann (M (-1) f) = bargmann ⇑(c • M 1 f) by
-        rw [bargmann_coe_smul]
+        rw [bargmann_smul]
         exact funext hc))) hf₀
   -- Otherwise `M₁ h` is a multiple of `M₁ f`.
   obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M 1 h)) hF₁₀ fun z ↦ by
@@ -421,7 +403,7 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
   refine ⟨c, (M 1).injective ?_⟩
   rw [map_smul]
   exact bargmann_injective (show bargmann (M 1 h) = bargmann ⇑(c • M 1 f) by
-    rw [bargmann_coe_smul]
+    rw [bargmann_smul]
     exact funext hc)
 
 private lemma norm_eq_one_of_eq_smul {S : Set (ℝ × ℝ)}

@@ -27,26 +27,6 @@ open scoped InnerProductSpace ComplexConjugate Real Pointwise
 
 namespace PhaseRetrieval
 
-private lemma inner_eq (p v : EuclideanSpace ℂ (Fin 2)) :
-    ⟪p, v⟫_ℂ = conj (p 0) * v 0 + conj (p 1) * v 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
-
-private lemma stft_hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) (f : ℝ →₂[volume] ℂ)
-    (w : ℝ × ℝ) :
-    stft (hermiteCombination p) f w =
-      conj (p 0) * stft hermite₀ f w + conj (p 1) * stft hermite₁ f w := by
-  have hae : ⇑(hermiteCombination p) =ᵐ[volume] p 0 • hermite₀ + p 1 • hermite₁ := by
-    unfold hermiteCombination
-    filter_upwards [Lp.coeFn_add (p 0 • (memLp_hermite₀ 2).toLp hermite₀)
-      (p 1 • (memLp_hermite₁ 2).toLp hermite₁),
-      Lp.coeFn_smul (p 0) ((memLp_hermite₀ 2).toLp hermite₀),
-      Lp.coeFn_smul (p 1) ((memLp_hermite₁ 2).toLp hermite₁),
-      (memLp_hermite₀ 2).coeFn_toLp, (memLp_hermite₁ 2).coeFn_toLp] with t h₁ h₂ h₃ h₄ h₅
-    simp only [h₁, Pi.add_apply, h₂, h₃, Pi.smul_apply, h₄, h₅]
-  rw [stft_congr_ae hae (Filter.EventuallyEq.refl _ _), stft_add_left
-    ((memLp_hermite₀ 2).const_smul _) ((memLp_hermite₁ 2).const_smul _) (Lp.memLp f),
-    stft_smul_left, stft_smul_left]
-
 /-- At a sample point, equal spectrogram values for all windows determine the pair of short-time
 Fourier transforms with windows `h₀` and `h₁` up to a common unimodular factor. -/
 private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)}
@@ -57,7 +37,7 @@ private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fi
   have key (u : ℝ →₂[volume] ℂ) (i : ι) :
       ‖⟪(!₂[stft hermite₀ u w, stft hermite₁ u w] : EuclideanSpace ℂ (Fin 2)), P i⟫_ℂ‖ =
         ‖stft (hermiteCombination (P i)) u w‖ := by
-    rw [norm_inner_symm, inner_eq, stft_hermiteCombination]
+    rw [norm_inner_symm, inner_euclideanSpace_fin_two, stft_hermiteCombination]
     simp
   obtain ⟨τ, hτ, heq⟩ := (does_phase_retrieval_iff_pointwise P).mp hP
     !₂[stft hermite₀ f w, stft hermite₁ f w] !₂[stft hermite₀ h w, stft hermite₁ h w]
@@ -85,16 +65,6 @@ private lemma bargmann_mem_entireGaussianGrowth (f : ℝ →₂[volume] ℂ) :
     bargmann f ∈ entireGaussianGrowth π :=
   ⟨differentiable_bargmann f, ‖f‖, norm_bargmann_le f⟩
 
-private lemma differentiable_deriv_bargmann (f : ℝ →₂[volume] ℂ) :
-    Differentiable ℂ (deriv (bargmann f)) :=
-  fun z ↦ ((differentiable_bargmann f).analyticAt z).deriv.differentiableAt
-
-private lemma norm_bargmann_factor (z : ℂ) :
-    ‖Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im)‖ =
-      Real.exp (π / 2 * ‖z‖ ^ 2) := by
-  rw [Complex.norm_exp, Complex.sub_re, Complex.ofReal_re]
-  simp
-
 /-- The Wronskian of two Bargmann transforms has Gaussian growth `exp (π |z|²)`. -/
 private lemma wronskian_mem_entireGaussianGrowth (f h : ℝ →₂[volume] ℂ) :
     (fun z ↦ bargmann f z * deriv (bargmann h) z - deriv (bargmann f) z * bargmann h z) ∈
@@ -109,41 +79,30 @@ private lemma wronskian_mem_entireGaussianGrowth (f h : ℝ →₂[volume] ℂ) 
   refine ⟨((differentiable_bargmann f).mul (differentiable_deriv_bargmann h)).sub
     ((differentiable_deriv_bargmann f).mul (differentiable_bargmann h)),
     2 * (‖f‖ * ‖h‖ * m), fun z ↦ ?_⟩
-  set E := Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im)
-  set w : ℝ × ℝ := (z.re, -z.im)
-  have hF := bargmann_eq_stft_hermite₀ f z
-  have hH := bargmann_eq_stft_hermite₀ h z
-  have hdF := fockDeriv_bargmann_eq_stft_hermite₁ f z
-  have hdH := fockDeriv_bargmann_eq_stft_hermite₁ h z
-  unfold fockDeriv at hdF hdH
+  -- The terms with `z̄` cancel, so the Wronskian is built from the translation-invariant
+  -- derivatives.
   have hW : bargmann f z * deriv (bargmann h) z - deriv (bargmann f) z * bargmann h z =
-      E * E * (stft hermite₀ f w * stft hermite₁ h w - stft hermite₁ f w * stft hermite₀ h w) := by
-    rw [show deriv (bargmann h) z = E * stft hermite₁ h w + π * conj z * bargmann h z by
-      linear_combination hdH, show deriv (bargmann f) z =
-        E * stft hermite₁ f w + π * conj z * bargmann f z by linear_combination hdF, hF, hH]
+      bargmann f z * fockDeriv π (bargmann h) z - fockDeriv π (bargmann f) z * bargmann h z := by
+    unfold fockDeriv
     ring
-  dsimp only
-  rw [hW, norm_mul, norm_mul, norm_bargmann_factor]
+  set e := Real.exp (π / 2 * ‖z‖ ^ 2)
+  have he : 0 ≤ e := (Real.exp_pos _).le
   have hm : 0 ≤ m := ENNReal.toReal_nonneg
-  calc Real.exp (π / 2 * ‖z‖ ^ 2) * Real.exp (π / 2 * ‖z‖ ^ 2) *
-        ‖stft hermite₀ f w * stft hermite₁ h w - stft hermite₁ f w * stft hermite₀ h w‖
-      ≤ Real.exp (π / 2 * ‖z‖ ^ 2) * Real.exp (π / 2 * ‖z‖ ^ 2) *
-          (‖f‖ * (‖h‖ * m) + ‖f‖ * m * ‖h‖) := by
+  dsimp only
+  rw [hW]
+  calc ‖bargmann f z * fockDeriv π (bargmann h) z - fockDeriv π (bargmann f) z * bargmann h z‖
+      ≤ ‖bargmann f z‖ * ‖fockDeriv π (bargmann h) z‖ +
+          ‖fockDeriv π (bargmann f) z‖ * ‖bargmann h z‖ := by
+        rw [← norm_mul, ← norm_mul]
+        exact norm_sub_le _ _
+    _ ≤ (e * ‖f‖) * (e * (‖h‖ * m)) + (e * (‖f‖ * m)) * (e * ‖h‖) := by
+        rw [norm_bargmann_eq_stft_hermite₀, norm_bargmann_eq_stft_hermite₀,
+          norm_fockDeriv_bargmann_eq_stft_hermite₁, norm_fockDeriv_bargmann_eq_stft_hermite₁]
         gcongr
-        refine (norm_sub_le _ _).trans ?_
-        rw [norm_mul, norm_mul]
-        exact add_le_add (mul_le_mul (hV₀ f w) (hV₁ h w) (norm_nonneg _) (norm_nonneg _))
-          (mul_le_mul (hV₁ f w) (hV₀ h w) (norm_nonneg _) (by positivity))
+        exacts [hV₀ f _, hV₁ h _, hV₁ f _, hV₀ h _]
     _ = 2 * (‖f‖ * ‖h‖ * m) * Real.exp (2 * π / 2 * ‖z‖ ^ 2) := by
-        rw [← Real.exp_add]
-        ring_nf
-
-private lemma bargmann_coe_smul (c : ℂ) (f : ℝ →₂[volume] ℂ) :
-    bargmann ⇑(c • f) = c • bargmann f := by
-  funext z
-  rw [bargmann_eq_stft_hermite₀ (c • f), stft_congr_ae (Filter.EventuallyEq.refl _ _)
-    (Lp.coeFn_smul c f), stft_smul_right, Pi.smul_apply, bargmann_eq_stft_hermite₀ f, smul_eq_mul]
-  ring
+        rw [show 2 * π / 2 * ‖z‖ ^ 2 = π / 2 * ‖z‖ ^ 2 + π / 2 * ‖z‖ ^ 2 by ring, Real.exp_add]
+        ring
 
 /-- At a sample point `w`, equal spectrogram values for all windows determine the Bargmann
 transform and its derivative at `w.1 - i w.2` up to a common unimodular factor. -/
@@ -210,7 +169,7 @@ private lemma phase_equivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ}
     rintro rfl
     simp at hc₁
   have hhf : h = c • f := bargmann_injective (show bargmann h = bargmann ⇑(c • f) by
-    rw [bargmann_coe_smul]
+    rw [bargmann_smul]
     funext z
     exact hc z)
   refine ⟨c⁻¹, by rw [norm_inv, hc₁, inv_one], ?_⟩

@@ -5,6 +5,7 @@ Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
 import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
@@ -20,10 +21,6 @@ distances to `-conj βₖ`.
 open scoped InnerProductSpace ComplexConjugate
 
 namespace PhaseRetrieval
-
-private lemma inner_eq (x y : EuclideanSpace ℂ (Fin 2)) :
-    ⟪x, y⟫_ℂ = conj (x 0) * y 0 + conj (x 1) * y 1 := by
-  simp [PiLp.inner_apply, Fin.sum_univ_two, mul_comm]
 
 private lemma norm_conj_mul_add {a b : ℂ} (ha : a ≠ 0) (c : ℂ) :
     ‖conj a * c + conj b‖ = ‖a‖ * dist (-conj (b / a)) c := by
@@ -100,7 +97,8 @@ theorem does_phase_retrieval_cons_iff_not_collinear {β : Fin 3 → ℂ} :
         (Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) ↔
       ¬Collinear ℝ (Set.range β) := by
   rw [does_phase_retrieval_iff_pointwise]
-  simp only [Fin.forall_fin_succ (n := 3), Fin.cons_zero, Fin.cons_succ, inner_eq]
+  simp only [Fin.forall_fin_succ (n := 3), Fin.cons_zero, Fin.cons_succ,
+    inner_euclideanSpace_fin_two]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     mul_one, mul_zero, add_zero, Complex.norm_conj]
   constructor
@@ -170,7 +168,7 @@ theorem does_phase_retrieval_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ
   · simpa [e, normalizingMap] using inv_mul_cancel₀ hD
   · have h : -(φ 0 1 * φ 0 0) + φ 0 0 * φ 0 1 = 0 := by ring
     simp [e, normalizingMap, h]
-  · simp [e, normalizingMap, inner_eq, div_eq_inv_mul]
+  · simp [e, normalizingMap, inner_euclideanSpace_fin_two, div_eq_inv_mul]
   · have hμ : -(φ 0 1 * φ k.succ 0) + φ 0 0 * φ k.succ 1 = μ k := by ring
     have hk : (μ k)⁻¹ * μ k = 1 := inv_mul_cancel₀ (hdet k)
     simp [e, normalizingMap, hμ, hk]

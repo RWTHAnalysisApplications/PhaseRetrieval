@@ -16,7 +16,7 @@ translation-invariant derivative.
 -/
 
 open MeasureTheory
-open scoped Real ENNReal
+open scoped Real ENNReal ComplexConjugate
 
 namespace PhaseRetrieval
 
@@ -92,6 +92,24 @@ theorem eLpNorm_hermite₀ : eLpNorm hermite₀ 2 volume = 1 := by
 /-- The window `λ h₀ + μ h₁ ∈ L²` with coefficient vector `p = (λ, μ) ∈ ℂ²`. -/
 noncomputable def hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) : ℝ →₂[volume] ℂ :=
   p 0 • (memLp_hermite₀ 2).toLp hermite₀ + p 1 • (memLp_hermite₁ 2).toLp hermite₁
+
+/-- The short-time Fourier transform with window `λ h₀ + μ h₁` is `conj λ V_{h₀} + conj μ V_{h₁}`,
+since the short-time Fourier transform is conjugate-linear in the window. -/
+theorem stft_hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) (f : ℝ →₂[volume] ℂ)
+    (w : ℝ × ℝ) :
+    stft (hermiteCombination p) f w =
+      conj (p 0) * stft hermite₀ f w + conj (p 1) * stft hermite₁ f w := by
+  have hae : ⇑(hermiteCombination p) =ᵐ[volume] p 0 • hermite₀ + p 1 • hermite₁ := by
+    unfold hermiteCombination
+    filter_upwards [Lp.coeFn_add (p 0 • (memLp_hermite₀ 2).toLp hermite₀)
+      (p 1 • (memLp_hermite₁ 2).toLp hermite₁),
+      Lp.coeFn_smul (p 0) ((memLp_hermite₀ 2).toLp hermite₀),
+      Lp.coeFn_smul (p 1) ((memLp_hermite₁ 2).toLp hermite₁),
+      (memLp_hermite₀ 2).coeFn_toLp, (memLp_hermite₁ 2).coeFn_toLp] with t h₁ h₂ h₃ h₄ h₅
+    simp only [h₁, Pi.add_apply, h₂, h₃, Pi.smul_apply, h₄, h₅]
+  rw [stft_congr_ae hae (Filter.EventuallyEq.refl _ _), stft_add_left
+    ((memLp_hermite₀ 2).const_smul _) ((memLp_hermite₁ 2).const_smul _) (Lp.memLp f),
+    stft_smul_left, stft_smul_left]
 
 /-- The real-valued window `2 cos (2π t + θ) h₁ t`. -/
 noncomputable def cosHermite₁ (θ : ℝ) (t : ℝ) : ℂ :=

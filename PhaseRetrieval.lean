@@ -3,6 +3,7 @@ import PhaseRetrieval.Analysis.Complex.Polyanalytic
 import PhaseRetrieval.Analysis.Complex.UniquenessSets
 import PhaseRetrieval.Analysis.Complex.Wronskian
 import PhaseRetrieval.Analysis.Fourier.LpSpace
+import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import PhaseRetrieval.Core.Basic
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
