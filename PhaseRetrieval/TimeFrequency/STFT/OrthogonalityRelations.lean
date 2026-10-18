@@ -5,6 +5,7 @@ Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.TimeFrequency.STFT.L2
+import PhaseRetrieval.MeasureTheory.LpSeminorm
 
 /-!
 # Orthogonality relations for the short-time Fourier transform
@@ -24,12 +25,6 @@ namespace PhaseRetrieval
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable [MeasurableSpace V] [BorelSpace V] [FiniteDimensional ℝ V]
-
-private lemma lintegral_enorm_sq_eq_eLpNorm_sq {W : Type*} [MeasurableSpace W] {μ : Measure W}
-    (u : W → ℂ) : ∫⁻ x, ‖u x‖ₑ ^ 2 ∂μ = eLpNorm u 2 μ ^ 2 := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
-    ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-  norm_num
 
 private lemma aestronglyMeasurable_mul_conj_sub (g f : V →₂[volume] ℂ) :
     AEStronglyMeasurable (fun p : V × V ↦ f p.2 * conj (g (p.2 - p.1)))
@@ -69,7 +64,7 @@ private lemma lintegral_enorm_stft_sq_slice (g f : V →₂[volume] ℂ) {x : V}
         filter_upwards [hF] with ω hω
         rw [hω, stft_eq_fourier]
     _ = ∫⁻ t, ‖f t * conj (g (t - x))‖ₑ ^ 2 := by
-        rw [lintegral_enorm_sq_eq_eLpNorm_sq, lintegral_enorm_sq_eq_eLpNorm_sq, hnorm]
+        rw [← eLpNorm_two_sq_eq_lintegral, ← eLpNorm_two_sq_eq_lintegral, hnorm]
 
 private lemma aestronglyMeasurable_stft (g f : V →₂[volume] ℂ) :
     AEStronglyMeasurable (stft g f) := by
@@ -87,8 +82,8 @@ private lemma aestronglyMeasurable_stft (g f : V →₂[volume] ℂ) :
 private lemma lintegral_enorm_stft_sq (g f : V →₂[volume] ℂ) :
     ∫⁻ z, ‖stft g f z‖ₑ ^ 2 = (∫⁻ t, ‖f t‖ₑ ^ 2) * ∫⁻ t, ‖g t‖ₑ ^ 2 := by
   have hfin : ∫⁻ x, ∫⁻ t, ‖f t * conj (g (t - x))‖ₑ ^ 2 < ⊤ := by
-    rw [lintegral_lintegral_enorm_mul_conj_sq, lintegral_enorm_sq_eq_eLpNorm_sq,
-      lintegral_enorm_sq_eq_eLpNorm_sq]
+    rw [lintegral_lintegral_enorm_mul_conj_sq, ← eLpNorm_two_sq_eq_lintegral,
+      ← eLpNorm_two_sq_eq_lintegral]
     exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_lt_top f))
       (ENNReal.pow_lt_top (Lp.eLpNorm_lt_top g))
   have hae := ae_lt_top'
@@ -100,13 +95,13 @@ private lemma lintegral_enorm_stft_sq (g f : V →₂[volume] ℂ) :
   filter_upwards [hae] with x hx
   refine lintegral_enorm_stft_sq_slice g f ⟨(integrable_mul_conj_timeShift (Lp.memLp g)
     (Lp.memLp f) x).aestronglyMeasurable, ?_⟩
-  rw [lintegral_enorm_sq_eq_eLpNorm_sq, ENNReal.pow_lt_top_iff] at hx
+  rw [← eLpNorm_two_sq_eq_lintegral, ENNReal.pow_lt_top_iff] at hx
   exact hx.resolve_right two_ne_zero
 
 private lemma eLpNorm_stft (g f : V →₂[volume] ℂ) :
     eLpNorm (stft g f) 2 volume = eLpNorm f 2 volume * eLpNorm g 2 volume := by
   refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
-  simp only [← lintegral_enorm_sq_eq_eLpNorm_sq, mul_pow]
+  simp only [eLpNorm_two_sq_eq_lintegral, mul_pow]
   exact lintegral_enorm_stft_sq g f
 
 /-- The short-time Fourier transform of a square-integrable signal with a square-integrable window

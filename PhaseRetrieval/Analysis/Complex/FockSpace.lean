@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Analysis.Complex.UniquenessSets
+import PhaseRetrieval.Analysis.Complex.Polyanalytic
+import PhaseRetrieval.MeasureTheory.LpSeminorm
 
 /-!
 # Fock spaces
@@ -12,6 +14,8 @@ The Fock space `F²_α` consists of the entire functions that are square integra
 Gaussian measure `(α / π) exp (-α |z|²) dz` on `ℂ`. Point evaluations are bounded,
 `|F z| ≤ ‖F‖ exp (α |z|² / 2)`, so `F²_α` lies in the class of entire functions of Gaussian growth
 `α`, and every set of lower density greater than `α / π` is a set of uniqueness for `F²_α`.
+The polyanalytic Fock space `𝒫ⁿ_α` consists of the square integrable polyanalytic functions of
+order `n`, and `𝒫¹_α = F²_α`.
 -/
 
 open MeasureTheory Real
@@ -100,10 +104,6 @@ private lemma enorm_sq_zero_le_lintegral {α : ℝ} (hα : 0 < α) {G : ℂ → 
         gcongr
         exact enorm_sq_le_lintegral_circle hG r
 
-private lemma eLpNorm_two_sq (μ : Measure ℂ) (F : ℂ → ℂ) :
-    eLpNorm F 2 μ ^ 2 = ∫⁻ w, ‖F w‖ₑ ^ 2 ∂μ := by
-  simpa using eLpNorm_nnreal_pow_eq_lintegral (f := F) (μ := μ) (p := 2) two_ne_zero
-
 private lemma fockWeight_mul_norm_sq (α : ℝ) (z w : ℂ) :
     α / π * Real.exp (-α * ‖w‖ ^ 2) *
         ‖Complex.exp (-(α * conj z * w) - ((α / 2 * ‖z‖ ^ 2 : ℝ) : ℂ))‖ ^ 2 =
@@ -143,7 +143,7 @@ theorem norm_le_of_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (hF
   have hG : Differentiable ℂ G := (hF.1.comp (differentiable_id.add_const z)).mul (by fun_prop)
   have hle : ‖G 0‖ₑ ≤ eLpNorm F 2 (fockMeasure α) := by
     refine (ENNReal.pow_le_pow_left_iff two_ne_zero).mp ?_
-    rw [eLpNorm_two_sq, ← lintegral_enorm_sq_shift hα hF.1 z]
+    rw [eLpNorm_two_sq_eq_lintegral, ← lintegral_enorm_sq_shift hα hF.1 z]
     exact enorm_sq_zero_le_lintegral hα hG
   have hG0 : ‖G 0‖ = ‖F z‖ * Real.exp (-(α / 2 * ‖z‖ ^ 2)) := by
     simp only [G, zero_add, mul_zero, neg_zero, zero_sub, ← Complex.ofReal_neg, norm_mul,
@@ -165,5 +165,17 @@ theorem is_uniqueness_set_fockSpace_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ} 
     is_uniqueness_set (fockSpace α : Set (ℂ → ℂ)) Z :=
   is_uniqueness_set_of_subset (fockSpace_subset_entireGaussianGrowth hα)
     (is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity hZ)
+
+/-- The (full) polyanalytic Fock space `𝒫ⁿ_α` of polyanalytic functions of order `n` that are
+square integrable against the Gaussian measure `fockMeasure α`. -/
+noncomputable def polyanalyticFockSpace (n : ℕ) (α : ℝ) : Submodule ℂ (ℂ → ℂ) where
+  carrier := {U | is_polyanalytic n U ∧ MemLp U 2 (fockMeasure α)}
+  add_mem' hU hV := ⟨is_polyanalytic_add hU.1 hV.1, hU.2.add hV.2⟩
+  zero_mem' := ⟨⟨0, fun _ ↦ differentiable_const (0 : ℂ), fun z ↦ by simp⟩, MemLp.zero⟩
+  smul_mem' c _ hU := ⟨is_polyanalytic_const_smul c hU.1, hU.2.const_smul c⟩
+
+/-- The polyanalytic Fock space of order `1` is the Fock space. -/
+theorem polyanalyticFockSpace_one (α : ℝ) : polyanalyticFockSpace 1 α = fockSpace α :=
+  Submodule.ext fun _ ↦ and_congr_left' is_polyanalytic_one_iff
 
 end PhaseRetrieval

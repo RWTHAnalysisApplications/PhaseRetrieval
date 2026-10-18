@@ -112,8 +112,9 @@ private lemma wronskian_mem_entireGaussianGrowth (f h : ℝ →₂[volume] ℂ) 
   set w : ℝ × ℝ := (z.re, -z.im)
   have hF := bargmann_eq_stft_hermite₀ f z
   have hH := bargmann_eq_stft_hermite₀ h z
-  have hdF := deriv_bargmann_sub_mul_bargmann_eq_stft_hermite₁ f z
-  have hdH := deriv_bargmann_sub_mul_bargmann_eq_stft_hermite₁ h z
+  have hdF := fockDeriv_bargmann_eq_stft_hermite₁ f z
+  have hdH := fockDeriv_bargmann_eq_stft_hermite₁ h z
+  unfold fockDeriv at hdF hdH
   have hW : bargmann f z * deriv (bargmann h) z - deriv (bargmann f) z * bargmann h z =
       E * E * (stft hermite₀ f w * stft hermite₁ h w - stft hermite₁ f w * stft hermite₀ h w) := by
     rw [show deriv (bargmann h) z = E * stft hermite₁ h w + π * conj z * bargmann h z by
@@ -188,9 +189,9 @@ private lemma exists_bargmann_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ
   obtain ⟨τ, hτ, h₀, h₁⟩ := exists_stft_eq_mul hP hw
   have hF := bargmann_eq_stft_hermite₀ f ⟨w.1, -w.2⟩
   have hH := bargmann_eq_stft_hermite₀ h ⟨w.1, -w.2⟩
-  have hdF := deriv_bargmann_sub_mul_bargmann_eq_stft_hermite₁ f ⟨w.1, -w.2⟩
-  have hdH := deriv_bargmann_sub_mul_bargmann_eq_stft_hermite₁ h ⟨w.1, -w.2⟩
-  simp only [neg_neg, Prod.mk.eta] at hF hH hdF hdH
+  have hdF := fockDeriv_bargmann_eq_stft_hermite₁ f ⟨w.1, -w.2⟩
+  have hdH := fockDeriv_bargmann_eq_stft_hermite₁ h ⟨w.1, -w.2⟩
+  simp only [fockDeriv, neg_neg, Prod.mk.eta] at hF hH hdF hdH
   have hFH : bargmann f ⟨w.1, -w.2⟩ = τ * bargmann h ⟨w.1, -w.2⟩ := by
     rw [hF, hH, h₀]
     ring

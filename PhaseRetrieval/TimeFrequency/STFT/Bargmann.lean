@@ -13,10 +13,10 @@ import PhaseRetrieval.Analysis.Complex.FockSpace
 The Bargmann transform `B f z = 2^{1/4} ∫ f t exp (2π t z - π t² - π z² / 2) dt` of a
 square-integrable function on the real line is an entire function. Up to the factor
 `exp (π |z|² / 2 - π i x y)`, it is the short-time Fourier transform with window `h₀` at
-`(x, -y)`, where `z = x + i y`, and the same factor relates the translation-invariant derivative
-`(B f)' - π z̄ B f` to the short-time Fourier transform with window `h₁`. Consequently the
-Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π`, and in particular
-injective.
+`(x, -y)`, where `z = x + i y`, and the same factor relates the translation-invariant
+derivative `fockDeriv π (B f) = (B f)' - π z̄ B f` to the short-time Fourier transform with
+window `h₁`. Consequently the Bargmann transform is an isometry from `L²(ℝ)` into the Fock space
+`F²_π`, and in particular injective.
 -/
 
 open MeasureTheory
@@ -190,13 +190,14 @@ theorem bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
 /-- The translation-invariant derivative `(B f)' - π z̄ B f` of the Bargmann transform is the
 short-time Fourier transform with window `h₁` at `(x, -y)`, up to the factor
 `exp (π |z|² / 2 - π i x y)`, where `z = x + i y`. -/
-theorem deriv_bargmann_sub_mul_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    deriv (bargmann f) z - π * conj z * bargmann f z =
+theorem fockDeriv_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    fockDeriv π (bargmann f) z =
       Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
         stft hermite₁ f (z.re, -z.im) := by
   obtain ⟨hF, hF', hd⟩ := hasDerivAt_bargmann f z
-  rw [hd.deriv, bargmann, stft, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul,
-    ← integral_const_mul, ← integral_sub (hF'.const_mul _) ((hF.const_mul _).const_mul _)]
+  rw [fockDeriv, hd.deriv, bargmann, stft, ← integral_const_mul, ← integral_const_mul,
+    ← integral_const_mul, ← integral_const_mul,
+    ← integral_sub (hF'.const_mul _) ((hF.const_mul _).const_mul _)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
   have key := bargmann_integrand_eq f z t
   have h₁ : conj (hermite₁ (t - z.re)) =
@@ -220,10 +221,6 @@ theorem norm_bargmann_le (f : ℝ →₂[volume] ℂ) (z : ℂ) :
       ≤ (eLpNorm f 2 volume).toReal * (eLpNorm hermite₀ 2 volume).toReal :=
         norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₀ 2) (Lp.memLp f) _
     _ = ‖f‖ := by rw [eLpNorm_hermite₀, ENNReal.toReal_one, mul_one, Lp.norm_def]
-
-private lemma eLpNorm_two_sq {W : Type*} [MeasurableSpace W] (μ : Measure W) (u : W → ℂ) :
-    eLpNorm u 2 μ ^ 2 = ∫⁻ x, ‖u x‖ₑ ^ 2 ∂μ := by
-  simpa using eLpNorm_nnreal_pow_eq_lintegral (f := u) (μ := μ) (p := 2) two_ne_zero
 
 private lemma lintegral_enorm_bargmann_sq (f : ℝ →₂[volume] ℂ) :
     ∫⁻ z, ‖bargmann f z‖ₑ ^ 2 ∂fockMeasure π =
@@ -253,7 +250,7 @@ theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
   have h₁ : eLpNorm (bargmann f) 2 (fockMeasure π) =
       eLpNorm (stft hermite₀ f ∘ fun z : ℂ ↦ (z.re, -z.im)) 2 volume := by
     refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
-    simp only [eLpNorm_two_sq, lintegral_enorm_bargmann_sq, Function.comp_apply]
+    simp only [eLpNorm_two_sq_eq_lintegral, lintegral_enorm_bargmann_sq, Function.comp_apply]
   rw [h₁, eLpNorm_comp_measurePreserving
     ((Lp.aestronglyMeasurable (stftCLM h f)).congr hae.symm) hΦ, eLpNorm_congr_ae hae,
     ← ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top (stftCLM h f)), ← Lp.norm_def, norm_stftCLM,
@@ -310,11 +307,11 @@ theorem bargmann_modulation (ξ : ℝ) (f : ℝ → ℂ) (z : ℂ) :
 
 /-- The translation-invariant derivative `F' - π z̄ F` of the Bargmann transform is shifted by
 `i ξ` under modulation by `ξ`, up to the same exponential factor. -/
-theorem deriv_bargmann_modulation_sub_mul_bargmann (ξ : ℝ) (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    deriv (bargmann (modulation ξ f)) z - π * conj z * bargmann (modulation ξ f) z =
+theorem fockDeriv_bargmann_modulation (ξ : ℝ) (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    fockDeriv π (bargmann (modulation ξ f)) z =
       Complex.exp (π * Complex.I * ξ * z - π * ξ ^ 2 / 2) *
-        (deriv (bargmann f) (z + ξ * Complex.I) -
-          π * conj (z + ξ * Complex.I) * bargmann f (z + ξ * Complex.I)) := by
+        fockDeriv π (bargmann f) (z + ξ * Complex.I) := by
+  unfold fockDeriv
   set E := fun u : ℂ ↦ Complex.exp (π * Complex.I * ξ * u - π * ξ ^ 2 / 2)
   have hE : HasDerivAt E (E z * (π * Complex.I * ξ)) z := by
     simpa using (((hasDerivAt_id z).const_mul (π * Complex.I * ξ)).sub_const

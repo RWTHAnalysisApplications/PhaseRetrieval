@@ -11,7 +11,7 @@ import PhaseRetrieval.TimeFrequency.STFT.Gaussian
 The windows `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t` on the real line. The window `h₀`
 is the `L²`-normalized Gaussian; `h₁` has `L²`-norm `√π`, so it is `√π` times the
 `L²`-normalized first Hermite function. With this normalization, the short-time Fourier
-transforms with windows `h₀` and `h₁` correspond to a function in Fock space and its
+transforms with windows `h₀` and `h₁` correspond to a function in the Fock space `F²_π` and its
 translation-invariant derivative.
 -/
 
