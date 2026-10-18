@@ -5,6 +5,7 @@ Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.TimeFrequency.STFT.Hermite
 import PhaseRetrieval.TimeFrequency.STFT.OrthogonalityRelations
+import PhaseRetrieval.Analysis.Complex.FockSpace
 
 /-!
 # The Bargmann transform
@@ -14,8 +15,8 @@ square-integrable function on the real line is an entire function. Up to the fac
 `exp (π |z|² / 2 - π i x y)`, it is the short-time Fourier transform with window `h₀` at
 `(x, -y)`, where `z = x + i y`, and the same factor relates the translation-invariant derivative
 `(B f)' - π z̄ B f` to the short-time Fourier transform with window `h₁`. Consequently the
-Bargmann transform is an isometry into the Fock space of entire functions square integrable
-against `exp (-π |z|²)`, and in particular injective.
+Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π`, and in particular
+injective.
 -/
 
 open MeasureTheory
@@ -57,11 +58,6 @@ private lemma norm_factor_re (z : ℂ) :
     (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im).re = π / 2 * ‖z‖ ^ 2 := by
   rw [Complex.sub_re, Complex.ofReal_re]
   simp
-
-private lemma integral_norm_sq_eq {W : Type*} [MeasurableSpace W] {μ : Measure W}
-    (F : W →₂[μ] ℂ) : ∫ x, ‖F x‖ ^ 2 ∂μ = ‖F‖ ^ 2 := by
-  rw [← inner_self_eq_norm_sq (𝕜 := ℂ), L2.inner_def, ← integral_re (L2.integrable_inner F F)]
-  simp_rw [inner_self_eq_norm_sq]
 
 private lemma bargmann_eq_stft_hermite₀_fun (f : ℝ → ℂ) (z : ℂ) :
     bargmann f z = Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
@@ -225,33 +221,49 @@ theorem norm_bargmann_le (f : ℝ →₂[volume] ℂ) (z : ℂ) :
         norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₀ 2) (Lp.memLp f) _
     _ = ‖f‖ := by rw [eLpNorm_hermite₀, ENNReal.toReal_one, mul_one, Lp.norm_def]
 
-/-- The Bargmann transform is an isometry into the Fock space with weight `exp (-π |z|²)`. -/
-theorem integral_norm_bargmann_sq (f : ℝ →₂[volume] ℂ) :
-    ∫ z : ℂ, ‖bargmann f z‖ ^ 2 * Real.exp (-π * ‖z‖ ^ 2) = ‖f‖ ^ 2 := by
+private lemma eLpNorm_two_sq {W : Type*} [MeasurableSpace W] (μ : Measure W) (u : W → ℂ) :
+    eLpNorm u 2 μ ^ 2 = ∫⁻ x, ‖u x‖ₑ ^ 2 ∂μ := by
+  simpa using eLpNorm_nnreal_pow_eq_lintegral (f := u) (μ := μ) (p := 2) two_ne_zero
+
+private lemma lintegral_enorm_bargmann_sq (f : ℝ →₂[volume] ℂ) :
+    ∫⁻ z, ‖bargmann f z‖ₑ ^ 2 ∂fockMeasure π =
+      ∫⁻ z : ℂ, ‖stft hermite₀ f (z.re, -z.im)‖ₑ ^ 2 := by
+  have hd : Measurable fun z : ℂ ↦ ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) :=
+    ENNReal.measurable_ofReal.comp (by fun_prop)
+  rw [fockMeasure, lintegral_withDensity_eq_lintegral_mul _ hd
+    ((differentiable_bargmann f).continuous.measurable.enorm.pow_const 2)]
+  congr 1 with z
+  rw [Pi.mul_apply, bargmann_eq_stft_hermite₀, enorm_mul, mul_pow, ← mul_assoc,
+    ← ofReal_norm (Complex.exp _), ← ENNReal.ofReal_pow (norm_nonneg _),
+    ← ENNReal.ofReal_mul (by positivity), Complex.norm_exp, norm_factor_re, ← Real.exp_nat_mul,
+    div_self Real.pi_ne_zero, one_mul, ← Real.exp_add,
+    show -π * ‖z‖ ^ 2 + ((2 : ℕ) : ℝ) * (π / 2 * ‖z‖ ^ 2) = 0 by push_cast; ring, Real.exp_zero,
+    ENNReal.ofReal_one, one_mul]
+
+/-- The Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π`. -/
+theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
+    eLpNorm (bargmann f) 2 (fockMeasure π) = eLpNorm f 2 volume := by
   set h := (memLp_hermite₀ 2).toLp hermite₀
-  have hrefl : MeasurePreserving (fun p : ℝ × ℝ ↦ (p.1, -p.2)) :=
-    (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
-  calc ∫ z : ℂ, ‖bargmann f z‖ ^ 2 * Real.exp (-π * ‖z‖ ^ 2)
-      = ∫ z : ℂ, ‖stft hermite₀ f (z.re, -z.im)‖ ^ 2 := by
-        refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
-        dsimp only
-        rw [bargmann_eq_stft_hermite₀, norm_mul, Complex.norm_exp, norm_factor_re, mul_pow,
-          ← Real.exp_nat_mul, mul_right_comm, ← Real.exp_add]
-        rw [show ((2 : ℕ) : ℝ) * (π / 2 * ‖z‖ ^ 2) + -π * ‖z‖ ^ 2 = 0 by push_cast; ring,
-          Real.exp_zero, one_mul]
-    _ = ∫ p : ℝ × ℝ, ‖stft hermite₀ f (p.1, -p.2)‖ ^ 2 :=
-        Complex.volume_preserving_equiv_real_prod.integral_comp'
-          (g := fun p : ℝ × ℝ ↦ ‖stft hermite₀ f (p.1, -p.2)‖ ^ 2)
-    _ = ∫ p : ℝ × ℝ, ‖stft hermite₀ f p‖ ^ 2 :=
-        hrefl.integral_comp (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ)
-          (MeasurableEquiv.neg ℝ)).measurableEmbedding (fun p ↦ ‖stft hermite₀ f p‖ ^ 2)
-    _ = ‖stftCLM h f‖ ^ 2 := by
-        rw [← integral_norm_sq_eq]
-        refine integral_congr_ae ?_
-        filter_upwards [coeFn_stftCLM h f] with p hp
-        rw [hp, stft_congr_ae (memLp_hermite₀ 2).coeFn_toLp (Filter.EventuallyEq.refl _ _)]
-    _ = ‖f‖ ^ 2 := by
-        rw [norm_stftCLM, Lp.norm_toLp, eLpNorm_hermite₀, ENNReal.toReal_one, mul_one]
+  have hΦ : MeasurePreserving (fun z : ℂ ↦ (z.re, -z.im)) :=
+    ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)).comp
+      Complex.volume_preserving_equiv_real_prod
+  have hae : stft hermite₀ f =ᵐ[volume] stftCLM h f := by
+    filter_upwards [coeFn_stftCLM h f] with p hp
+    rw [hp, stft_congr_ae (memLp_hermite₀ 2).coeFn_toLp (Filter.EventuallyEq.refl _ _)]
+  have h₁ : eLpNorm (bargmann f) 2 (fockMeasure π) =
+      eLpNorm (stft hermite₀ f ∘ fun z : ℂ ↦ (z.re, -z.im)) 2 volume := by
+    refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
+    simp only [eLpNorm_two_sq, lintegral_enorm_bargmann_sq, Function.comp_apply]
+  rw [h₁, eLpNorm_comp_measurePreserving
+    ((Lp.aestronglyMeasurable (stftCLM h f)).congr hae.symm) hΦ, eLpNorm_congr_ae hae,
+    ← ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top (stftCLM h f)), ← Lp.norm_def, norm_stftCLM,
+    Lp.norm_toLp, eLpNorm_hermite₀, ENNReal.toReal_one, mul_one, Lp.norm_def,
+    ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top f)]
+
+/-- The Bargmann transform of a square-integrable function lies in the Fock space `F²_π`. -/
+theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : bargmann f ∈ fockSpace π :=
+  ⟨differentiable_bargmann f, (differentiable_bargmann f).continuous.aestronglyMeasurable,
+    by rw [eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
 /-- The Bargmann transform is additive on `L²`. -/
 theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : bargmann (f + g) = bargmann f + bargmann g := by
@@ -274,6 +286,47 @@ theorem bargmann_conj (f : ℝ → ℂ) (z : ℂ) :
   rw [bargmann, bargmann, map_mul, Complex.conj_ofReal, ← integral_conj]
   congr 2 with t
   simp [← Complex.exp_conj, map_ofNat]
+
+/-- Modulating a function by `ξ` shifts its Bargmann transform by `i ξ`, up to an exponential
+factor. -/
+theorem bargmann_modulation (ξ : ℝ) (f : ℝ → ℂ) (z : ℂ) :
+    bargmann (modulation ξ f) z =
+      Complex.exp (π * Complex.I * ξ * z - π * ξ ^ 2 / 2) * bargmann f (z + ξ * Complex.I) := by
+  rw [bargmann, bargmann, mul_left_comm]
+  congr 1
+  rw [← integral_const_mul]
+  congr 1 with t
+  have h : Complex.exp (((2 * π * ⟪t, ξ⟫_ℝ : ℝ) : ℂ) * Complex.I) *
+      Complex.exp (2 * π * t * z - π * t ^ 2 - π / 2 * z ^ 2) =
+      Complex.exp (π * Complex.I * ξ * z - π * ξ ^ 2 / 2) *
+        Complex.exp (2 * π * t * (z + ξ * Complex.I) - π * t ^ 2 -
+          π / 2 * (z + ξ * Complex.I) ^ 2) := by
+    rw [← Complex.exp_add, ← Complex.exp_add, Real.inner_apply]
+    congr 1
+    push_cast
+    linear_combination ((π : ℂ) / 2 * ξ ^ 2) * Complex.I_sq
+  simp only [modulation_apply, Circle.smul_def, Real.fourierChar_apply, smul_eq_mul]
+  linear_combination f t * h
+
+/-- The translation-invariant derivative `F' - π z̄ F` of the Bargmann transform is shifted by
+`i ξ` under modulation by `ξ`, up to the same exponential factor. -/
+theorem deriv_bargmann_modulation_sub_mul_bargmann (ξ : ℝ) (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    deriv (bargmann (modulation ξ f)) z - π * conj z * bargmann (modulation ξ f) z =
+      Complex.exp (π * Complex.I * ξ * z - π * ξ ^ 2 / 2) *
+        (deriv (bargmann f) (z + ξ * Complex.I) -
+          π * conj (z + ξ * Complex.I) * bargmann f (z + ξ * Complex.I)) := by
+  set E := fun u : ℂ ↦ Complex.exp (π * Complex.I * ξ * u - π * ξ ^ 2 / 2)
+  have hE : HasDerivAt E (E z * (π * Complex.I * ξ)) z := by
+    simpa using (((hasDerivAt_id z).const_mul (π * Complex.I * ξ)).sub_const
+      (π * ξ ^ 2 / 2 : ℂ)).cexp
+  have hB := (differentiable_bargmann f (z + ξ * Complex.I)).hasDerivAt.comp_add_const z
+    (ξ * Complex.I)
+  have hfun : bargmann (modulation ξ f) = fun u ↦ E u * bargmann f (u + ξ * Complex.I) :=
+    funext (bargmann_modulation ξ f)
+  have hd : HasDerivAt (fun u ↦ E u * bargmann f (u + ξ * Complex.I)) _ z := hE.mul hB
+  rw [hfun, hd.deriv]
+  simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I]
+  ring
 
 /-- The Bargmann transform is injective on `L²`. -/
 theorem bargmann_injective : Function.Injective fun f : ℝ →₂[volume] ℂ ↦ bargmann f := by

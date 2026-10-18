@@ -169,6 +169,19 @@ theorem stft_modulation (g f : V → ℂ) (η : V) (z : V × V) :
     simp only [modulation_apply, smul_mul_assoc, smul_smul, ← AddChar.map_add_eq_mul]
     rw [inner_sub_right, neg_sub, sub_eq_neg_add ⟪t, η⟫_ℝ]
 
+/-- Modulating the window translates the short-time Fourier transform in frequency, up to a phase
+factor. -/
+theorem stft_modulation_left (g f : V → ℂ) (η : V) (z : V × V) :
+    stft (modulation η g) f z = 𝐞 ⟪z.1, η⟫_ℝ • stft g f (z.1, z.2 + η) := by
+  rw [stft, stft, Circle.smul_def, ← integral_smul]
+  refine integral_congr_ae <| Filter.Eventually.of_forall fun t ↦ ?_
+  have h : (𝐞 (-⟪t, z.2⟫_ℝ) : ℂ) * 𝐞 (-⟪t - z.1, η⟫_ℝ) = 𝐞 ⟪z.1, η⟫_ℝ * 𝐞 (-⟪t, z.2 + η⟫_ℝ) := by
+    rw [← Circle.coe_mul, ← Circle.coe_mul, ← AddChar.map_add_eq_mul, ← AddChar.map_add_eq_mul,
+      inner_sub_left, inner_add_right]
+    ring_nf
+  simp only [modulation_apply, Circle.smul_def, smul_eq_mul, map_mul, conj_fourierChar]
+  linear_combination (f t * conj (g (t - z.1))) * h
+
 /-- Time-frequency shifting the signal translates the short-time Fourier transform in the
 time-frequency plane, up to a phase factor. -/
 theorem stft_timeFrequencyShift (g f : V → ℂ) (w z : V × V) :
