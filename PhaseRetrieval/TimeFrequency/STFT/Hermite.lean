@@ -93,4 +93,19 @@ theorem eLpNorm_hermite₀ : eLpNorm hermite₀ 2 volume = 1 := by
 noncomputable def hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) : ℝ →₂[volume] ℂ :=
   p 0 • (memLp_hermite₀ 2).toLp hermite₀ + p 1 • (memLp_hermite₁ 2).toLp hermite₁
 
+/-- The real-valued window `2 cos (2π t + θ) h₁ t`. -/
+noncomputable def cosHermite₁ (θ : ℝ) (t : ℝ) : ℂ :=
+  2 * Real.cos (2 * π * t + θ) * hermite₁ t
+
+/-- The window `2 cos (2π t + θ) h₁ t` is in every `Lᵖ`. -/
+theorem memLp_cosHermite₁ (θ : ℝ) (p : ℝ≥0∞) : MemLp (cosHermite₁ θ) p := by
+  have hc : Continuous (cosHermite₁ θ) := by
+    unfold cosHermite₁ hermite₁ hermite₀ gaussian
+    fun_prop
+  refine ((memLp_hermite₁ p).const_mul 2).of_le hc.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t ↦ ?_)
+  rw [cosHermite₁, norm_mul, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  gcongr
+  exact (mul_le_iff_le_one_right (by norm_num)).mpr (Real.abs_cos_le_one _)
+
 end PhaseRetrieval

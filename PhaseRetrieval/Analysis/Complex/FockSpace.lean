@@ -178,4 +178,20 @@ noncomputable def polyanalyticFockSpace (n : ℕ) (α : ℝ) : Submodule ℂ (�
 theorem polyanalyticFockSpace_one (α : ℝ) : polyanalyticFockSpace 1 α = fockSpace α :=
   Submodule.ext fun _ ↦ and_congr_left' is_polyanalytic_one_iff
 
+/-- Raising the order or the weight enlarges the polyanalytic Fock space. -/
+theorem polyanalyticFockSpace_mono {n m : ℕ} {α β : ℝ} (hnm : n ≤ m) (hα : 0 < α)
+    (hαβ : α ≤ β) : polyanalyticFockSpace n α ≤ polyanalyticFockSpace m β := by
+  have hβ : 0 < β := hα.trans_le hαβ
+  intro U hU
+  refine ⟨is_polyanalytic_of_le hnm hU.1,
+    hU.2.of_measure_le_smul (ENNReal.ofReal_ne_top (r := β / α)) ?_⟩
+  rw [fockMeasure, fockMeasure, ← withDensity_smul' _ _ ENNReal.ofReal_ne_top]
+  refine withDensity_mono (Filter.Eventually.of_forall fun z ↦ ?_)
+  rw [Pi.smul_apply, smul_eq_mul, ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  calc β / π * Real.exp (-β * ‖z‖ ^ 2) ≤ β / π * Real.exp (-α * ‖z‖ ^ 2) := by
+        gcongr
+    _ = β / α * (α / π * Real.exp (-α * ‖z‖ ^ 2)) := by
+        field_simp
+
 end PhaseRetrieval
