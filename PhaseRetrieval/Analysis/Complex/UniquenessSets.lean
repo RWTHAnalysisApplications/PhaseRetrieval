@@ -25,22 +25,29 @@ namespace PhaseRetrieval
 def entireGaussianGrowth (α : ℝ) : Set (ℂ → ℂ) :=
   {F | Differentiable ℂ F ∧ ∃ C, ∀ z, ‖F z‖ ≤ C * Real.exp (α / 2 * ‖z‖ ^ 2)}
 
-private lemma one_le_divisor {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0) {U : Set ℂ}
-    {z : ℂ} (hz : z ∈ U) (hFz : F z = 0) : 1 ≤ MeromorphicOn.divisor F U z := by
+private lemma one_le_analyticOrderAt {F : ℂ → ℂ} (hF : Differentiable ℂ F) {z : ℂ}
+    (hFz : F z = 0) : ((1 : ℕ) : ℕ∞) ≤ analyticOrderAt F z := by
+  rw [Nat.cast_one, Order.one_le_iff_ne_zero, Ne, analyticOrderAt_eq_zero]
+  push Not
+  exact ⟨hF.analyticAt z, hFz⟩
+
+private lemma le_divisor {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0) {U : Set ℂ}
+    {z : ℂ} (hz : z ∈ U) {k : ℕ} (hk : (k : ℕ∞) ≤ analyticOrderAt F z) :
+    (k : ℤ) ≤ MeromorphicOn.divisor F U z := by
   have han : AnalyticOnNhd ℂ F U := fun w _ ↦ hF.analyticAt w
   rw [MeromorphicOn.AnalyticOnNhd.divisor_apply han hz]
   have htop : analyticOrderAt F z ≠ ⊤ := by
     rw [Ne, AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero z fun w ↦ hF.analyticAt w]
     exact hF₀
-  have hzero : analyticOrderAt F z ≠ 0 := by
-    rw [Ne, analyticOrderAt_eq_zero]
-    push Not
-    exact ⟨hF.analyticAt z, hFz⟩
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp htop
-  rw [← hn] at hzero ⊢
-  have : n ≠ 0 := by exact_mod_cast hzero
+  rw [← hn] at hk ⊢
+  have : k ≤ n := by exact_mod_cast hk
   simp
   omega
+
+private lemma one_le_divisor {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0) {U : Set ℂ}
+    {z : ℂ} (hz : z ∈ U) (hFz : F z = 0) : 1 ≤ MeromorphicOn.divisor F U z := by
+  exact_mod_cast le_divisor hF hF₀ hz (one_le_analyticOrderAt hF hFz)
 
 private lemma finite_zeros_inter_closedBall {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0)
     (R : ℝ) : {z ∈ closedBall (0 : ℂ) R | F z = 0}.Finite :=
@@ -57,9 +64,10 @@ private lemma log_nonneg_of_mem_closedBall {R : ℝ} {u : ℂ} (hu : u ∈ close
   rw [mem_closedBall, dist_zero_right] at hu
   exact Real.log_nonneg ((le_mul_inv_iff₀ (norm_pos_iff.mpr hu₀)).mpr (by simpa using hu))
 
-private lemma sum_log_le_finsum_divisor {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0)
-    {R : ℝ} (T : Finset ℂ) (hT : ∀ γ ∈ T, γ ∈ closedBall (0 : ℂ) R ∧ F γ = 0) :
-    ∑ γ ∈ T, Real.log (R * ‖γ‖⁻¹) ≤
+private lemma mul_sum_log_le_finsum_divisor {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF₀ : F ≠ 0)
+    {R : ℝ} {k : ℕ} (T : Finset ℂ)
+    (hT : ∀ γ ∈ T, γ ∈ closedBall (0 : ℂ) R ∧ (k : ℕ∞) ≤ analyticOrderAt F γ) :
+    k * ∑ γ ∈ T, Real.log (R * ‖γ‖⁻¹) ≤
       ∑ᶠ u, (MeromorphicOn.divisor F (closedBall 0 R) u : ℝ) * Real.log (R * ‖u‖⁻¹) := by
   set D := MeromorphicOn.divisor F (closedBall (0 : ℂ) R)
   have hfin := D.finiteSupport (isCompact_closedBall 0 R)
@@ -73,11 +81,12 @@ private lemma sum_log_le_finsum_divisor {F : ℂ → ℂ} (hF : Differentiable �
     have h : (D u : ℝ) ≠ 0 := left_ne_zero_of_mul hu
     simp only [Finset.coe_union, Set.Finite.coe_toFinset, Set.mem_union]
     exact Or.inl (by simpa [Function.mem_support] using h)]
-  calc ∑ γ ∈ T, Real.log (R * ‖γ‖⁻¹)
+  calc (k : ℝ) * ∑ γ ∈ T, Real.log (R * ‖γ‖⁻¹)
       ≤ ∑ γ ∈ T, (D γ : ℝ) * Real.log (R * ‖γ‖⁻¹) := by
-        refine Finset.sum_le_sum fun γ hγ ↦ le_mul_of_one_le_left
-          (log_nonneg_of_mem_closedBall (hT γ hγ).1) ?_
-        exact_mod_cast one_le_divisor hF hF₀ (hT γ hγ).1 (hT γ hγ).2
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun γ hγ ↦ mul_le_mul_of_nonneg_right ?_
+          (log_nonneg_of_mem_closedBall (hT γ hγ).1)
+        exact_mod_cast le_divisor hF hF₀ (hT γ hγ).1 (hT γ hγ).2
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_right
         fun u _ _ ↦ hnonneg u
 
@@ -225,68 +234,86 @@ private lemma ncard_inter_closedBall_le {Z : Set ℂ} {R ρ : ℝ} (hρ : ρ ≤
   exact_mod_cast h
 
 private lemma eq_zero_of_lt_lowerDensity_aux {Z : Set ℂ} {α C : ℝ} (hα : 0 ≤ α) (hC : 1 ≤ C)
-    (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) {F : ℂ → ℂ} (hF : Differentiable ℂ F)
-    (hbound : ∀ z, ‖F z‖ ≤ C * Real.exp (α / 2 * ‖z‖ ^ 2)) (hzero : Set.EqOn F 0 Z) : F = 0 := by
+    {k : ℕ} (hZ : ENNReal.ofReal (α / π) < k * lowerDensity Z) {F : ℂ → ℂ}
+    (hF : Differentiable ℂ F) (hbound : ∀ z, ‖F z‖ ≤ C * Real.exp (α / 2 * ‖z‖ ^ 2))
+    (hk : ∀ z ∈ Z, (k : ℕ∞) ≤ analyticOrderAt F z) : F = 0 := by
   by_contra hF₀
+  have hk₀ : k ≠ 0 := by
+    rintro rfl
+    simp at hZ
+  have hzero (z : ℂ) (hz : z ∈ Z) : F z = 0 := by
+    by_contra h
+    have := hk z hz
+    rw [analyticOrderAt_eq_zero.mpr (Or.inr h)] at this
+    exact hk₀ (by exact_mod_cast nonpos_iff_eq_zero.mp this)
   have hfin (r : ℝ) : (Z ∩ closedBall 0 r).Finite :=
-    (finite_zeros_inter_closedBall hF hF₀ r).subset fun z ⟨hz, hzr⟩ ↦ ⟨hzr, hzero hz⟩
-  obtain ⟨q, hq₀, hαq, hqZ⟩ := ENNReal.lt_iff_exists_real_btwn.mp hZ
-  rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg (div_nonneg hα Real.pi_pos.le),
-    div_lt_iff₀ Real.pi_pos] at hαq
+    (finite_zeros_inter_closedBall hF hF₀ r).subset fun z ⟨hz, hzr⟩ ↦ ⟨hzr, hzero z hz⟩
+  have hkR : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk₀
+  have hZ' : ENNReal.ofReal (α / π / k) < lowerDensity Z := by
+    rw [ENNReal.ofReal_div_of_pos hkR, ENNReal.ofReal_natCast,
+      ENNReal.div_lt_iff (Or.inl (by exact_mod_cast hk₀)) (Or.inl (ENNReal.natCast_ne_top k)),
+      mul_comm]
+    exact hZ
+  obtain ⟨q, hq₀, hαq, hqZ⟩ := ENNReal.lt_iff_exists_real_btwn.mp hZ'
+  rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity), div_div,
+    div_lt_iff₀ (by positivity)] at hαq
   obtain ⟨r₀, hr₀⟩ := Filter.eventually_atTop.mp (eventually_lt_ncard hq₀ hqZ hfin)
-  obtain ⟨θ, K, hθ₀, hθ₁, hpar⟩ := exists_geometric_params hα (by linarith : α < q * π)
+  obtain ⟨θ, K, hθ₀, hθ₁, hpar⟩ := exists_geometric_params hα (by linarith : α < k * q * π)
   set S := ∑ k ∈ Finset.range K, θ ^ (2 * (k + 1))
   set B := Real.log C - Real.log ‖meromorphicTrailingCoeffAt F 0‖
   -- For large `R`, the zeros in the disc of radius `R` violate Jensen's bound.
   have key (R : ℝ) (hR : 1 ≤ R) (hRr : r₀ ≤ R * θ ^ K) :
-      q * π * ((1 - θ) * S) * R ^ 2 - (1 - θ) * K ≤ B + α / 2 * R ^ 2 := by
+      k * (q * π * ((1 - θ) * S) * R ^ 2 - (1 - θ) * K) ≤ B + α / 2 * R ^ 2 := by
     set T := ((hfin R).sdiff (t := {0})).toFinset
     have hT (γ : ℂ) : γ ∈ T ↔ γ ∈ Z ∧ ‖γ‖ ≤ R ∧ γ ≠ 0 := by
       simp [T, and_assoc]
-    have h₁ := sum_log_le_finsum_divisor hF hF₀ T fun γ hγ ↦
-      ⟨by simpa using ((hT γ).mp hγ).2.1, hzero ((hT γ).mp hγ).1⟩
+    have h₁ := mul_sum_log_le_finsum_divisor hF hF₀ T fun γ hγ ↦
+      ⟨by simpa using ((hT γ).mp hγ).2.1, hk γ ((hT γ).mp hγ).1⟩
     have h₂ := finsum_divisor_mul_log_le hF (by linarith : 0 < C) hR
       (add_nonneg (Real.log_nonneg hC) (by positivity)) hbound
     have h₃ := mul_sum_card_le_sum_log hθ₀ hθ₁ T
       (fun γ hγ ↦ ⟨norm_pos_iff.mpr ((hT γ).mp hγ).2.2, ((hT γ).mp hγ).2.1⟩) K
-    have h₄ : ∀ k ∈ Finset.range K, q * π * R ^ 2 * θ ^ (2 * (k + 1)) - 1 ≤
-        ((T.filter fun γ ↦ ‖γ‖ ≤ R * θ ^ (k + 1)).card : ℝ) := by
-      intro k hk
-      have hpow : θ ^ K ≤ θ ^ (k + 1) :=
-        pow_le_pow_of_le_one hθ₀.le hθ₁.le (Finset.mem_range.mp hk)
+    have h₄ : ∀ j ∈ Finset.range K, q * π * R ^ 2 * θ ^ (2 * (j + 1)) - 1 ≤
+        ((T.filter fun γ ↦ ‖γ‖ ≤ R * θ ^ (j + 1)).card : ℝ) := by
+      intro j hj
+      have hpow : θ ^ K ≤ θ ^ (j + 1) :=
+        pow_le_pow_of_le_one hθ₀.le hθ₁.le (Finset.mem_range.mp hj)
       have hR₀ : 0 ≤ R := by linarith
       have hc := hr₀ _ (hRr.trans (mul_le_mul_of_nonneg_left hpow hR₀))
-      have hn := ncard_inter_closedBall_le (ρ := R * θ ^ (k + 1)) (mul_le_of_le_one_right hR₀
-        (pow_le_one₀ (n := k + 1) hθ₀.le hθ₁.le)) T hT
-      have : q * π * (R * θ ^ (k + 1)) ^ 2 = q * π * R ^ 2 * θ ^ (2 * (k + 1)) := by ring
+      have hn := ncard_inter_closedBall_le (ρ := R * θ ^ (j + 1)) (mul_le_of_le_one_right hR₀
+        (pow_le_one₀ (n := j + 1) hθ₀.le hθ₁.le)) T hT
+      have : q * π * (R * θ ^ (j + 1)) ^ 2 = q * π * R ^ 2 * θ ^ (2 * (j + 1)) := by ring
       linarith
     have h₅ := Finset.sum_le_sum h₄
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul, mul_one] at h₅
     have hlog : 1 - θ ≤ Real.log θ⁻¹ := by
       simpa using Real.one_sub_inv_le_log_of_pos (inv_pos.mpr hθ₀)
-    have hcard : 0 ≤ ∑ k ∈ Finset.range K,
-        ((T.filter fun γ ↦ ‖γ‖ ≤ R * θ ^ (k + 1)).card : ℝ) :=
+    have hcard : 0 ≤ ∑ j ∈ Finset.range K,
+        ((T.filter fun γ ↦ ‖γ‖ ≤ R * θ ^ (j + 1)).card : ℝ) :=
       Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
-    nlinarith [mul_le_mul_of_nonneg_left h₅ (sub_nonneg.mpr hθ₁.le),
-      mul_le_mul_of_nonneg_right hlog hcard]
+    have h₆ : (1 - θ) * (q * π * R ^ 2 * S - K) ≤ ∑ γ ∈ T, Real.log (R * ‖γ‖⁻¹) := by
+      nlinarith [mul_le_mul_of_nonneg_left h₅ (sub_nonneg.mpr hθ₁.le),
+        mul_le_mul_of_nonneg_right hlog hcard]
+    nlinarith [mul_le_mul_of_nonneg_left h₆ hkR.le]
   -- Choose `R` large enough.
-  have hgap : 0 < q * π * ((1 - θ) * S) - α / 2 := by linarith
+  have hgap : 0 < k * q * π * ((1 - θ) * S) - α / 2 := by linarith
   obtain ⟨R, ⟨hR₁, hR₂⟩, hR₃⟩ := ((Filter.eventually_ge_atTop 1).and
     ((Filter.eventually_ge_atTop (r₀ / θ ^ K)).mono fun R hR ↦
       (div_le_iff₀ (pow_pos hθ₀ K)).mp hR) |>.and
     (((Filter.tendsto_pow_atTop two_ne_zero).const_mul_atTop hgap).eventually_gt_atTop
-      (B + (1 - θ) * K))).exists
-  linarith [key R hR₁ hR₂]
+      (B + k * (1 - θ) * K))).exists
+  nlinarith [key R hR₁ hR₂]
 
-/-- A set of lower density greater than `α / π` is a set of uniqueness for the entire functions of
-growth `exp (α |z|² / 2)`. -/
-theorem is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
-    (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
-    is_uniqueness_set (entireGaussianGrowth α) Z := by
-  rintro F ⟨hF, C, hbound⟩ hzero
+/-- An entire function of growth `exp (α |z|² / 2)` that vanishes to order at least `k` at every
+point of a set `Z` with `k · D⁻(Z) > α / π` vanishes identically. -/
+theorem eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity {F : ℂ → ℂ} {α : ℝ}
+    (hF : F ∈ entireGaussianGrowth α) {Z : Set ℂ} {k : ℕ}
+    (hk : ∀ z ∈ Z, (k : ℕ∞) ≤ analyticOrderAt F z)
+    (hZ : ENNReal.ofReal (α / π) < k * lowerDensity Z) : F = 0 := by
+  obtain ⟨hF, C, hbound⟩ := hF
   refine eq_zero_of_lt_lowerDensity_aux (le_max_right α 0) (le_max_right C 1) ?_ hF
-    (fun z ↦ ?_) hzero
+    (fun z ↦ ?_) hk
   · rcases le_total α 0 with h | h
     · rw [max_eq_right h, zero_div]
       rwa [ENNReal.ofReal_of_nonpos (div_nonpos_of_nonpos_of_nonneg h Real.pi_pos.le),
@@ -298,6 +325,14 @@ theorem is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} 
             (zero_le_one.trans (le_max_right _ _))
           gcongr
           exact le_max_left _ _
+
+/-- A set of lower density greater than `α / π` is a set of uniqueness for the entire functions of
+growth `exp (α |z|² / 2)`. -/
+theorem is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
+    (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
+    is_uniqueness_set (entireGaussianGrowth α) Z :=
+  fun _ hF hzero ↦ eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity hF (k := 1)
+    (fun _ hz ↦ one_le_analyticOrderAt hF.1 (hzero hz)) (by rwa [Nat.cast_one, one_mul])
 
 /-- A lattice of covolume less than `π / α` is a set of uniqueness for the entire functions of
 growth `exp (α |z|² / 2)`. -/

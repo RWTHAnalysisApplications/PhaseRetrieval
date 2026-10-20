@@ -1,4 +1,5 @@
 import PhaseRetrieval.Analysis.Complex.FockSpace
+import PhaseRetrieval.Analysis.Complex.LatticeSigma
 import PhaseRetrieval.Analysis.Complex.Polyanalytic
 import PhaseRetrieval.Analysis.Complex.UniquenessSets
 import PhaseRetrieval.Analysis.Complex.Wronskian
