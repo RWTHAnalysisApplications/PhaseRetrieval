@@ -380,4 +380,68 @@ theorem polyanalyticFockSpace_mono {n m : ℕ} {α β : ℝ} (hnm : n ≤ m) (h�
     _ = β / α * (α / π * Real.exp (-α * ‖z‖ ^ 2)) := by
         field_simp
 
+/-- A continuous function is square integrable against `fockMeasure α` if and only if its squared
+modulus is integrable against the Gaussian weight. -/
+theorem memLp_fockMeasure_iff {α : ℝ} {U : ℂ → ℂ} (hU : Continuous U) :
+    MemLp U 2 (fockMeasure α) ↔
+      ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 < ⊤ := by
+  have hd : Measurable fun z : ℂ ↦ ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) :=
+    ENNReal.measurable_ofReal.comp (by fun_prop)
+  have hsq : eLpNorm U 2 (fockMeasure α) ^ 2 =
+      ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 := by
+    rw [eLpNorm_two_sq_eq_lintegral, fockMeasure,
+      lintegral_withDensity_eq_lintegral_mul _ hd (hU.measurable.enorm.pow_const 2)]
+    rfl
+  rw [← hsq]
+  constructor
+  · exact fun h ↦ ENNReal.pow_lt_top h.eLpNorm_lt_top
+  · intro h
+    exact ⟨hU.aestronglyMeasurable, by simpa using h⟩
+
+private lemma fockWeight_mul_norm_sq_le {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {v u : ℂ} {z : ℂ}
+    (hv : ‖v‖ ≤ M * Real.exp (α / 2 * ‖z‖ ^ 2)) :
+    (α + β) / π * Real.exp (-(α + β) * ‖z‖ ^ 2) * ‖v * u‖ ^ 2 ≤
+      (α + β) / β * M ^ 2 * (β / π * Real.exp (-β * ‖z‖ ^ 2) * ‖u‖ ^ 2) := by
+  have he : Real.exp (-(α + β) * ‖z‖ ^ 2) * Real.exp (α / 2 * ‖z‖ ^ 2) ^ 2 =
+      Real.exp (-β * ‖z‖ ^ 2) := by
+    rw [sq (Real.exp _), ← Real.exp_add, ← Real.exp_add]
+    ring_nf
+  calc (α + β) / π * Real.exp (-(α + β) * ‖z‖ ^ 2) * ‖v * u‖ ^ 2
+      ≤ (α + β) / π * Real.exp (-(α + β) * ‖z‖ ^ 2) *
+          ((M * Real.exp (α / 2 * ‖z‖ ^ 2)) ^ 2 * ‖u‖ ^ 2) := by
+        rw [norm_mul, mul_pow]
+        gcongr
+    _ = (α + β) / β * M ^ 2 *
+          (β / π * (Real.exp (-(α + β) * ‖z‖ ^ 2) * Real.exp (α / 2 * ‖z‖ ^ 2) ^ 2) * ‖u‖ ^ 2) := by
+        field_simp
+    _ = _ := by rw [he]
+
+/-- Multiplying by a continuous function of growth `M exp (α |z|² / 2)` maps the functions that are
+square integrable against `fockMeasure β` to functions square integrable against
+`fockMeasure (α + β)`. -/
+theorem memLp_mul_fockMeasure {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {V U : ℂ → ℂ}
+    (hV : Continuous V) (hU : Continuous U)
+    (hVM : ∀ z, ‖V z‖ ≤ M * Real.exp (α / 2 * ‖z‖ ^ 2)) (hUL : MemLp U 2 (fockMeasure β)) :
+    MemLp (V * U) 2 (fockMeasure (α + β)) := by
+  rw [memLp_fockMeasure_iff (hV.mul hU)]
+  set C := ENNReal.ofReal ((α + β) / β * M ^ 2)
+  calc ∫⁻ z, ENNReal.ofReal ((α + β) / π * Real.exp (-(α + β) * ‖z‖ ^ 2)) * ‖(V * U) z‖ₑ ^ 2
+      ≤ ∫⁻ z, C * (ENNReal.ofReal (β / π * Real.exp (-β * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2) := by
+        refine lintegral_mono fun z ↦ ?_
+        simp only [Pi.mul_apply, C, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity)]
+        exact ENNReal.ofReal_le_ofReal (fockWeight_mul_norm_sq_le hα hβ (hVM z))
+    _ = C * ∫⁻ z, ENNReal.ofReal (β / π * Real.exp (-β * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((memLp_fockMeasure_iff hU).mp hUL)
+
+/-- Multiplying by a function of `F²_α` maps `𝒫ⁿ_β` into `𝒫ⁿ_{α + β}`. -/
+theorem mul_mem_polyanalyticFockSpace {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    {F U : ℂ → ℂ} (hF : F ∈ fockSpace α) (hU : U ∈ polyanalyticFockSpace n β) :
+    F * U ∈ polyanalyticFockSpace n (α + β) := by
+  refine ⟨?_, memLp_mul_fockMeasure hα hβ hF.1.continuous (continuous_of_is_polyanalytic hU.1)
+    (norm_le_of_mem_fockSpace hα hF) hU.2⟩
+  simpa using is_polyanalytic_mul (is_polyanalytic_one_iff.mpr hF.1) hU.1
+
 end PhaseRetrieval

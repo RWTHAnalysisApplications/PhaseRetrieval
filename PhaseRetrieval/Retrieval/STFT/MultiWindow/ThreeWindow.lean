@@ -5,7 +5,6 @@ Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Retrieval.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
-import PhaseRetrieval.Analysis.Complex.Wronskian
 
 /-!
 # Three-window phase retrieval with real-valued windows
@@ -91,97 +90,21 @@ private lemma mul_sub_mul_eq_zero {a b c d : ℂ} (h₁ : ‖a‖ = ‖c‖) (h�
       (c * conj c) * e₂
   rwa [Complex.mul_conj, Complex.ofReal_eq_zero, Complex.normSq_eq_zero] at hz
 
-private lemma continuous_fockDeriv_bargmann (p : ℝ →₂[volume] ℂ) :
-    Continuous (fockDeriv π (bargmann p)) := by
-  unfold fockDeriv
-  exact (differentiable_deriv_bargmann p).continuous.sub
-    ((continuous_const.mul Complex.continuous_conj).mul (differentiable_bargmann p).continuous)
-
-/-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B p)|²` into the spectrogram with window
-`h₁`. -/
-private lemma fockWeight_mul_enorm_sq (p : ℝ →₂[volume] ℂ) (z : ℂ) :
-    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (bargmann p) z‖ₑ ^ 2 =
-      ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 := by
-  rw [← ofReal_norm, ← ofReal_norm (stft _ _ _), norm_fockDeriv_bargmann_eq_stft_hermite₁,
-    ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_pow (norm_nonneg _),
-    ← ENNReal.ofReal_mul (by positivity), div_self Real.pi_ne_zero, one_mul, mul_pow,
-    ← mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
-  norm_num
-  ring_nf
-  simp
-
-private lemma lintegral_stft_hermite₁_lt_top (p : ℝ →₂[volume] ℂ) :
-    ∫⁻ z : ℂ, ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 < ⊤ := by
-  set ψ := (memLp_hermite₁ 2).toLp hermite₁
-  have hσ : MeasurePreserving (fun z : ℂ ↦ (z.re, -z.im)) :=
-    ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)).comp
-      Complex.volume_preserving_equiv_real_prod
-  have hψ : stft hermite₁ p = stft ψ p :=
-    funext (stft_congr_ae (memLp_hermite₁ 2).coeFn_toLp.symm (Filter.EventuallyEq.refl _ _))
-  have h := (memLp_stft ψ p).eLpNorm_lt_top
-  rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ p).aestronglyMeasurable hσ] at h
-  have h₂ := ENNReal.pow_lt_top (n := 2) h
-  rw [eLpNorm_two_sq_eq_lintegral] at h₂
-  rw [hψ]
-  exact h₂
-
-private lemma memLp_fockMeasure {α : ℝ} {U : ℂ → ℂ} (hU : Continuous U)
-    (h : ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 < ⊤) :
-    MemLp U 2 (fockMeasure α) := by
-  refine ⟨hU.aestronglyMeasurable, ?_⟩
-  have hd : Measurable fun z : ℂ ↦ ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) :=
-    ENNReal.measurable_ofReal.comp (by fun_prop)
-  have h₂ : eLpNorm U 2 (fockMeasure α) ^ 2 < ⊤ := by
-    rwa [eLpNorm_two_sq_eq_lintegral, fockMeasure,
-      lintegral_withDensity_eq_lintegral_mul _ hd (hU.measurable.enorm.pow_const 2)]
-  simpa using h₂
-
-private lemma fockDeriv_bargmann_mem (p : ℝ →₂[volume] ℂ) :
-    fockDeriv π (bargmann p) ∈ polyanalyticFockSpace 2 π := by
-  refine ⟨is_polyanalytic_fockDeriv π (differentiable_bargmann p),
-    memLp_fockMeasure (continuous_fockDeriv_bargmann p) ?_⟩
-  simp_rw [fockWeight_mul_enorm_sq]
-  exact lintegral_stft_hermite₁_lt_top p
-
 private lemma fockDeriv_bargmann_mul_mem (p q : ℝ →₂[volume] ℂ) :
     fockDeriv π (bargmann p) * fockDeriv π (bargmann q) ∈ polyanalyticFockSpace 3 (2 * π) := by
-  refine ⟨is_polyanalytic_mul (is_polyanalytic_fockDeriv π (differentiable_bargmann p))
-    (is_polyanalytic_fockDeriv π (differentiable_bargmann q)),
-    memLp_fockMeasure ((continuous_fockDeriv_bargmann p).mul (continuous_fockDeriv_bargmann q)) ?_⟩
-  -- The spectrogram of `q` is bounded, and that of `p` is integrable.
-  set B := ‖q‖ * (eLpNorm hermite₁ 2 volume).toReal
-  have hB (w : ℝ × ℝ) : ‖stft hermite₁ q w‖ₑ ≤ ENNReal.ofReal B := by
-    rw [← ofReal_norm]
-    refine ENNReal.ofReal_le_ofReal ?_
-    simpa [B, Lp.norm_def, mul_comm] using
-      norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₁ 2) (Lp.memLp q) w
-  calc ∫⁻ z, ENNReal.ofReal (2 * π / π * Real.exp (-(2 * π) * ‖z‖ ^ 2)) *
-        ‖(fockDeriv π (bargmann p) * fockDeriv π (bargmann q)) z‖ₑ ^ 2
-      = ∫⁻ z : ℂ,
-          2 * (‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 * ‖stft hermite₁ q (z.re, -z.im)‖ₑ ^ 2) := by
-        congr 1 with z
-        rw [← fockWeight_mul_enorm_sq, ← fockWeight_mul_enorm_sq, Pi.mul_apply, enorm_mul, mul_pow]
-        have hw : ENNReal.ofReal (2 * π / π * Real.exp (-(2 * π) * ‖z‖ ^ 2)) =
-            2 * (ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) *
-              ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2))) := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_ofNat 2,
-            ← ENNReal.ofReal_mul (by norm_num), div_self Real.pi_ne_zero, one_mul,
-            ← Real.exp_add]
-          congr 1
-          field_simp
-          ring_nf
-        rw [hw]
-        ring
-    _ ≤ ∫⁻ z : ℂ, 2 * ENNReal.ofReal B ^ 2 * ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 := by
-        refine lintegral_mono fun z ↦ ?_
-        rw [mul_assoc, mul_comm (‖stft hermite₁ p _‖ₑ ^ 2)]
-        gcongr
-        exact hB _
-    _ < ⊤ := by
-        have hc : 2 * ENNReal.ofReal B ^ 2 ≠ ⊤ :=
-          ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.pow_ne_top ENNReal.ofReal_ne_top)
-        rw [lintegral_const_mul' _ _ hc]
-        exact ENNReal.mul_lt_top hc.lt_top (lintegral_stft_hermite₁_lt_top p)
+  have hp := fockDeriv_bargmann_mem_polyanalyticFockSpace p
+  have hq := fockDeriv_bargmann_mem_polyanalyticFockSpace q
+  refine ⟨is_polyanalytic_mul hp.1 hq.1, ?_⟩
+  -- The spectrogram of `q` is bounded, so `fockDeriv π (B q)` grows like `exp (π |z|² / 2)`.
+  have hbound (z : ℂ) : ‖fockDeriv π (bargmann q) z‖ ≤
+      ‖q‖ * (eLpNorm hermite₁ 2 volume).toReal * Real.exp (π / 2 * ‖z‖ ^ 2) := by
+    rw [norm_fockDeriv_bargmann_eq_stft_hermite₁, mul_comm (Real.exp _)]
+    gcongr
+    simpa [Lp.norm_def] using
+      norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₁ 2) (Lp.memLp q) (z.re, -z.im)
+  rw [mul_comm, two_mul]
+  exact memLp_mul_fockMeasure Real.pi_pos Real.pi_pos (continuous_of_is_polyanalytic hq.1)
+    (continuous_of_is_polyanalytic hp.1) hbound hp.2
 
 /-- A modulation `M₋₁ f` is never a multiple of `M₁ f` unless `f = 0`: the quotient
 `exp (-4π i t)` is not constant on a set of positive measure. -/
@@ -280,8 +203,7 @@ the product of the Wronskians of `(F₁, F₂)` and `(G₁, F₁)` to vanish. -/
 private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ} (hF₁ : Differentiable ℂ F₁)
     (hF₂ : Differentiable ℂ F₂) (hG₁ : Differentiable ℂ G₁) (hG₂ : Differentiable ℂ G₂)
     (hE : ∀ z, fockDeriv π F₂ z * fockDeriv π G₁ z - fockDeriv π G₂ z * fockDeriv π F₁ z = 0)
-    (z : ℂ) :
-    (F₁ z * deriv F₂ z - deriv F₁ z * F₂ z) * (deriv F₁ z * G₁ z - F₁ z * deriv G₁ z) = 0 := by
+    (z : ℂ) : wronskian F₁ F₂ z * wronskian G₁ F₁ z = 0 := by
   have hd {F : ℂ → ℂ} (hF : Differentiable ℂ F) : Differentiable ℂ (deriv F) :=
     fun z ↦ (hF.analyticAt z).deriv.differentiableAt
   have hF₁' := hd hF₁
@@ -310,6 +232,7 @@ private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ
     Matrix.cons_val_zero, Pi.zero_apply, Matrix.cons_val_one, neg_eq_zero, mul_eq_zero,
     Complex.ofReal_eq_zero, Real.pi_ne_zero, false_or, Matrix.cons_val, ne_eq,
     OfNat.ofNat_ne_zero, not_false_eq_true, pow_eq_zero_iff, c] at h₀ h₁ h₂
+  unfold wronskian
   linear_combination (F₁ z * deriv F₁ z) * h₁ - F₁ z ^ 2 * h₀ - deriv F₁ z ^ 2 * h₂
 
 /-- The window `h₁` detects every nonzero signal on `S`. -/
@@ -319,7 +242,7 @@ private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
     (hp : ∀ w ∈ S, stft hermite₁ p w = 0) : p = 0 := by
   have hmem : fockDeriv π (bargmann p) ∈ polyanalyticFockSpace 3 (2 * π) :=
     polyanalyticFockSpace_mono (by norm_num) Real.pi_pos (by linarith [Real.pi_pos])
-      (fockDeriv_bargmann_mem p)
+      (fockDeriv_bargmann_mem_polyanalyticFockSpace p)
   have hzero := hΓ _ hmem fun z hz ↦ by
     rw [Pi.zero_apply, fockDeriv_bargmann_eq_stft_hermite₁, hp _ hz, mul_zero]
   have hc := eq_of_sum_conj_pow_mul_eq (a := ![deriv (bargmann p), fun z ↦ -π * bargmann p z])
@@ -384,22 +307,24 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
     rw [map_zero]
     exact (bargmann_injective (show bargmann (M 1 f) = bargmann ⇑((0 : ℂ) • M 1 f) by
       rw [bargmann_smul, zero_smul, h0])).trans (zero_smul ℂ _)))
-  rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (U := Set.univ)
-    (fun z _ ↦ (((hB _).mul (hd _)).sub ((hd _).mul (hB _))).analyticAt z)
-    (fun z _ ↦ (((hd _).mul (hB _)).sub ((hB _).mul (hd _))).analyticAt z)
-    (fun z _ ↦ hW z) isPreconnected_univ with hD | hW'
+  have hA (p q : ℝ →₂[volume] ℂ) :
+      AnalyticOnNhd ℂ (wronskian (bargmann p) (bargmann q)) Set.univ := fun z _ ↦
+    (((hB p).mul (hd q)).sub ((hd p).mul (hB q))).analyticAt z
+  rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hA (M 1 f) (M (-1) f))
+    (hA (M 1 h) (M 1 f)) (fun z _ ↦ hW z) isPreconnected_univ with hD | hW'
   · -- `M₋₁ f` would be a multiple of `M₁ f`, which forces `f = 0`.
     obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M (-1) f)) hF₁₀
-      fun z ↦ hD z (Set.mem_univ z)
+      (funext fun z ↦ hD z (Set.mem_univ z))
     exact absurd (eq_zero_of_modulation_eq_smul (bargmann_injective
       (show bargmann (M (-1) f) = bargmann ⇑(c • M 1 f) by
         rw [bargmann_smul]
         exact funext hc))) hf₀
   -- Otherwise `M₁ h` is a multiple of `M₁ f`.
-  obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M 1 h)) hF₁₀ fun z ↦ by
-    have hz := hW' z (Set.mem_univ z)
-    simp only [Pi.sub_apply, Pi.mul_apply] at hz
-    linear_combination -hz
+  obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M 1 h)) hF₁₀ <|
+    funext fun z ↦ by
+      have hz := hW' z (Set.mem_univ z)
+      simp only [wronskian, Pi.zero_apply] at hz ⊢
+      linear_combination -hz
   refine ⟨c, (M 1).injective ?_⟩
   rw [map_smul]
   exact bargmann_injective (show bargmann (M 1 h) = bargmann ⇑(c • M 1 f) by
