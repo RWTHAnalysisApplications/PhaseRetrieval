@@ -366,7 +366,7 @@ private lemma exists_euclidean_equiv_with_pointwise_norm_bounds
 
 /-- The normalized real form of the two-dimensional Euclidean renorming. -/
 theorem exists_real_euclidean_equiv_norm_bounds
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedSpace ℝ E]
     [FiniteDimensional ℝ E]
     (hdim : finrank ℝ E = 2) :
     ∃ e : E ≃L[ℝ] EuclideanSpace ℝ (Fin 2),
@@ -375,7 +375,7 @@ theorem exists_real_euclidean_equiv_norm_bounds
 
 /-- The normalized complex form of the two-dimensional Euclidean renorming. -/
 theorem exists_complex_euclidean_equiv_norm_bounds
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedSpace ℂ E]
     [FiniteDimensional ℂ E]
     (hdim : finrank ℂ E = 2) :
     ∃ e : E ≃L[ℂ] EuclideanSpace ℂ (Fin 2),

@@ -541,7 +541,7 @@ private lemma phaseDistance_le_projection_estimate
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖f - (pf : H)‖ := by
         gcongr
-        simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f (pf : H) norm_one
+        exact phaseDistance_le_norm_sub (𝕜 := 𝕜) f (pf : H)
   have hg_measure : magnitudeMeasurementDistance Φ hΦ.summable g (pg : H) ≤
       Real.sqrt B * ‖g - (pg : H)‖ := by
     calc
@@ -550,7 +550,7 @@ private lemma phaseDistance_le_projection_estimate
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖g - (pg : H)‖ := by
         gcongr
-        simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) g (pg : H) norm_one
+        exact phaseDistance_le_norm_sub (𝕜 := 𝕜) g (pg : H)
   have hmeasure : magnitudeMeasurementDistance Φ hΦ.summable (pf : H) (pg : H) ≤
       Real.sqrt B * ‖f - (pf : H)‖ +
         magnitudeMeasurementDistance Φ hΦ.summable f g +
@@ -642,10 +642,7 @@ theorem holder_stability_on_approximable_vectors
   apply hholder (add_nonneg (norm_nonneg f) (norm_nonneg g))
   · exact norm_nonneg _
   · exact phaseDistance_nonneg f g
-  · calc
-      phaseDistance (𝕜 := 𝕜) f g ≤ ‖f - (1 : 𝕜) • g‖ :=
-        phaseDistance_le_norm_sub_smul (f := f) (g := g) norm_one
-      _ ≤ ‖f‖ + ‖g‖ := by simpa using norm_sub_le f g
+  · exact (phaseDistance_le_norm_sub (𝕜 := 𝕜) f g).trans (norm_sub_le f g)
   · intro m
     simpa [G', Nat.add_assoc] using
       phaseDistance_le_shifted_discrete_estimate Φ hΦ V hV_dim G hG_stable f g hf hg m

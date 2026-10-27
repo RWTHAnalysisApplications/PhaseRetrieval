@@ -3,28 +3,88 @@ Copyright (c) 2026 Jesús Illescas-Fiorito. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jesús Illescas-Fiorito
 -/
+import PhaseRetrieval.Retrieval.BanachLattices.Stability
 import PhaseRetrieval.Retrieval.BanachLattices.Real.Disjointness
 import BanLat.Normed
 
 /-!
 # Stability of phase retrieval in real normed vector lattices
 
-This file introduces **C-Lipschitz-stable phase retrieval**, expressed by
-`min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖`,
-and **C-Hölder-stable phase retrieval**, expressed by
-`min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`,
-with `C > 0` and, in the Hölder case, `0 < γ ≤ 1`. The Hölder estimate includes a norm
-factor that makes it homogeneous under scaling.
+Lipschitz and Hölder-stable phase retrieval on subsets of real normed vector lattices,
+from the lattice absolute value.
 
-We also show that, for `C > 0`, the following conditions are equivalent:
-* `C`-Lipschitz-stable phase retrieval on the subspace;
-* the lower bound `1 / C ≤ ‖|u| ⊓ |v|‖` for all unit vectors `u` and `v` in the subspace.
+On linear subspaces, Lipschitz stability is characterized by a uniform lower bound on
+the modulus infimum of unit vectors.
 -/
 
 namespace PhaseRetrieval.BanachLattices.Real
 
 variable {E : Type*} [NormedAddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
 variable [NormedVectorLattice E]
+
+/-- Lipschitz-stable phase retrieval from the modulus on subsets of real normed vector lattices. -/
+def has_lipschitz_stable_phase_retrieval (C : ℝ) (s : Set E) : Prop :=
+  BanachLattices.has_lipschitz_stable_phase_retrieval (𝕜 := ℝ) (fun f : E ↦ |f|) C s
+
+/-- Lipschitz-stable phase retrieval is a bound on phase distance by the norm of the
+difference of lattice absolute values, with a positive recovery constant. -/
+theorem has_lipschitz_stable_phase_retrieval_iff (C : ℝ) (s : Set E) :
+    has_lipschitz_stable_phase_retrieval C s ↔
+      0 < C ∧ ∀ f ∈ s, ∀ g ∈ s,
+        phaseDistance (𝕜 := ℝ) f g ≤ C * ‖|f| - |g|‖ := by
+  rfl
+
+/-- Hölder-stable phase retrieval from the modulus on subsets of real normed vector lattices. -/
+def has_holder_stable_phase_retrieval (C γ : ℝ) (s : Set E) : Prop :=
+  BanachLattices.has_holder_stable_phase_retrieval (𝕜 := ℝ) (fun f : E ↦ |f|) C γ s
+
+/-- Hölder-stable phase retrieval bounds phase distance using the norm of the difference
+of lattice absolute values, with `C > 0` and `0 < γ ≤ 1`. -/
+theorem has_holder_stable_phase_retrieval_iff (C γ : ℝ) (s : Set E) :
+    has_holder_stable_phase_retrieval C γ s ↔
+      0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
+        phaseDistance (𝕜 := ℝ) f g ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
+  rfl
+
+/-- Lipschitz-stable phase retrieval implies phase retrieval. -/
+theorem does_phase_retrieval_of_has_lipschitz_stable_phase_retrieval
+    {C : ℝ} {s : Set E} (h : has_lipschitz_stable_phase_retrieval C s) :
+    does_phase_retrieval s :=
+  BanachLattices.does_phase_retrieval_of_has_lipschitz_stable_phase_retrieval h
+
+/-- Hölder-stable phase retrieval implies phase retrieval. -/
+theorem does_phase_retrieval_of_has_holder_stable_phase_retrieval
+    {C γ : ℝ} {s : Set E} (h : has_holder_stable_phase_retrieval C γ s) :
+    does_phase_retrieval s :=
+  BanachLattices.does_phase_retrieval_of_has_holder_stable_phase_retrieval h
+
+/-- Hölder stability with exponent one is Lipschitz stability with the same constant. -/
+theorem has_holder_stable_phase_retrieval_one_iff {C : ℝ} {s : Set E} :
+    has_holder_stable_phase_retrieval C 1 s ↔ has_lipschitz_stable_phase_retrieval C s :=
+  BanachLattices.has_holder_stable_phase_retrieval_one_iff
+
+/-- Lipschitz stability extends to the closure with the same recovery constant. -/
+theorem has_lipschitz_stable_phase_retrieval_closure
+    {C : ℝ} {s : Set E} (h : has_lipschitz_stable_phase_retrieval C s) :
+    has_lipschitz_stable_phase_retrieval C (closure s) :=
+  BanachLattices.has_lipschitz_stable_phase_retrieval_closure
+    NormedVectorLattice.lipschitzWith_abs.continuous h
+
+/-- Hölder stability extends to the closure with the same recovery constant and exponent. -/
+theorem has_holder_stable_phase_retrieval_closure
+    {C γ : ℝ} {s : Set E} (h : has_holder_stable_phase_retrieval C γ s) :
+    has_holder_stable_phase_retrieval C γ (closure s) :=
+  BanachLattices.has_holder_stable_phase_retrieval_closure
+    NormedVectorLattice.lipschitzWith_abs.continuous h
+
+/-- Lipschitz stability implies Hölder-stable phase retrieval with the same constant
+for every exponent `0 < γ ≤ 1`. -/
+theorem has_holder_stable_phase_retrieval_of_has_lipschitz_stable_phase_retrieval
+    {C γ : ℝ} {s : Set E} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
+    (h : has_lipschitz_stable_phase_retrieval C s) :
+    has_holder_stable_phase_retrieval C γ s :=
+  BanachLattices.has_holder_stable_phase_retrieval_of_lipschitz_of_norm_le
+    (𝕜 := ℝ) (fun f ↦ (norm_abs_eq_norm f).le) hγ hγ₁ h
 
 private lemma norm_abs_add_sub_abs_sub (u v : E) :
     ‖|u + v| - |u - v|‖ = 2 * ‖|u| ⊓ |v|‖ := by
@@ -38,57 +98,6 @@ private lemma norm_inf_abs_add_sub (u v : E) :
     abs_smul', abs_smul', ← smul_sub, norm_smul] at h
   norm_num at h
   exact h.symm
-
-/-- A real linear subspace has `C`-Lipschitz-stable phase retrieval if `C > 0` and the
-distance up to sign is bounded by `C` times the distance between lattice moduli. -/
-def has_lipschitz_stable_phase_retrieval (C : ℝ) (F : Submodule ℝ E) : Prop :=
-  0 < C ∧ ∀ f ∈ F, ∀ g ∈ F,
-    min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖
-
-/-- A real linear subspace has γ-Hölder-stable phase retrieval with recovery constant `C`
-if `C > 0`, `0 < γ ≤ 1`, and the homogeneous inverse modulus estimate holds. -/
-def has_holder_stable_phase_retrieval (C γ : ℝ) (F : Submodule ℝ E) : Prop :=
-  0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ F, ∀ g ∈ F,
-    min ‖f - g‖ ‖f + g‖ ≤
-      C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)
-
-/-- Lipschitz-stable phase retrieval implies phase retrieval. -/
-theorem does_phase_retrieval_of_has_lipschitz_stable_phase_retrieval
-    {C : ℝ} {F : Submodule ℝ E}
-    (h : has_lipschitz_stable_phase_retrieval C F) :
-    does_phase_retrieval F := by
-  rw [does_phase_retrieval_iff]
-  intro f hf g hg hfg
-  have hb := h.2 f hf g hg
-  simpa [hfg, min_le_iff, sub_eq_zero, add_eq_zero_iff_eq_neg] using hb
-
-/-- Hölder-stable phase retrieval implies phase retrieval. -/
-theorem does_phase_retrieval_of_has_holder_stable_phase_retrieval
-    {C γ : ℝ} {F : Submodule ℝ E}
-    (h : has_holder_stable_phase_retrieval C γ F) :
-    does_phase_retrieval F := by
-  rw [does_phase_retrieval_iff]
-  intro f hf g hg hfg
-  have hb := h.2.2.2 f hf g hg
-  simpa [hfg, Real.zero_rpow h.2.1.ne', min_le_iff, sub_eq_zero,
-    add_eq_zero_iff_eq_neg] using hb
-
-/-- Lipschitz-stable phase retrieval passes to smaller subspaces
-with the same recovery constant. -/
-theorem has_lipschitz_stable_phase_retrieval_of_le
-    {C : ℝ} {F G : Submodule ℝ E} (hFG : F ≤ G)
-    (hG : has_lipschitz_stable_phase_retrieval C G) :
-    has_lipschitz_stable_phase_retrieval C F := by
-  exact ⟨hG.1, fun f hf g hg ↦ hG.2 f (hFG hf) g (hFG hg)⟩
-
-/-- Hölder-stable phase retrieval passes to smaller subspaces
-with the same recovery constant and exponent. -/
-theorem has_holder_stable_phase_retrieval_of_le
-    {C γ : ℝ} {F G : Submodule ℝ E} (hFG : F ≤ G)
-    (hG : has_holder_stable_phase_retrieval C γ G) :
-    has_holder_stable_phase_retrieval C γ F := by
-  exact ⟨hG.1, hG.2.1, hG.2.2.1,
-    fun f hf g hg ↦ hG.2.2.2 f (hFG hf) g (hFG hg)⟩
 
 private lemma normalized_abs_inf_le (u v : E) (hu : 0 < ‖u‖) (hv : 0 < ‖v‖) :
     |‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v| ≤
@@ -136,40 +145,58 @@ private lemma min_norm_le_mul_norm_inf_abs (C : ℝ) (hC : 0 < C) (F : Submodule
       hb.trans (norm_normalized_abs_inf_le u v hup hvp)
   simpa only [one_mul, mul_one, mul_comm] using (div_le_div_iff₀ hC hmpos).mp hb'
 
+private lemma phaseDistance_add_sub_of_unit (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
+    phaseDistance (𝕜 := ℝ) (u + v) (u - v) = 2 := by
+  obtain ⟨α, hα, heq⟩ := exists_phaseDistance_eq_norm_sub_smul (𝕜 := ℝ) (u + v) (u - v)
+  rw [Real.norm_eq_abs, abs_eq (zero_le_one : (0 : ℝ) ≤ 1)] at hα
+  rcases hα with rfl | rfl
+  · simpa [add_sub_sub_cancel, ← two_smul ℝ v, norm_smul, hv] using heq
+  · rw [neg_one_smul, sub_neg_eq_add, add_add_sub_cancel, ← two_smul ℝ u, norm_smul, hu]
+      at heq
+    simpa using heq
+
 /-- A real linear subspace has `C`-Lipschitz-stable phase retrieval iff every pair of unit
 vectors has modulus infimum of norm at least `1 / C`. -/
 theorem has_lipschitz_stable_phase_retrieval_iff_uniform_inf_abs_bound
     (C : ℝ) (hC : 0 < C) (F : Submodule ℝ E) :
-    has_lipschitz_stable_phase_retrieval C F ↔
+    has_lipschitz_stable_phase_retrieval C (F : Set E) ↔
       ∀ u ∈ F, ∀ v ∈ F,
         ‖u‖ = 1 → ‖v‖ = 1 → 1 / C ≤ ‖|u| ⊓ |v|‖ := by
   constructor
   · intro h u hu v hv hun hvn
     have hb := h.2 (u + v) (F.add_mem hu hv) (u - v) (F.sub_mem hu hv)
-    rw [add_sub_sub_cancel, add_add_sub_cancel, ← two_smul ℝ v, ← two_smul ℝ u,
-      norm_abs_add_sub_abs_sub] at hb
-    norm_num [norm_smul, hun, hvn] at hb
+    rw [phaseDistance_add_sub_of_unit u v hun hvn, norm_abs_add_sub_abs_sub] at hb
     exact (div_le_iff₀ hC).mpr (by nlinarith only [hb])
   · intro h
-    refine ⟨hC, ?_⟩
-    intro f hf g hg
+    refine ⟨hC, fun f hf g hg ↦ ?_⟩
     have hb := min_norm_le_mul_norm_inf_abs C hC F h
       (F.add_mem hf hg) (F.sub_mem hf hg)
-    simpa only [norm_inf_abs_add_sub, min_comm] using hb
+    have hp : phaseDistance (𝕜 := ℝ) f g ≤ min ‖f + g‖ ‖f - g‖ :=
+      le_min (by simpa only [neg_one_smul, sub_neg_eq_add] using
+        phaseDistance_le_norm_sub_smul (𝕜 := ℝ) f g (α := -1) (by norm_num))
+        (phaseDistance_le_norm_sub (𝕜 := ℝ) f g)
+    simpa only [norm_inf_abs_add_sub] using hp.trans hb
 
 /-- Every real linear subspace of dimension at most one has Lipschitz-stable
 phase retrieval with recovery constant one. -/
 theorem has_lipschitz_stable_phase_retrieval_of_rank_le_one
     (F : Submodule ℝ E) (hF : Module.rank ℝ F ≤ 1) :
-    has_lipschitz_stable_phase_retrieval 1 F := by
-  rw [has_lipschitz_stable_phase_retrieval_iff_uniform_inf_abs_bound 1 zero_lt_one]
-  intro u hu v hv hun hvn
-  obtain ⟨w, _, hw⟩ := (rank_submodule_le_one_iff F).mp hF
-  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (hw hu)
-  obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hw hv)
-  rw [norm_smul, Real.norm_eq_abs] at hun hvn
-  have hab : |a| = |b| :=
-    mul_right_cancel₀ (right_ne_zero_of_mul_eq_one hun) (hun.trans hvn.symm)
-  simpa [abs_smul', hab, norm_smul, Real.norm_eq_abs, norm_abs_eq_norm] using hvn.ge
+    has_lipschitz_stable_phase_retrieval 1 (F : Set E) :=
+  BanachLattices.has_lipschitz_stable_phase_retrieval_of_rank_le_one
+    (𝕜 := ℝ) (fun f : E ↦ |f|)
+    (fun a f ↦ by simpa only [Real.norm_eq_abs] using abs_smul' f a)
+    norm_abs_eq_norm F hF
+
+/-- Lipschitz stability on a set containing zero and a nonzero vector requires `1 ≤ C`. -/
+theorem one_le_of_has_lipschitz_stable_phase_retrieval
+    {C : ℝ} {s : Set E} (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
+    (h : has_lipschitz_stable_phase_retrieval C s) : 1 ≤ C :=
+  BanachLattices.one_le_of_has_lipschitz_stable_phase_retrieval norm_abs_eq_norm hzero hs h
+
+/-- Hölder stability on a set containing zero and a nonzero vector requires `1 ≤ C`. -/
+theorem one_le_of_has_holder_stable_phase_retrieval
+    {C γ : ℝ} {s : Set E} (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
+    (h : has_holder_stable_phase_retrieval C γ s) : 1 ≤ C :=
+  BanachLattices.one_le_of_has_holder_stable_phase_retrieval norm_abs_eq_norm hzero hs h
 
 end PhaseRetrieval.BanachLattices.Real

@@ -13,7 +13,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "banLat"
 git = "https://github.com/davidmunozlahoz/banlat"
-rev = "v0.1.0"
+rev = "c657a13097d8579eb65b808358a1d73df88367e9"
 
 [[require]]
 name = "mathlib"

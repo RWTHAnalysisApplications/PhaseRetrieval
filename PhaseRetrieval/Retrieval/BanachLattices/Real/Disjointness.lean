@@ -61,7 +61,7 @@ private lemma inf_abs_add_sub_eq_zero_of_abs_eq (u v : E) (h : |u| = |v|) :
 nonzero vectors in it have nonzero infimum. -/
 theorem does_phase_retrieval_iff_abs_inf_abs_ne_zero
     (F : Submodule ℝ E) :
-    does_phase_retrieval F ↔
+    does_phase_retrieval (F : Set E) ↔
       ∀ u ∈ F, ∀ v ∈ F,
         u ≠ 0 → v ≠ 0 → |u| ⊓ |v| ≠ 0 := by
   rw [does_phase_retrieval_iff]

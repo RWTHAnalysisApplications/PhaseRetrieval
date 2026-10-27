@@ -10,8 +10,8 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 /-!
 # Phase retrieval with discrete frames
 
-Magnitude measurements of a family of vectors in an inner product space and the distance between
-them, phase retrieval by a family, and the phase distance between vectors.
+Magnitude measurements of a family of vectors in an inner product space, the distance between
+these measurements, and phase retrieval by a family.
 -/
 
 open scoped InnerProductSpace
@@ -144,67 +144,5 @@ theorem does_phase_retrieval_smul_iff {c : I → 𝕜} (hc : ∀ i, c i ≠ 0) (
     rw [Pi.smul_apply', inner_smul_right, inner_smul_right, norm_mul, norm_mul,
       mul_right_inj' (norm_ne_zero_iff.mpr (hc n))]
   simp only [does_phase_retrieval_iff_pointwise, key]
-
-/-- The phase distance between two vectors is the infimum of the distances from one to
-any phase equivalent vector. -/
-noncomputable def phaseDistance (f g : H) : ℝ :=
-  sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f - α • g‖}
-
-/-- The phase distance between two vectors is non-negative. -/
-theorem phaseDistance_nonneg (f g : H) :
-    0 ≤ phaseDistance (𝕜 := 𝕜) f g := by
-  unfold phaseDistance
-  apply Real.sInf_nonneg
-  rintro d ⟨α, hα, rfl⟩
-  exact norm_nonneg _
-
-/-- Phase distance is bounded by the distance to any unimodular scalar multiple. -/
-theorem phaseDistance_le_norm_sub_smul (f g : H) {α : 𝕜} (hα : ‖α‖ = 1) :
-    phaseDistance (𝕜 := 𝕜) f g ≤ ‖f - α • g‖ := by
-  apply csInf_le
-  · refine ⟨0, ?_⟩
-    rintro d ⟨α, hα, rfl⟩
-    exact norm_nonneg _
-  · exact ⟨α, hα, rfl⟩
-
-/-- The phase distance from a vector to zero is its norm. -/
-@[simp] theorem phaseDistance_zero_right (f : H) :
-    phaseDistance (𝕜 := 𝕜) f 0 = ‖f‖ := by
-  apply le_antisymm
-  · simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f 0 (α := 1) norm_one
-  · unfold phaseDistance
-    apply le_csInf
-    · exact ⟨‖f‖, 1, norm_one, by simp⟩
-    · rintro d ⟨α, hα, rfl⟩
-      simp
-
-/-- Perturbing either vector changes phase distance by at most the corresponding norm
-distances. -/
-theorem phaseDistance_le_norm_sub_add_phaseDistance_add_norm_sub
-    (f f' g g' : H) :
-    phaseDistance (𝕜 := 𝕜) f g ≤
-      ‖f - f'‖ + phaseDistance (𝕜 := 𝕜) f' g' + ‖g - g'‖ := by
-  have haux : phaseDistance (𝕜 := 𝕜) f g - (‖f - f'‖ + ‖g - g'‖) ≤
-      phaseDistance (𝕜 := 𝕜) f' g' := by
-    change phaseDistance (𝕜 := 𝕜) f g - (‖f - f'‖ + ‖g - g'‖) ≤
-      sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f' - α • g'‖}
-    apply le_csInf
-    · exact ⟨‖f' - g'‖, 1, norm_one, by simp⟩
-    · rintro d ⟨α, hα, rfl⟩
-      have hphase := phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f g hα
-      have hid : f - α • g = (f - f') + ((f' - α • g') + α • (g' - g)) := by
-        module
-      have hnorm : ‖f - α • g‖ ≤ ‖f - f'‖ + ‖f' - α • g'‖ + ‖g - g'‖ := by
-        calc
-          ‖f - α • g‖ = ‖(f - f') + ((f' - α • g') + α • (g' - g))‖ :=
-            congrArg norm hid
-          _ ≤ ‖f - f'‖ + ‖(f' - α • g') + α • (g' - g)‖ := norm_add_le _ _
-          _ ≤ ‖f - f'‖ + (‖f' - α • g'‖ + ‖α • (g' - g)‖) := by
-            gcongr
-            exact norm_add_le _ _
-          _ = ‖f - f'‖ + ‖f' - α • g'‖ + ‖g - g'‖ := by
-            rw [norm_smul, hα, one_mul, norm_sub_rev g' g, add_assoc]
-      linarith
-  linarith
 
 end PhaseRetrieval
