@@ -13,12 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "banLat"
 git = "https://github.com/davidmunozlahoz/banlat"
-rev = "c657a13097d8579eb65b808358a1d73df88367e9"
+rev = "33c4b73fce845c4295614326193d4e52111be762"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.34.0-rc1"
+rev = "v4.35.0"
 
 [[lean_lib]]
 name = "PhaseRetrieval"
+allowNonModules = true

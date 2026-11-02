@@ -121,18 +121,19 @@ private lemma lintegral_stft_hermite₁_lt_top (p : ℝ →₂[volume] ℂ) :
   have h := (memLp_stft ψ p).eLpNorm_lt_top
   rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ p).aestronglyMeasurable hσ] at h
   have h₂ := ENNReal.pow_lt_top (n := 2) h
-  rw [eLpNorm_two_sq_eq_lintegral] at h₂
+  rw [eLpNorm_two_sq_eq_lintegral _ _
+    ((memLp_stft ψ p).aestronglyMeasurable.comp_measurePreserving hσ)] at h₂
   rw [hψ]
   exact h₂
 
 private lemma memLp_fockMeasure {α : ℝ} {U : ℂ → ℂ} (hU : Continuous U)
     (h : ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 < ⊤) :
     MemLp U 2 (fockMeasure α) := by
-  refine ⟨hU.aestronglyMeasurable, ?_⟩
+  rw [memLp_iff]
   have hd : Measurable fun z : ℂ ↦ ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) :=
     ENNReal.measurable_ofReal.comp (by fun_prop)
   have h₂ : eLpNorm U 2 (fockMeasure α) ^ 2 < ⊤ := by
-    rwa [eLpNorm_two_sq_eq_lintegral, fockMeasure,
+    rwa [eLpNorm_two_sq_eq_lintegral _ _ hU.aestronglyMeasurable, fockMeasure,
       lintegral_withDensity_eq_lintegral_mul _ hd (hU.measurable.enorm.pow_const 2)]
   simpa using h₂
 
