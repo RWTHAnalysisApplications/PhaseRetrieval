@@ -19,8 +19,8 @@ namespace PhaseRetrieval
 variable {𝕜 E : Type*}
 variable [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/-- The phase distance between two vectors is the infimum of the distances
-from one to any phase equivalent vector. -/
+/-- The phase distance between two vectors is the infimum of the distances from one to
+any phase equivalent vector. -/
 noncomputable def phaseDistance (f g : E) : ℝ :=
   sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f - α • g‖}
 
@@ -65,7 +65,7 @@ private meta def delabPhaseDistance : Delab :=
     let ω := mkIdent name
     `(min_{‖$ω:ident : $𝕜‖ = 1} ‖$f - $ω • $g‖)
 
-/-- The phase distance between two vectors is nonnegative. -/
+/-- The phase distance between two vectors is non-negative. -/
 theorem phaseDistance_nonneg (f g : E) :
     0 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
   unfold phaseDistance

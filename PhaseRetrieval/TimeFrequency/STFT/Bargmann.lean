@@ -307,7 +307,8 @@ private lemma lintegral_stft_hermite₁_lt_top (f : ℝ →₂[volume] ℂ) :
   have h := (memLp_stft ψ f).eLpNorm_lt_top
   rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ f).aestronglyMeasurable hσ] at h
   have h₂ := ENNReal.pow_lt_top (n := 2) h
-  rw [eLpNorm_two_sq_eq_lintegral] at h₂
+  rw [eLpNorm_two_sq_eq_lintegral _ _
+    ((memLp_stft ψ f).aestronglyMeasurable.comp_measurePreserving hσ)] at h₂
   rw [hψ]
   exact h₂
 

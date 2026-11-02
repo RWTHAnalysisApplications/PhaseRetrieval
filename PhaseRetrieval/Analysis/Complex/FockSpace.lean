@@ -392,14 +392,15 @@ theorem memLp_fockMeasure_iff {α : ℝ} {U : ℂ → ℂ} (hU : Continuous U) :
     ENNReal.measurable_ofReal.comp (by fun_prop)
   have hsq : eLpNorm U 2 (fockMeasure α) ^ 2 =
       ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 := by
-    rw [eLpNorm_two_sq_eq_lintegral, fockMeasure,
+    rw [eLpNorm_two_sq_eq_lintegral _ _ hU.aestronglyMeasurable, fockMeasure,
       lintegral_withDensity_eq_lintegral_mul _ hd (hU.measurable.enorm.pow_const 2)]
     rfl
   rw [← hsq]
   constructor
   · exact fun h ↦ ENNReal.pow_lt_top h.eLpNorm_lt_top
   · intro h
-    exact ⟨hU.aestronglyMeasurable, by simpa using h⟩
+    rw [memLp_iff]
+    simpa using h
 
 private lemma fockWeight_mul_norm_sq_le {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {v u : ℂ} {z : ℂ}
     (hv : ‖v‖ ≤ M * Real.exp (α / 2 * ‖z‖ ^ 2)) :

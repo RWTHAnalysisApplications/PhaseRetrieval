@@ -10,8 +10,8 @@ import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 /-!
 # Abstract phase retrieval
 
-Basic predicates describing measurements that recover signals up to an ambiguity relation,
-with algebraic criteria for phase retrieval on real or complex vector spaces.
+Basic predicates describing measurements that respect an ambiguity relation and recover signals
+up to that relation.
 -/
 
 namespace PhaseRetrieval
@@ -27,6 +27,11 @@ def is_retrievable (r : Setoid X) (M : X → Y) : Prop :=
 /-- Equality of measurements determines the signals in the class `𝒞` up to `r`. -/
 def is_retrievable_on (r : Setoid X) (M : X → Y) (𝒞 : Set X) : Prop :=
   ∀ ⦃x⦄, x ∈ 𝒞 → ∀ ⦃y⦄, y ∈ 𝒞 → M x = M y → r.r x y
+
+/-- Retrieval on a set implies retrieval on each of its subsets. -/
+theorem is_retrievable_on_of_subset {r : Setoid X} {M : X → Y} {𝒞 𝒟 : Set X}
+    (h𝒞 : 𝒞 ⊆ 𝒟) (hM : is_retrievable_on r M 𝒟) : is_retrievable_on r M 𝒞 :=
+  fun _ hx _ hy ↦ hM (h𝒞 hx) (h𝒞 hy)
 
 /-- Equivalence of vectors up to multiplication by a scalar of norm one. -/
 def phaseSetoid (𝕜 : Type w) (X : Type u) [RCLike 𝕜] [AddCommMonoid X]
@@ -48,6 +53,12 @@ def phaseSetoid (𝕜 : Type w) (X : Type u) [RCLike 𝕜] [AddCommMonoid X]
 def phase_equivalent {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
     [Module 𝕜 X] (f g : X) : Prop :=
   (phaseSetoid 𝕜 X).r f g
+
+/-- Two vectors over the real scalars are phase equivalent iff they are equal up to sign. -/
+theorem phase_equivalent_real_iff [AddCommGroup X] [Module ℝ X] (f g : X) :
+    phase_equivalent (𝕜 := ℝ) f g ↔ f = g ∨ f = -g := by
+  change (∃ α : ℝ, ‖α‖ = 1 ∧ f = α • g) ↔ f = g ∨ f = -g
+  simp [Real.norm_eq_abs, abs_eq (zero_le_one : (0 : ℝ) ≤ 1), or_and_right, exists_or]
 
 /-- Equal measurements determine vectors up to multiplication by a scalar of norm one. -/
 def is_phase_retrievable {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
