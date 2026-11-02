@@ -6,6 +6,8 @@ import PhaseRetrieval.Analysis.Complex.Wronskian
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import PhaseRetrieval.Core.Basic
+import PhaseRetrieval.Core.PhaseDistance
+import PhaseRetrieval.Core.Stability
 import PhaseRetrieval.FrameTheory.Discrete.Basic
 import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration

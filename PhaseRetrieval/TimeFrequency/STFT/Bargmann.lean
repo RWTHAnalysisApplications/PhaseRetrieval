@@ -266,20 +266,22 @@ theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
   have hae : stft hermite₀ f =ᵐ[volume] stftCLM h f := by
     filter_upwards [coeFn_stftCLM h f] with p hp
     rw [hp, stft_congr_ae (memLp_hermite₀ 2).coeFn_toLp (Filter.EventuallyEq.refl _ _)]
+  have hmeas := (Lp.aestronglyMeasurable (stftCLM h f)).congr hae.symm
   have h₁ : eLpNorm (bargmann f) 2 (fockMeasure π) =
       eLpNorm (stft hermite₀ f ∘ fun z : ℂ ↦ (z.re, -z.im)) 2 volume := by
     refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
-    simp only [eLpNorm_two_sq_eq_lintegral, lintegral_enorm_bargmann_sq, Function.comp_apply]
-  rw [h₁, eLpNorm_comp_measurePreserving
-    ((Lp.aestronglyMeasurable (stftCLM h f)).congr hae.symm) hΦ, eLpNorm_congr_ae hae,
+    simp only [eLpNorm_two_sq_eq_lintegral _ _
+      (differentiable_bargmann f).continuous.aestronglyMeasurable,
+      eLpNorm_two_sq_eq_lintegral _ _ (hmeas.comp_measurePreserving hΦ),
+      lintegral_enorm_bargmann_sq, Function.comp_apply]
+  rw [h₁, eLpNorm_comp_measurePreserving hmeas hΦ, eLpNorm_congr_ae hae,
     ← ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top (stftCLM h f)), ← Lp.norm_def, norm_stftCLM,
     Lp.norm_toLp, eLpNorm_hermite₀, ENNReal.toReal_one, mul_one, Lp.norm_def,
     ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top f)]
 
 /-- The Bargmann transform of a square-integrable function lies in the Fock space `F²_π`. -/
 theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : bargmann f ∈ fockSpace π :=
-  ⟨differentiable_bargmann f, (differentiable_bargmann f).continuous.aestronglyMeasurable,
-    by rw [eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
+  ⟨differentiable_bargmann f, by rw [memLp_iff, eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
 /-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B f)|²` into the spectrogram with window
 `h₁`. -/
