@@ -146,7 +146,8 @@ theorem norm_le_of_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (hF
   have hG : Differentiable ℂ G := (hF.1.comp (differentiable_id.add_const z)).mul (by fun_prop)
   have hle : ‖G 0‖ₑ ≤ eLpNorm F 2 (fockMeasure α) := by
     refine (ENNReal.pow_le_pow_left_iff two_ne_zero).mp ?_
-    rw [eLpNorm_two_sq_eq_lintegral, ← lintegral_enorm_sq_shift hα hF.1 z]
+    rw [eLpNorm_two_sq_eq_lintegral _ _ hF.2.aestronglyMeasurable,
+      ← lintegral_enorm_sq_shift hα hF.1 z]
     exact enorm_sq_zero_le_lintegral hα hG
   have hG0 : ‖G 0‖ = ‖F z‖ * Real.exp (-(α / 2 * ‖z‖ ^ 2)) := by
     simp only [G, zero_add, mul_zero, neg_zero, zero_sub, ← Complex.ofReal_neg, norm_mul,
@@ -175,9 +176,11 @@ private lemma shift_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (h
   have hG : Differentiable ℂ fun w ↦
       F (w + z) * Complex.exp (-(α * conj z * w) - ((α / 2 * ‖z‖ ^ 2 : ℝ) : ℂ)) :=
     (hF.1.comp (differentiable_id.add_const z)).mul (by fun_prop)
-  refine ⟨hG, hG.continuous.aestronglyMeasurable, lt_of_le_of_lt ?_ hF.2.2⟩
+  refine ⟨hG, lt_of_le_of_lt ?_ hF.2⟩
   refine (ENNReal.pow_le_pow_left_iff two_ne_zero).mp (le_of_eq ?_)
-  rw [eLpNorm_two_sq_eq_lintegral, eLpNorm_two_sq_eq_lintegral, lintegral_enorm_sq_shift hα hF.1 z]
+  rw [eLpNorm_two_sq_eq_lintegral _ _ hG.continuous.aestronglyMeasurable,
+    eLpNorm_two_sq_eq_lintegral _ _ hF.2.aestronglyMeasurable,
+    lintegral_enorm_sq_shift hα hF.1 z]
 
 /-- A modified σ-function of `Γ` is not square integrable against the Gaussian measure of the
 critical weight `π / s`, as its weighted modulus is `Γ`-periodic. -/
@@ -343,7 +346,7 @@ theorem is_uniqueness_set_fockSpace_vadd_zlattice {α : ℝ} (hα : 0 < α) (Γ 
     by_contra hG0
     have hHS : H = fun z ↦ G 0 * S z := funext fun z ↦ (hHG z).trans (by rw [hconst])
     have htop := ENNReal.pow_ne_top (n := 2) hH.2.eLpNorm_lt_top.ne
-    rw [eLpNorm_two_sq_eq_lintegral, hHS] at htop
+    rw [eLpNorm_two_sq_eq_lintegral _ _ hH.2.aestronglyMeasurable, hHS] at htop
     simp_rw [enorm_mul, mul_pow] at htop
     rw [lintegral_const_mul' _ _ (by simp), show α = π / ZLattice.covolume Γ by
       rw [heq]; field_simp, lintegral_enorm_sq_eq_top hS, ENNReal.mul_top (by simpa)] at htop
@@ -389,14 +392,15 @@ theorem memLp_fockMeasure_iff {α : ℝ} {U : ℂ → ℂ} (hU : Continuous U) :
     ENNReal.measurable_ofReal.comp (by fun_prop)
   have hsq : eLpNorm U 2 (fockMeasure α) ^ 2 =
       ∫⁻ z, ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2)) * ‖U z‖ₑ ^ 2 := by
-    rw [eLpNorm_two_sq_eq_lintegral, fockMeasure,
+    rw [eLpNorm_two_sq_eq_lintegral _ _ hU.aestronglyMeasurable, fockMeasure,
       lintegral_withDensity_eq_lintegral_mul _ hd (hU.measurable.enorm.pow_const 2)]
     rfl
   rw [← hsq]
   constructor
   · exact fun h ↦ ENNReal.pow_lt_top h.eLpNorm_lt_top
   · intro h
-    exact ⟨hU.aestronglyMeasurable, by simpa using h⟩
+    rw [memLp_iff]
+    simpa using h
 
 private lemma fockWeight_mul_norm_sq_le {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {v u : ℂ} {z : ℂ}
     (hv : ‖v‖ ≤ M * Real.exp (α / 2 * ‖z‖ ^ 2)) :

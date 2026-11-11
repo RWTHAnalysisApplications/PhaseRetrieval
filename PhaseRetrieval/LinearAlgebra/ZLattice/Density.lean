@@ -62,7 +62,7 @@ theorem lowerDensity_zlattice (L : Submodule ℤ E) [DiscreteTopology L] [IsZLat
     rw [Set.inter_comm]
     exact Metric.finite_isBounded_inter_isClosed
       (SetLike.isDiscrete_iff_discreteTopology.mpr inferInstance) Metric.isBounded_closedBall
-      (AddSubgroup.isClosed_of_discrete (H := L.toAddSubgroup))
+      (AddSubgroup.isClosed_of_discreteTopology (U := L.toAddSubgroup))
   refine ((ENNReal.tendsto_ofReal (tendsto_card_zlattice_inter_closedBall_div_volume L)).congr'
     ?_).liminf_eq
   filter_upwards [eventually_gt_atTop 0] with r hr

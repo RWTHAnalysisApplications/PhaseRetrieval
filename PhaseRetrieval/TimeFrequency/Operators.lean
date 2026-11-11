@@ -173,16 +173,6 @@ variable [MeasurableSpace V] [BorelSpace V] [FiniteDimensional ℝ V]
   change eLpNorm (f ∘ fun t ↦ t - x) p volume = _
   rw [← (measurableEmbedding_subRight x).eLpNorm_map_measure, map_sub_right_eq_self]
 
-/-- Modulation preserves `Lᵖ`-norms. -/
-@[simp] theorem eLpNorm_modulation (ω : V) (f : V → ℂ) (p : ENNReal) :
-    eLpNorm (modulation ω f) p volume = eLpNorm f p volume :=
-  eLpNorm_congr_norm_ae <| Filter.Eventually.of_forall <| norm_modulation_apply ω f
-
-/-- Time-frequency shifts preserve `Lᵖ`-norms. -/
-@[simp] theorem eLpNorm_timeFrequencyShift (z : V × V) (f : V → ℂ) (p : ENNReal) :
-    eLpNorm (timeFrequencyShift z f) p volume = eLpNorm f p volume := by
-  rw [timeFrequencyShift, eLpNorm_modulation, eLpNorm_timeShift]
-
 /-- A translate lies in `Lᵖ` if and only if the function does. -/
 @[simp] theorem memLp_timeShift_iff {x : V} {f : V → ℂ} {p : ENNReal} :
     MemLp (timeShift x f) p ↔ MemLp f p := by
@@ -193,13 +183,27 @@ private lemma memLp_modulation (ω : V) {f : V → ℂ} {p : ENNReal} (hf : MemL
     MemLp (modulation ω f) p :=
   have hc : Continuous fun t : V ↦ 𝐞 ⟪t, ω⟫_ℝ :=
     Real.continuous_fourierChar.comp (continuous_id.inner continuous_const)
-  hf.of_le (hc.aestronglyMeasurable.smul hf.1)
+  hf.of_le (hc.aestronglyMeasurable.smul hf.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun t ↦ (norm_modulation_apply ω f t).le)
 
 /-- A modulated function lies in `Lᵖ` if and only if the function does. -/
 @[simp] theorem memLp_modulation_iff {ω : V} {f : V → ℂ} {p : ENNReal} :
     MemLp (modulation ω f) p ↔ MemLp f p :=
   ⟨fun h ↦ by simpa [modulation_modulation] using memLp_modulation (-ω) h, memLp_modulation ω⟩
+
+/-- Modulation preserves `Lᵖ`-norms. -/
+@[simp] theorem eLpNorm_modulation (ω : V) (f : V → ℂ) (p : ENNReal) :
+    eLpNorm (modulation ω f) p volume = eLpNorm f p volume := by
+  by_cases hf : MemLp f p
+  · exact eLpNorm_congr_norm_ae (memLp_modulation ω hf).aestronglyMeasurable
+      hf.aestronglyMeasurable (Filter.Eventually.of_forall (norm_modulation_apply ω f))
+  · have hmf : ¬ MemLp (modulation ω f) p := fun h ↦ hf (memLp_modulation_iff.mp h)
+    exact (not_lt_top_iff.mp hmf).trans (not_lt_top_iff.mp hf).symm
+
+/-- Time-frequency shifts preserve `Lᵖ`-norms. -/
+@[simp] theorem eLpNorm_timeFrequencyShift (z : V × V) (f : V → ℂ) (p : ENNReal) :
+    eLpNorm (timeFrequencyShift z f) p volume = eLpNorm f p volume := by
+  rw [timeFrequencyShift, eLpNorm_modulation, eLpNorm_timeShift]
 
 /-- A time-frequency shift lies in `Lᵖ` if and only if the function does. -/
 @[simp] theorem memLp_timeFrequencyShift_iff {z : V × V} {f : V → ℂ} {p : ENNReal} :
@@ -220,22 +224,26 @@ private lemma memLp_modulation (ω : V) {f : V → ℂ} {p : ENNReal} (hf : MemL
   rw [← (MeasurableEquiv.neg V).measurableEmbedding.memLp_map_measure_iff]
   exact iff_of_eq (congrArg (fun μ ↦ MemLp f p μ) (Measure.map_neg_eq_self (volume : Measure V)))
 
-/-- Chirp multiplication preserves `Lᵖ`-norms. -/
-@[simp] theorem eLpNorm_chirp (c : ℝ) (f : V → ℂ) (p : ENNReal) :
-    eLpNorm (chirp c f) p volume = eLpNorm f p volume :=
-  eLpNorm_congr_norm_ae <| Filter.Eventually.of_forall <| norm_chirp_apply c f
-
 private lemma memLp_chirp (c : ℝ) {f : V → ℂ} {p : ENNReal} (hf : MemLp f p) :
     MemLp (chirp c f) p :=
   have hc : Continuous fun t : V ↦ 𝐞 (c * ‖t‖ ^ 2 / 2) :=
     Real.continuous_fourierChar.comp ((continuous_const.mul (continuous_norm.pow 2)).div_const 2)
-  hf.of_le (hc.aestronglyMeasurable.smul hf.1)
+  hf.of_le (hc.aestronglyMeasurable.smul hf.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun t ↦ (norm_chirp_apply c f t).le)
 
 /-- A chirp-multiplied function lies in `Lᵖ` if and only if the function does. -/
 @[simp] theorem memLp_chirp_iff {c : ℝ} {f : V → ℂ} {p : ENNReal} :
     MemLp (chirp c f) p ↔ MemLp f p :=
   ⟨fun h ↦ by simpa using memLp_chirp (-c) h, memLp_chirp c⟩
+
+/-- Chirp multiplication preserves `Lᵖ`-norms. -/
+@[simp] theorem eLpNorm_chirp (c : ℝ) (f : V → ℂ) (p : ENNReal) :
+    eLpNorm (chirp c f) p volume = eLpNorm f p volume := by
+  by_cases hf : MemLp f p
+  · exact eLpNorm_congr_norm_ae (memLp_chirp c hf).aestronglyMeasurable
+      hf.aestronglyMeasurable (Filter.Eventually.of_forall (norm_chirp_apply c f))
+  · have hmf : ¬ MemLp (chirp c f) p := fun h ↦ hf (memLp_chirp_iff.mp h)
+    exact (not_lt_top_iff.mp hmf).trans (not_lt_top_iff.mp hf).symm
 
 /-- The integral is invariant under translation. -/
 @[simp] theorem integral_timeShift (x : V) (f : V → ℂ) :

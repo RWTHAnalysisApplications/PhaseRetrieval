@@ -170,7 +170,7 @@ theorem exists_phase_separated_vectors_with_close_measurements
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
     ∀ δ > 0, ∃ f g : H,
-      1 ≤ phaseDistance (𝕜 := 𝕜) f g ∧
+      1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
       magnitudeMeasurementDistance Φ hΦ.summable f g < δ := by
   classical
   intro δ hδ
@@ -296,12 +296,13 @@ theorem not_has_lipschitz_stability_of_infiniteDimensional
     ¬ has_lower_lipschitz_bound_for_magnitude_measurements
       Φ hΦ.summable := by
   obtain ⟨B, hB⟩ := hΦ
+  rw [has_lower_lipschitz_bound_for_magnitude_measurements_iff]
   rintro ⟨C, hC, hstable⟩
   obtain ⟨f, g, hphase, hmeasure⟩ :=
     exists_phase_separated_vectors_with_close_measurements hH Φ hB hc hΦ_norm C⁻¹
       (inv_pos.mpr hC)
-  have hdist : phaseDistance (𝕜 := 𝕜) f g < 1 := calc
-    phaseDistance (𝕜 := 𝕜) f g ≤
+  have hdist : min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ < 1 := calc
+    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
         C * magnitudeMeasurementDistance Φ hB.summable f g := hstable f g
     _ < C * C⁻¹ := mul_lt_mul_of_pos_left hmeasure hC
     _ = 1 := mul_inv_cancel₀ (ne_of_gt hC)
@@ -499,7 +500,7 @@ private lemma stability_constant_succ_pos
     (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
     (G : ℕ → ℝ)
     (hG_stable : ∀ m (f g : V m),
-      phaseDistance (𝕜 := 𝕜) (f : H) (g : H) ≤
+      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
         G m * magnitudeMeasurementDistance Φ hΦ (f : H) (g : H))
     (m : ℕ) : 0 < G (m + 1) := by
   have hdim : 0 < Module.finrank 𝕜 (V (m + 1)) :=
@@ -522,10 +523,10 @@ private lemma phaseDistance_le_projection_estimate
     (W : Submodule 𝕜 H) [FiniteDimensional 𝕜 W]
     (hG₀ : 0 ≤ G₀)
     (hstable : ∀ f g : W,
-      phaseDistance (𝕜 := 𝕜) (f : H) (g : H) ≤
+      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
         G₀ * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
     (f g : H) :
-    phaseDistance (𝕜 := 𝕜) f g ≤
+    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G₀ * Real.sqrt B) *
           (‖f - W.orthogonalProjectionOnto f‖ + ‖g - W.orthogonalProjectionOnto g‖) +
         G₀ * magnitudeMeasurementDistance Φ hΦ.summable f g := by
@@ -537,7 +538,7 @@ private lemma phaseDistance_le_projection_estimate
       magnitudeMeasurementDistance Φ hΦ.summable (pf : H) f =
           magnitudeMeasurementDistance Φ hΦ.summable f (pf : H) :=
         magnitudeMeasurementDistance_comm Φ hΦ.summable _ _
-      _ ≤ Real.sqrt B * phaseDistance (𝕜 := 𝕜) f (pf : H) :=
+      _ ≤ Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖f - ω • (pf : H)‖ :=
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖f - (pf : H)‖ := by
         gcongr
@@ -546,7 +547,7 @@ private lemma phaseDistance_le_projection_estimate
       Real.sqrt B * ‖g - (pg : H)‖ := by
     calc
       magnitudeMeasurementDistance Φ hΦ.summable g (pg : H) ≤
-          Real.sqrt B * phaseDistance (𝕜 := 𝕜) g (pg : H) :=
+          Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖g - ω • (pg : H)‖ :=
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖g - (pg : H)‖ := by
         gcongr
@@ -580,7 +581,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
     (G : ℕ → ℝ)
     (hG_stable : ∀ m (f g : V m),
-      phaseDistance (𝕜 := 𝕜) (f : H) (g : H) ≤
+      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
         G m * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
     {γ R : ℝ} (f g : H)
     (hf : ∀ m, ‖f - (V m).orthogonalProjectionOnto f‖ ≤
@@ -588,7 +589,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     (hg : ∀ m, ‖g - (V m).orthogonalProjectionOnto g‖ ≤
       G (m + 1) ^ (-γ) * R * ‖g‖)
     (m : ℕ) :
-    phaseDistance (𝕜 := 𝕜) f g ≤
+    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G (m + 1) * Real.sqrt B) *
           (G (m + 2) ^ (-γ) * R * (‖f‖ + ‖g‖)) +
         G (m + 1) * magnitudeMeasurementDistance Φ hΦ.summable f g := by
@@ -617,14 +618,14 @@ theorem holder_stability_on_approximable_vectors
     (G : ℕ → ℝ) (hG_mono : Monotone G)
     (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
     (hG_stable : ∀ m (f g : V m),
-      phaseDistance (𝕜 := 𝕜) (f : H) (g : H) ≤
+      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
         G m * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
     {γ R : ℝ} (hγ : 1 < γ) (hR : 0 < R) :
     let 𝓑 : Set H := {f | ∀ m,
       ‖f - (V m).orthogonalProjectionOnto f‖ ≤
         G (m + 1) ^ (-γ) * R * ‖f‖}
     ∃ C : ℝ, 0 < C ∧ ∀ f ∈ 𝓑, ∀ g ∈ 𝓑,
-      phaseDistance (𝕜 := 𝕜) f g ≤
+      min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
         C * (‖f‖ + ‖g‖) ^ (1 / γ) *
           magnitudeMeasurementDistance Φ hΦ.summable f g ^ ((γ - 1) / γ) := by
   by_cases hfd : FiniteDimensional 𝕜 H
@@ -643,7 +644,7 @@ theorem holder_stability_on_approximable_vectors
   · exact norm_nonneg _
   · exact phaseDistance_nonneg f g
   · calc
-      phaseDistance (𝕜 := 𝕜) f g ≤ ‖f - (1 : 𝕜) • g‖ :=
+      min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ ‖f - (1 : 𝕜) • g‖ :=
         phaseDistance_le_norm_sub_smul (f := f) (g := g) norm_one
       _ ≤ ‖f‖ + ‖g‖ := by simpa using norm_sub_le f g
   · intro m

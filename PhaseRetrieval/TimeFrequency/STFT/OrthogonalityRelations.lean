@@ -31,7 +31,7 @@ private lemma aestronglyMeasurable_mul_conj_sub (g f : V →₂[volume] ℂ) :
       (volume.prod volume) := by
   have hf : AEStronglyMeasurable (fun p : V × V ↦ f p.2) (volume.prod volume) :=
     (Lp.aestronglyMeasurable f).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
-  have hsub : Measure.QuasiMeasurePreserving (fun p : V × V ↦ p.2 - p.1) (volume.prod volume)
+  have hsub : QuasiMeasurePreserving (fun p : V × V ↦ p.2 - p.1) (volume.prod volume)
       volume :=
     (quasiMeasurePreserving_sub volume volume).comp
       Measure.measurePreserving_swap.quasiMeasurePreserving
@@ -64,7 +64,8 @@ private lemma lintegral_enorm_stft_sq_slice (g f : V →₂[volume] ℂ) {x : V}
         filter_upwards [hF] with ω hω
         rw [hω, stft_eq_fourier]
     _ = ∫⁻ t, ‖f t * conj (g (t - x))‖ₑ ^ 2 := by
-        rw [← eLpNorm_two_sq_eq_lintegral, ← eLpNorm_two_sq_eq_lintegral, hnorm]
+        rw [← eLpNorm_two_sq_eq_lintegral _ _ (Lp.aestronglyMeasurable _),
+          ← eLpNorm_two_sq_eq_lintegral _ _ hx.aestronglyMeasurable, hnorm]
 
 private lemma aestronglyMeasurable_stft (g f : V →₂[volume] ℂ) :
     AEStronglyMeasurable (stft g f) := by
@@ -72,7 +73,7 @@ private lemma aestronglyMeasurable_stft (g f : V →₂[volume] ℂ) :
       ((volume.prod volume).prod volume) :=
     (aestronglyMeasurable_mul_conj_sub g f).comp_quasiMeasurePreserving
       (QuasiMeasurePreserving.prodMap Measure.quasiMeasurePreserving_fst
-        (Measure.QuasiMeasurePreserving.id _))
+        (QuasiMeasurePreserving.id _))
   have he : Continuous fun p : (V × V) × V ↦ 𝐞 (-⟪p.2, p.1.2⟫_ℝ) := by fun_prop
   rw [Measure.volume_eq_prod]
   exact (he.aestronglyMeasurable.smul hΦ).integral_prod_right'
@@ -82,8 +83,9 @@ private lemma aestronglyMeasurable_stft (g f : V →₂[volume] ℂ) :
 private lemma lintegral_enorm_stft_sq (g f : V →₂[volume] ℂ) :
     ∫⁻ z, ‖stft g f z‖ₑ ^ 2 = (∫⁻ t, ‖f t‖ₑ ^ 2) * ∫⁻ t, ‖g t‖ₑ ^ 2 := by
   have hfin : ∫⁻ x, ∫⁻ t, ‖f t * conj (g (t - x))‖ₑ ^ 2 < ⊤ := by
-    rw [lintegral_lintegral_enorm_mul_conj_sq, ← eLpNorm_two_sq_eq_lintegral,
-      ← eLpNorm_two_sq_eq_lintegral]
+    rw [lintegral_lintegral_enorm_mul_conj_sq,
+      ← eLpNorm_two_sq_eq_lintegral _ _ (Lp.aestronglyMeasurable f),
+      ← eLpNorm_two_sq_eq_lintegral _ _ (Lp.aestronglyMeasurable g)]
     exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (Lp.eLpNorm_lt_top f))
       (ENNReal.pow_lt_top (Lp.eLpNorm_lt_top g))
   have hae := ae_lt_top'
@@ -93,23 +95,24 @@ private lemma lintegral_enorm_stft_sq (g f : V →₂[volume] ℂ) :
     ← lintegral_lintegral_enorm_mul_conj_sq g f]
   refine lintegral_congr_ae ?_
   filter_upwards [hae] with x hx
-  refine lintegral_enorm_stft_sq_slice g f ⟨(integrable_mul_conj_timeShift (Lp.memLp g)
-    (Lp.memLp f) x).aestronglyMeasurable, ?_⟩
-  rw [← eLpNorm_two_sq_eq_lintegral, ENNReal.pow_lt_top_iff] at hx
+  apply lintegral_enorm_stft_sq_slice g f
+  have hmeas := (integrable_mul_conj_timeShift (Lp.memLp g) (Lp.memLp f) x).aestronglyMeasurable
+  rw [← eLpNorm_two_sq_eq_lintegral _ _ hmeas, ENNReal.pow_lt_top_iff] at hx
   exact hx.resolve_right two_ne_zero
 
 private lemma eLpNorm_stft (g f : V →₂[volume] ℂ) :
     eLpNorm (stft g f) 2 volume = eLpNorm f 2 volume * eLpNorm g 2 volume := by
   refine (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
-  simp only [eLpNorm_two_sq_eq_lintegral, mul_pow]
+  simp only [eLpNorm_two_sq_eq_lintegral _ _ (aestronglyMeasurable_stft g f),
+    eLpNorm_two_sq_eq_lintegral _ _ (Lp.aestronglyMeasurable f),
+    eLpNorm_two_sq_eq_lintegral _ _ (Lp.aestronglyMeasurable g), mul_pow]
   exact lintegral_enorm_stft_sq g f
 
 /-- The short-time Fourier transform of a square-integrable signal with a square-integrable window
 is square integrable on the time-frequency plane. -/
-theorem memLp_stft (g f : V →₂[volume] ℂ) : MemLp (stft g f) 2 :=
-  ⟨aestronglyMeasurable_stft g f, by
-    rw [eLpNorm_stft]
-    exact ENNReal.mul_lt_top (Lp.eLpNorm_lt_top f) (Lp.eLpNorm_lt_top g)⟩
+theorem memLp_stft (g f : V →₂[volume] ℂ) : MemLp (stft g f) 2 := by
+  rw [memLp_iff, eLpNorm_stft]
+  exact ENNReal.mul_lt_top (Lp.eLpNorm_lt_top f) (Lp.eLpNorm_lt_top g)
 
 /-- The short-time Fourier transform with window `g` as a bounded linear operator from `L²(V)`
 to `L²(V × V)`. -/
