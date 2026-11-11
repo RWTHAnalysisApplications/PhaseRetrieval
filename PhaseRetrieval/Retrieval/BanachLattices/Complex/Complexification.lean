@@ -62,7 +62,8 @@ theorem not_does_phase_retrieval_span_of_one_lt_rank
     (n := 2) (Cardinal.two_le_iff_one_lt.mpr hF)
   have hpair : LinearIndependent ℝ ![(w 0 : E), (w 1 : E)] := by
     convert hw.map' F.subtype (LinearMap.ker_eq_bot.mpr Subtype.val_injective) using 1
-    all_goals first | rfl | (ext i; fin_cases i <;> rfl)
+    ext i
+    fin_cases i <;> rfl
   exact not_does_phase_retrieval_of_linearIndependent_selfAdjoint _
     ⟨w 0, hsa _ (w 0).property⟩ ⟨w 1, hsa _ (w 1).property⟩
     (Submodule.subset_span (w 0).property) (Submodule.subset_span (w 1).property) hpair
