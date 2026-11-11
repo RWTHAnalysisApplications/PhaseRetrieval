@@ -31,7 +31,7 @@ difference of lattice absolute values, with a positive recovery constant. -/
 theorem has_lipschitz_stable_phase_retrieval_iff (C : ℝ) (s : Set E) :
     has_lipschitz_stable_phase_retrieval C s ↔
       0 < C ∧ ∀ f ∈ s, ∀ g ∈ s,
-        phaseDistance (𝕜 := ℝ) f g ≤ C * ‖|f| - |g|‖ := by
+        min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ := by
   rfl
 
 /-- Hölder-stable phase retrieval from the modulus on subsets of real normed vector lattices. -/
@@ -43,7 +43,7 @@ of lattice absolute values, with `C > 0` and `0 < γ ≤ 1`. -/
 theorem has_holder_stable_phase_retrieval_iff (C γ : ℝ) (s : Set E) :
     has_holder_stable_phase_retrieval C γ s ↔
       0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
-        phaseDistance (𝕜 := ℝ) f g ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
+        min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
   rfl
 
 /-- Lipschitz-stable phase retrieval implies phase retrieval. -/
@@ -146,7 +146,7 @@ private lemma min_norm_le_mul_norm_inf_abs (C : ℝ) (hC : 0 < C) (F : Submodule
   simpa only [one_mul, mul_one, mul_comm] using (div_le_div_iff₀ hC hmpos).mp hb'
 
 private lemma phaseDistance_add_sub_of_unit (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
-    phaseDistance (𝕜 := ℝ) (u + v) (u - v) = 2 := by
+    min_{‖ω : ℝ‖ = 1} ‖(u + v) - ω • (u - v)‖ = 2 := by
   obtain ⟨α, hα, heq⟩ := exists_phaseDistance_eq_norm_sub_smul (𝕜 := ℝ) (u + v) (u - v)
   rw [Real.norm_eq_abs, abs_eq (zero_le_one : (0 : ℝ) ≤ 1)] at hα
   rcases hα with rfl | rfl
@@ -171,7 +171,7 @@ theorem has_lipschitz_stable_phase_retrieval_iff_uniform_inf_abs_bound
     refine ⟨hC, fun f hf g hg ↦ ?_⟩
     have hb := min_norm_le_mul_norm_inf_abs C hC F h
       (F.add_mem hf hg) (F.sub_mem hf hg)
-    have hp : phaseDistance (𝕜 := ℝ) f g ≤ min ‖f + g‖ ‖f - g‖ :=
+    have hp : min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ min ‖f + g‖ ‖f - g‖ :=
       le_min (by simpa only [neg_one_smul, sub_neg_eq_add] using
         phaseDistance_le_norm_sub_smul (𝕜 := ℝ) f g (α := -1) (by norm_num))
         (phaseDistance_le_norm_sub (𝕜 := ℝ) f g)

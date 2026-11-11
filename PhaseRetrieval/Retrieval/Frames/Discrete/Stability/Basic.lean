@@ -35,7 +35,7 @@ theorem has_lower_lipschitz_bound_for_magnitude_measurements_iff (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
     has_lower_lipschitz_bound_for_magnitude_measurements Φ hΦ ↔
       ∃ C : ℝ, 0 < C ∧ ∀ f g : H,
-        phaseDistance (𝕜 := 𝕜) f g ≤ C * magnitudeMeasurementDistance Φ hΦ f g := by
+        min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * magnitudeMeasurementDistance Φ hΦ f g := by
   simp only [has_lower_lipschitz_bound_for_magnitude_measurements,
     has_lipschitz_stable_phase_retrieval, magnitudeMeasurementDistance]
 
@@ -49,7 +49,7 @@ theorem has_holder_stable_magnitude_measurements_on_iff (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C γ : ℝ) (s : Set H) :
     has_holder_stable_magnitude_measurements_on Φ hΦ C γ s ↔
       0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
-        phaseDistance (𝕜 := 𝕜) f g ≤
+        min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
           C * magnitudeMeasurementDistance Φ hΦ f g ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
   rfl
 
@@ -59,7 +59,7 @@ def has_upper_lipschitz_bound_for_magnitude_measurements (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ f g : H,
     magnitudeMeasurementDistance Φ hΦ f g ≤
-      C * phaseDistance (𝕜 := 𝕜) f g
+      C * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖
 
 /-- A family has bi-Lipschitz-stable magnitude measurements if its magnitude analysis
 operator has both positive lower and upper Lipschitz bounds. -/
@@ -90,7 +90,7 @@ lemma magnitudeAnalysisOperator_upper_lipschitz_bound
     (Φ : I → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) (f g : H) :
     magnitudeMeasurementDistance Φ hΦ.summable f g ≤
-      Real.sqrt B * phaseDistance (𝕜 := 𝕜) f g := by
+      Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
   have hsqrt : 0 < Real.sqrt B := Real.sqrt_pos.2 hΦ.pos
   rw [← div_le_iff₀' hsqrt]
   unfold phaseDistance

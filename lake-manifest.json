@@ -18,7 +18,7 @@
    "rev": "33c4b73fce845c4295614326193d4e52111be762",
    "name": "banLat",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "33c4b73fce845c4295614326193d4e52111be762",
+   "inputRev": "v4.35.0",
    "inherited": false,
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover-community/plausible",

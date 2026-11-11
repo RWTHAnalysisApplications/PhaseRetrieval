@@ -35,7 +35,7 @@ difference of lattice moduli, with a positive recovery constant. -/
 theorem has_lipschitz_stable_phase_retrieval_iff (C : ℝ) (s : Set E) :
     has_lipschitz_stable_phase_retrieval C s ↔
       0 < C ∧ ∀ f ∈ s, ∀ g ∈ s,
-        phaseDistance (𝕜 := ℂ) f g ≤
+        min_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤
           C * ‖ComplexVectorLattice.modulus f - ComplexVectorLattice.modulus g‖ := by
   rfl
 
@@ -50,7 +50,7 @@ of lattice moduli, with `C > 0` and `0 < γ ≤ 1`. -/
 theorem has_holder_stable_phase_retrieval_iff (C γ : ℝ) (s : Set E) :
     has_holder_stable_phase_retrieval C γ s ↔
       0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
-        phaseDistance (𝕜 := ℂ) f g ≤
+        min_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤
           C * ‖ComplexVectorLattice.modulus f - ComplexVectorLattice.modulus g‖ ^ γ
             * (‖f‖ + ‖g‖) ^ (1 - γ) := by
   rfl

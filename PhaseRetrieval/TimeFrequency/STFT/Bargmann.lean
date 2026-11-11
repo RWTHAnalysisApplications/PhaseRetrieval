@@ -282,6 +282,43 @@ theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
 theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : bargmann f ∈ fockSpace π :=
   ⟨differentiable_bargmann f, by rw [memLp_iff, eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
+/-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B p)|²` into the spectrogram with window
+`h₁`. -/
+private lemma fockWeight_mul_enorm_sq (p : ℝ →₂[volume] ℂ) (z : ℂ) :
+    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (bargmann p) z‖ₑ ^ 2 =
+      ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 := by
+  rw [← ofReal_norm, ← ofReal_norm (stft _ _ _), norm_fockDeriv_bargmann_eq_stft_hermite₁,
+    ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_pow (norm_nonneg _),
+    ← ENNReal.ofReal_mul (by positivity), div_self Real.pi_ne_zero, one_mul, mul_pow,
+    ← mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+  norm_num
+  ring_nf
+  simp
+
+private lemma lintegral_stft_hermite₁_lt_top (p : ℝ →₂[volume] ℂ) :
+    ∫⁻ z : ℂ, ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 < ⊤ := by
+  set ψ := (memLp_hermite₁ 2).toLp hermite₁
+  have hσ : MeasurePreserving (fun z : ℂ ↦ (z.re, -z.im)) :=
+    ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)).comp
+      Complex.volume_preserving_equiv_real_prod
+  have hψ : stft hermite₁ p = stft ψ p :=
+    funext (stft_congr_ae (memLp_hermite₁ 2).coeFn_toLp.symm (Filter.EventuallyEq.refl _ _))
+  have h := (memLp_stft ψ p).eLpNorm_lt_top
+  rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ p).aestronglyMeasurable hσ] at h
+  have h₂ := ENNReal.pow_lt_top (n := 2) h
+  rw [eLpNorm_two_sq_eq_lintegral _ _
+    ((memLp_stft ψ p).aestronglyMeasurable.comp_measurePreserving hσ)] at h₂
+  rw [hψ]
+  exact h₂
+
+/-- The translation-invariant derivative of a Bargmann transform lies in `𝒫²_π`. -/
+theorem fockDeriv_bargmann_mem_polyanalyticFockSpace (f : ℝ →₂[volume] ℂ) :
+    fockDeriv π (bargmann f) ∈ polyanalyticFockSpace 2 π := by
+  have hp := is_polyanalytic_fockDeriv π (differentiable_bargmann f)
+  refine ⟨hp, (memLp_fockMeasure_iff (continuous_of_is_polyanalytic hp)).mpr ?_⟩
+  simp_rw [fockWeight_mul_enorm_sq]
+  exact lintegral_stft_hermite₁_lt_top f
+
 /-- The Bargmann transform is additive on `L²`. -/
 theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : bargmann ⇑(f + g) = bargmann f + bargmann g := by
   funext z

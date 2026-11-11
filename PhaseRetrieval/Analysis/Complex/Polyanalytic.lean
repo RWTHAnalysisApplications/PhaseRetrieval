@@ -85,6 +85,13 @@ theorem eq_of_sum_conj_pow_mul_eq {n : ℕ} {a b : Fin n → ℂ → ℂ} (ha : 
       simp [mul_sub, Finset.sum_sub_distrib, h z]
   exact sub_eq_zero.mp hz
 
+/-- Polyanalytic functions are continuous. -/
+theorem continuous_of_is_polyanalytic {n : ℕ} {U : ℂ → ℂ} (hU : is_polyanalytic n U) :
+    Continuous U := by
+  obtain ⟨a, ha, hU⟩ := hU
+  rw [show U = fun z ↦ ∑ k : Fin n, conj z ^ (k : ℕ) * a k z from funext hU]
+  exact continuous_finsetSum _ fun k _ ↦ (Complex.continuous_conj.pow _).mul (ha k).continuous
+
 /-- The polyanalytic functions of order `1` are the entire functions. -/
 theorem is_polyanalytic_one_iff {U : ℂ → ℂ} : is_polyanalytic 1 U ↔ Differentiable ℂ U := by
   constructor
