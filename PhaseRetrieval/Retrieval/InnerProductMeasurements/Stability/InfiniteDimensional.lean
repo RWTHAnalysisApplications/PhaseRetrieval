@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -16,7 +16,7 @@ still holds on vectors that are approximated sufficiently fast by finite-dimensi
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {𝕜 H : Type*}
 variable [RCLike 𝕜]
@@ -651,4 +651,4 @@ theorem holder_stability_on_approximable_vectors
     simpa [G', Nat.add_assoc] using
       phaseDistance_le_shifted_discrete_estimate Φ hΦ V hV_dim G hG_stable f g hf hg m
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

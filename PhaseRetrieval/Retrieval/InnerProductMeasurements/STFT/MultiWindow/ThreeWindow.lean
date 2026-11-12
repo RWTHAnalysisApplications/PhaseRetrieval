@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.STFT.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 
 /-!
@@ -20,7 +20,7 @@ covolume less than `1 / 6` containing `(0, 1)`.
 open MeasureTheory
 open scoped Real ComplexConjugate InnerProductSpace FourierTransform
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 /-- The three real-valued windows `h₁`, `2 cos (2π t) h₁` and `2 cos (2π t + π / 4) h₁`. -/
 noncomputable def threeRealWindows : Fin 3 → ℝ →₂[volume] ℂ :=
@@ -394,4 +394,4 @@ theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_zlattice
   · have hmem := Λ.sub_mem hw hΛ
     rwa [show w - ((0 : ℝ), (1 : ℝ)) = (w.1, w.2 - 1) by ext <;> simp] at hmem
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

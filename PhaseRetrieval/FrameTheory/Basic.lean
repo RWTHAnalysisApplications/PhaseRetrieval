@@ -7,11 +7,11 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Lp.lpSpace
 
 /-!
-# Discrete frames in Hilbert spaces
+# Frames in inner product spaces
 
 Lower and upper frame bounds, frames, tight frames and Parseval frames for families of vectors
-in an inner product space, together with the analysis operator into `ℓ²`. Families with a lower
-frame bound densely span the space.
+in a real or complex inner product space, together with the analysis operator into `ℓ²`.
+In a complete space, every family with a lower frame bound has dense linear span.
 -/
 
 open scoped InnerProductSpace

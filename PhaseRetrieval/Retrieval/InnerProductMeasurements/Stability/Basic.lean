@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Core.Stability
-import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.MagnitudeAnalysis
 
 /-!
 # Stability of phase retrieval
@@ -15,7 +15,7 @@ complement property. An upper frame bound yields an upper Lipschitz bound.
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {𝕜 H : Type*}
 variable [RCLike 𝕜]
@@ -128,4 +128,4 @@ def has_sigma_strong_complement_property (σ : ℝ) (Φ : I → H) : Prop :=
     (is_frame (𝕜 := 𝕜) (fun n : (Sᶜ : Set I) ↦ Φ n) ∧
       is_lower_frame_bound (𝕜 := 𝕜) σ (fun n : (Sᶜ : Set I) ↦ Φ n))
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

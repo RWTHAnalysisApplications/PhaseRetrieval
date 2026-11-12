@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
-import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
@@ -20,7 +20,7 @@ distances to `-conj βₖ`.
 
 open scoped InnerProductSpace ComplexConjugate
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 private lemma norm_conj_mul_add {a b : ℂ} (ha : a ≠ 0) (c : ℂ) :
     ‖conj a * c + conj b‖ = ‖a‖ * dist (-conj (b / a)) c := by
@@ -173,4 +173,4 @@ theorem does_phase_retrieval_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ
     have hk : (μ k)⁻¹ * μ k = 1 := inv_mul_cancel₀ (hdet k)
     simp [e, normalizingMap, hμ, hk]
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

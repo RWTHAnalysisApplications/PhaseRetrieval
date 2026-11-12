@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.Frames.Discrete.ComplementProperty.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Basic
 
 /-!
 # Complement property in real Hilbert spaces
@@ -14,7 +14,7 @@ lower frame bound, phase retrieval and the complement property are equivalent.
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {H : Type*}
 variable [NormedAddCommGroup H]
@@ -91,4 +91,4 @@ theorem does_phase_retrieval_iff_has_complement_property {Φ : I → H}
     does_phase_retrieval_of_has_complement_property
   exact Iff.intro forwards backwards
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

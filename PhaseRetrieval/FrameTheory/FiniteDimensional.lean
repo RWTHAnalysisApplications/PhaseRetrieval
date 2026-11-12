@@ -3,14 +3,16 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.FrameTheory.Discrete.Basic
+import PhaseRetrieval.FrameTheory.Basic
+import PhaseRetrieval.LinearAlgebra.Topology
 
 /-!
 # Frames in finite-dimensional spaces
 
 In a finite-dimensional inner product space, a finite family is a frame if and only if it spans
 the space. This file also defines full-spark families and shows that they span the space on
-every set of indices containing at least as many elements as the dimension.
+every set of indices containing at least as many elements as the dimension. Full-spark frames
+form an open dense set when the family has at least as many vectors as the dimension.
 -/
 
 open scoped InnerProductSpace
@@ -93,5 +95,46 @@ theorem is_full_spark.span_image_eq_top {Φ : I → H}
   refine top_unique (h_span ▸ Submodule.span_mono ?_)
   rintro _ ⟨i, rfl⟩
   exact ⟨i, hts i.property, rfl⟩
+
+/-- A full-spark family with at least as many vectors as the dimension is a frame. -/
+theorem is_frame_of_is_full_spark
+    [Fintype I] {Φ : I → H}
+    (h_full_spark : is_full_spark (𝕜 := 𝕜) Φ)
+    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
+    is_frame (𝕜 := 𝕜) Φ := by
+  apply is_frame_iff_span_eq_top.mpr
+  simpa only [Finset.coe_univ, Set.image_univ] using
+    h_full_spark.span_image_eq_top Finset.univ h_card
+
+private lemma setOf_is_full_spark_and_is_frame_eq [Fintype I]
+    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
+    {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} =
+      ⋂₀ ((fun S : Finset I ↦ {Φ : I → H | LinearIndependent 𝕜 (fun n : S ↦ Φ n)}) ''
+        {S | S.card ≤ Module.finrank 𝕜 H}) := by
+  ext Φ
+  simp only [Set.sInter_image, Set.mem_iInter, Set.mem_ofPred_eq]
+  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, is_frame_of_is_full_spark h h_card⟩⟩
+
+/-- Full-spark frames with at least as many vectors as the dimension form an open set. -/
+theorem isOpen_setOf_is_full_spark_and_is_frame
+    [Fintype I]
+    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
+    IsOpen {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} := by
+  rw [setOf_is_full_spark_and_is_frame_eq h_card]
+  refine ((Set.toFinite _).image _).isOpen_sInter ?_
+  rintro _ ⟨S, -, rfl⟩
+  exact isOpen_setOf_linearIndependent_restrict S
+
+/-- Full-spark frames with at least as many vectors as the dimension form a dense set. -/
+theorem dense_setOf_is_full_spark_and_is_frame
+    [Fintype I]
+    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
+    Dense {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} := by
+  rw [setOf_is_full_spark_and_is_frame_eq h_card]
+  refine ((Set.toFinite _).image _).dense_sInter ?_ ?_
+  · rintro _ ⟨S, -, rfl⟩
+    exact isOpen_setOf_linearIndependent_restrict S
+  · rintro _ ⟨S, hS, rfl⟩
+    exact dense_setOf_linearIndependent_restrict S hS
 
 end PhaseRetrieval

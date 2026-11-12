@@ -3,8 +3,8 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.STFT.Basic
-import PhaseRetrieval.Retrieval.Frames.Discrete.ComplexTwoDim
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplexTwoDim
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import Mathlib.Analysis.Calculus.Deriv.Star
 
@@ -24,7 +24,7 @@ reflection `(x, ω) ↦ (x, -ω)` has this property; in particular, the shifted 
 open MeasureTheory
 open scoped InnerProductSpace ComplexConjugate Real Pointwise
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 /-- At a sample point, equal spectrogram values for all windows determine the pair of short-time
 Fourier transforms with windows `h₀` and `h₁` up to a common unimodular factor. -/
@@ -365,4 +365,4 @@ theorem does_phase_retrieval_on_multiGaborSystem_shifted_rectangular_of_not_coll
   does_phase_retrieval_on_multiGaborSystem_hermiteCombination_shifted_rectangular
     (does_phase_retrieval_cons_iff_not_collinear.mpr hβ) ha hb hab
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements
