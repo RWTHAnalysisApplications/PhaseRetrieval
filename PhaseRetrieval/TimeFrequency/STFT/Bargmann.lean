@@ -6,6 +6,7 @@ Authors: Steffen Carstensen
 import PhaseRetrieval.TimeFrequency.STFT.Hermite
 import PhaseRetrieval.TimeFrequency.STFT.OrthogonalityRelations
 import PhaseRetrieval.Analysis.Complex.FockSpace
+import PhaseRetrieval.Analysis.Complex.Wronskian
 
 /-!
 # The Bargmann transform
@@ -282,11 +283,11 @@ theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
 theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : bargmann f ∈ fockSpace π :=
   ⟨differentiable_bargmann f, by rw [memLp_iff, eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
-/-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B p)|²` into the spectrogram with window
+/-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B f)|²` into the spectrogram with window
 `h₁`. -/
-private lemma fockWeight_mul_enorm_sq (p : ℝ →₂[volume] ℂ) (z : ℂ) :
-    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (bargmann p) z‖ₑ ^ 2 =
-      ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 := by
+private lemma fockWeight_mul_enorm_sq (f : ℝ →₂[volume] ℂ) (z : ℂ) :
+    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (bargmann f) z‖ₑ ^ 2 =
+      ‖stft hermite₁ f (z.re, -z.im)‖ₑ ^ 2 := by
   rw [← ofReal_norm, ← ofReal_norm (stft _ _ _), norm_fockDeriv_bargmann_eq_stft_hermite₁,
     ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_pow (norm_nonneg _),
     ← ENNReal.ofReal_mul (by positivity), div_self Real.pi_ne_zero, one_mul, mul_pow,
@@ -295,19 +296,19 @@ private lemma fockWeight_mul_enorm_sq (p : ℝ →₂[volume] ℂ) (z : ℂ) :
   ring_nf
   simp
 
-private lemma lintegral_stft_hermite₁_lt_top (p : ℝ →₂[volume] ℂ) :
-    ∫⁻ z : ℂ, ‖stft hermite₁ p (z.re, -z.im)‖ₑ ^ 2 < ⊤ := by
+private lemma lintegral_stft_hermite₁_lt_top (f : ℝ →₂[volume] ℂ) :
+    ∫⁻ z : ℂ, ‖stft hermite₁ f (z.re, -z.im)‖ₑ ^ 2 < ⊤ := by
   set ψ := (memLp_hermite₁ 2).toLp hermite₁
   have hσ : MeasurePreserving (fun z : ℂ ↦ (z.re, -z.im)) :=
     ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)).comp
       Complex.volume_preserving_equiv_real_prod
-  have hψ : stft hermite₁ p = stft ψ p :=
+  have hψ : stft hermite₁ f = stft ψ f :=
     funext (stft_congr_ae (memLp_hermite₁ 2).coeFn_toLp.symm (Filter.EventuallyEq.refl _ _))
-  have h := (memLp_stft ψ p).eLpNorm_lt_top
-  rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ p).aestronglyMeasurable hσ] at h
+  have h := (memLp_stft ψ f).eLpNorm_lt_top
+  rw [← eLpNorm_comp_measurePreserving (memLp_stft ψ f).aestronglyMeasurable hσ] at h
   have h₂ := ENNReal.pow_lt_top (n := 2) h
   rw [eLpNorm_two_sq_eq_lintegral _ _
-    ((memLp_stft ψ p).aestronglyMeasurable.comp_measurePreserving hσ)] at h₂
+    ((memLp_stft ψ f).aestronglyMeasurable.comp_measurePreserving hσ)] at h₂
   rw [hψ]
   exact h₂
 
@@ -318,6 +319,25 @@ theorem fockDeriv_bargmann_mem_polyanalyticFockSpace (f : ℝ →₂[volume] ℂ
   refine ⟨hp, (memLp_fockMeasure_iff (continuous_of_is_polyanalytic hp)).mpr ?_⟩
   simp_rw [fockWeight_mul_enorm_sq]
   exact lintegral_stft_hermite₁_lt_top f
+
+/-- The Wronskian of two Bargmann transforms lies in `F²_{2π}`. -/
+theorem wronskian_bargmann_mem_fockSpace (f h : ℝ →₂[volume] ℂ) :
+    wronskian (bargmann f) (bargmann h) ∈ fockSpace (2 * π) := by
+  -- The terms with `z̄` cancel, so the Wronskian is built from the translation-invariant
+  -- derivatives.
+  have hW : wronskian (bargmann f) (bargmann h) =
+      bargmann f * fockDeriv π (bargmann h) - bargmann h * fockDeriv π (bargmann f) := by
+    funext z
+    simp only [wronskian, fockDeriv, Pi.sub_apply, Pi.mul_apply]
+    ring
+  have hmem := Submodule.sub_mem _
+    (mul_mem_polyanalyticFockSpace Real.pi_pos Real.pi_pos (bargmann_mem_fockSpace f)
+      (fockDeriv_bargmann_mem_polyanalyticFockSpace h))
+    (mul_mem_polyanalyticFockSpace Real.pi_pos Real.pi_pos (bargmann_mem_fockSpace h)
+      (fockDeriv_bargmann_mem_polyanalyticFockSpace f))
+  rw [← hW, ← two_mul] at hmem
+  exact ⟨((differentiable_bargmann f).mul (differentiable_deriv_bargmann h)).sub
+    ((differentiable_deriv_bargmann f).mul (differentiable_bargmann h)), hmem.2⟩
 
 /-- The Bargmann transform is additive on `L²`. -/
 theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : bargmann ⇑(f + g) = bargmann f + bargmann g := by

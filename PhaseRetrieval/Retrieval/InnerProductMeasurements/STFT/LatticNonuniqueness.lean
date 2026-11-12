@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.LinearAlgebra.ZLattice.ParallelLines
-import PhaseRetrieval.Retrieval.STFT.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 
 /-!
 # Lattice sampling never yields STFT phase retrieval
@@ -19,7 +19,7 @@ lines of this kind.
 open MeasureTheory
 open scoped Pointwise InnerProductSpace FourierTransform ComplexConjugate
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 private lemma exists_ne_zero : ∃ f : ℝ →₂[volume] ℂ, f ≠ 0 := by
   refine ⟨indicatorConstLp 2 (measurableSet_Icc (a := (0 : ℝ)) (b := 1)) (by simp) (1 : ℂ), ?_⟩
@@ -132,4 +132,4 @@ theorem not_does_phase_retrieval_gaborSystem_lattice (g : ℝ →₂[volume] ℂ
   obtain ⟨k, hk⟩ := hΛ z hz
   exact ⟨k, by simpa [smul_eq_mul] using hk⟩
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

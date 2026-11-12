@@ -3,18 +3,18 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.FrameTheory.Discrete.FiniteDimensional
-import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.FrameTheory.FiniteDimensional
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 
 /-!
-# Complement property
+# Complement property in Hilbert spaces
 
 The complement property and its relationship with phase retrieval in Hilbert spaces.
 -/
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {𝕜 H : Type*}
 variable [RCLike 𝕜]
@@ -130,4 +130,4 @@ theorem has_complement_property_of_does_phase_retrieval
       rw [← mul_smul, inv_mul_cancel₀ h_scalar_ne_zero, one_smul]
     _ = ((1 - a)⁻¹ * (-(1 + a))) • g := by rw [h_linear, ← mul_smul]
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

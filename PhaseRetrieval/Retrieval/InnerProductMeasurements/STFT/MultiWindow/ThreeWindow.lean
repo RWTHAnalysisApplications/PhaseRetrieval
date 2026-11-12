@@ -3,9 +3,8 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.STFT.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
-import PhaseRetrieval.Analysis.Complex.Wronskian
 
 /-!
 # Three-window phase retrieval with real-valued windows
@@ -21,7 +20,7 @@ covolume less than `1 / 6` containing `(0, 1)`.
 open MeasureTheory
 open scoped Real ComplexConjugate InnerProductSpace FourierTransform
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 /-- The three real-valued windows `h₁`, `2 cos (2π t) h₁` and `2 cos (2π t + π / 4) h₁`. -/
 noncomputable def threeRealWindows : Fin 3 → ℝ →₂[volume] ℂ :=
@@ -204,8 +203,7 @@ the product of the Wronskians of `(F₁, F₂)` and `(G₁, F₁)` to vanish. -/
 private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ} (hF₁ : Differentiable ℂ F₁)
     (hF₂ : Differentiable ℂ F₂) (hG₁ : Differentiable ℂ G₁) (hG₂ : Differentiable ℂ G₂)
     (hE : ∀ z, fockDeriv π F₂ z * fockDeriv π G₁ z - fockDeriv π G₂ z * fockDeriv π F₁ z = 0)
-    (z : ℂ) :
-    (F₁ z * deriv F₂ z - deriv F₁ z * F₂ z) * (deriv F₁ z * G₁ z - F₁ z * deriv G₁ z) = 0 := by
+    (z : ℂ) : wronskian F₁ F₂ z * wronskian G₁ F₁ z = 0 := by
   have hd {F : ℂ → ℂ} (hF : Differentiable ℂ F) : Differentiable ℂ (deriv F) :=
     fun z ↦ (hF.analyticAt z).deriv.differentiableAt
   have hF₁' := hd hF₁
@@ -234,6 +232,7 @@ private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ
     Matrix.cons_val_zero, Pi.zero_apply, Matrix.cons_val_one, neg_eq_zero, mul_eq_zero,
     Complex.ofReal_eq_zero, Real.pi_ne_zero, false_or, Matrix.cons_val, ne_eq,
     OfNat.ofNat_ne_zero, not_false_eq_true, pow_eq_zero_iff, c] at h₀ h₁ h₂
+  unfold wronskian
   linear_combination (F₁ z * deriv F₁ z) * h₁ - F₁ z ^ 2 * h₀ - deriv F₁ z ^ 2 * h₂
 
 /-- The window `h₁` detects every nonzero signal on `S`. -/
@@ -308,22 +307,24 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
     rw [map_zero]
     exact (bargmann_injective (show bargmann (M 1 f) = bargmann ⇑((0 : ℂ) • M 1 f) by
       rw [bargmann_smul, zero_smul, h0])).trans (zero_smul ℂ _)))
-  rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (U := Set.univ)
-    (fun z _ ↦ (((hB _).mul (hd _)).sub ((hd _).mul (hB _))).analyticAt z)
-    (fun z _ ↦ (((hd _).mul (hB _)).sub ((hB _).mul (hd _))).analyticAt z)
-    (fun z _ ↦ hW z) isPreconnected_univ with hD | hW'
+  have hA (p q : ℝ →₂[volume] ℂ) :
+      AnalyticOnNhd ℂ (wronskian (bargmann p) (bargmann q)) Set.univ := fun z _ ↦
+    (((hB p).mul (hd q)).sub ((hd p).mul (hB q))).analyticAt z
+  rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hA (M 1 f) (M (-1) f))
+    (hA (M 1 h) (M 1 f)) (fun z _ ↦ hW z) isPreconnected_univ with hD | hW'
   · -- `M₋₁ f` would be a multiple of `M₁ f`, which forces `f = 0`.
     obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M (-1) f)) hF₁₀
-      fun z ↦ hD z (Set.mem_univ z)
+      (funext fun z ↦ hD z (Set.mem_univ z))
     exact absurd (eq_zero_of_modulation_eq_smul (bargmann_injective
       (show bargmann (M (-1) f) = bargmann ⇑(c • M 1 f) by
         rw [bargmann_smul]
         exact funext hc))) hf₀
   -- Otherwise `M₁ h` is a multiple of `M₁ f`.
-  obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M 1 h)) hF₁₀ fun z ↦ by
-    have hz := hW' z (Set.mem_univ z)
-    simp only [Pi.sub_apply, Pi.mul_apply] at hz
-    linear_combination -hz
+  obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M 1 h)) hF₁₀ <|
+    funext fun z ↦ by
+      have hz := hW' z (Set.mem_univ z)
+      simp only [wronskian, Pi.zero_apply] at hz ⊢
+      linear_combination -hz
   refine ⟨c, (M 1).injective ?_⟩
   rw [map_smul]
   exact bargmann_injective (show bargmann (M 1 h) = bargmann ⇑(c • M 1 f) by
@@ -393,4 +394,4 @@ theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_zlattice
   · have hmem := Λ.sub_mem hw hΛ
     rwa [show w - ((0 : ℝ), (1 : ℝ)) = (w.1, w.2 - 1) by ext <;> simp] at hmem
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

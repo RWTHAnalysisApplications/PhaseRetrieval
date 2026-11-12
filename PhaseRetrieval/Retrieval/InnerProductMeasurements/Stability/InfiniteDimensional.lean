@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.Frames.Discrete.Stability.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -16,7 +16,7 @@ still holds on vectors that are approximated sufficiently fast by finite-dimensi
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {𝕜 H : Type*}
 variable [RCLike 𝕜]
@@ -643,7 +643,10 @@ theorem holder_stability_on_approximable_vectors
   apply hholder (add_nonneg (norm_nonneg f) (norm_nonneg g))
   · exact norm_nonneg _
   · exact phaseDistance_nonneg f g
-  · exact (phaseDistance_le_norm_sub (𝕜 := 𝕜) f g).trans (norm_sub_le f g)
+  · calc
+      min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ ‖f - (1 : 𝕜) • g‖ :=
+        phaseDistance_le_norm_sub_smul (f := f) (g := g) norm_one
+      _ ≤ ‖f‖ + ‖g‖ := by simpa using norm_sub_le f g
   · intro m
     simpa [G', Nat.add_assoc] using
       phaseDistance_le_shifted_discrete_estimate Φ hΦ V hV_dim G hG_stable f g hf hg m
@@ -679,4 +682,4 @@ theorem has_holder_stable_magnitude_measurements_on_approximable_vectors
   simpa only [hexp, magnitudeMeasurementDistance, mul_assoc, mul_left_comm, mul_comm]
     using h f hf g hg
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

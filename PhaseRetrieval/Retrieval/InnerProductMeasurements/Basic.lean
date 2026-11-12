@@ -3,77 +3,25 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Core.Basic
-import PhaseRetrieval.FrameTheory.Discrete.Basic
+import PhaseRetrieval.Retrieval.Core.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
-# Phase retrieval with discrete frames
+# Phase retrieval from inner product measurements
 
-Magnitude measurements of a family of vectors in an inner product space, the distance between
-these measurements, and phase retrieval by a family.
+Phase retrieval by a family of vectors in an inner product space, globally or on a signal class,
+and invariance under invertible bounded operators and nonzero rescaling.
 -/
 
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {𝕜 H : Type*}
 variable [RCLike 𝕜]
 variable [NormedAddCommGroup H]
 variable [InnerProductSpace 𝕜 H]
 variable {I : Type*}
-
-/-- The magnitude analysis operator of a family with square summable coefficients, taking values in
-`ℓ²`. -/
-def magnitudeAnalysisOperator (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : H → lp (fun _ : I ↦ ℝ) 2 :=
-  fun f ↦ ⟨fun n ↦ ‖⟪f, Φ n⟫_𝕜‖, by
-    apply memℓp_gen
-    simpa using hΦ f⟩
-
-/-- The distance between the magnitude measurements of two vectors. -/
-noncomputable def magnitudeMeasurementDistance (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) : ℝ :=
-  ‖magnitudeAnalysisOperator Φ hΦ f - magnitudeAnalysisOperator Φ hΦ g‖
-
-/-- The distance between the magnitude measurements of a vector and itself is zero. -/
-@[simp] theorem magnitudeMeasurementDistance_self (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) :
-    magnitudeMeasurementDistance Φ hΦ f f = 0 := by
-  simp [magnitudeMeasurementDistance]
-
-/-- Distance between magnitude measurements is symmetric. -/
-theorem magnitudeMeasurementDistance_comm (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) :
-    magnitudeMeasurementDistance Φ hΦ f g = magnitudeMeasurementDistance Φ hΦ g f := by
-  simp [magnitudeMeasurementDistance, norm_sub_rev]
-
-/-- Distance between magnitude measurements satisfies the triangle inequality. -/
-theorem magnitudeMeasurementDistance_triangle (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g k : H) :
-    magnitudeMeasurementDistance Φ hΦ f k ≤
-      magnitudeMeasurementDistance Φ hΦ f g + magnitudeMeasurementDistance Φ hΦ g k := by
-  simpa [magnitudeMeasurementDistance, dist_eq_norm] using
-    dist_triangle (magnitudeAnalysisOperator Φ hΦ f)
-      (magnitudeAnalysisOperator Φ hΦ g) (magnitudeAnalysisOperator Φ hΦ k)
-
-/-- The squared distance between two magnitude-analysis vectors is the sum of the
-squared differences of their magnitude measurements. -/
-theorem magnitudeMeasurementDistance_sq_eq_tsum
-    (Φ : I → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) :
-    magnitudeMeasurementDistance Φ hΦ f g ^ 2 =
-      ∑' n : I, (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2 := by
-  let x := magnitudeAnalysisOperator Φ hΦ f - magnitudeAnalysisOperator Φ hΦ g
-  have hp : 0 < ENNReal.toReal 2 := by norm_num
-  calc
-    ‖magnitudeAnalysisOperator Φ hΦ f - magnitudeAnalysisOperator Φ hΦ g‖ ^ 2 =
-        ∑' n : I, ‖x n‖ ^ 2 := by
-          simpa [x] using lp.norm_rpow_eq_tsum hp x
-    _ = _ := tsum_congr fun n ↦ by
-      change ‖‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖‖ ^ 2 = _
-      simp [Real.norm_eq_abs, sq_abs]
 
 /-- A family does phase retrieval if equality of its magnitude-measurement functions determines
 vectors up to phase. -/
@@ -145,4 +93,4 @@ theorem does_phase_retrieval_smul_iff {c : I → 𝕜} (hc : ∀ i, c i ≠ 0) (
       mul_right_inj' (norm_ne_zero_iff.mpr (hc n))]
   simp only [does_phase_retrieval_iff_pointwise, key]
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

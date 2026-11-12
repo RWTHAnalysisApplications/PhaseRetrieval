@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Steffen Carstensen, Jesús Illescas-Fiorito
+Authors: Steffen Carstensen
 -/
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -10,8 +10,8 @@ import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 /-!
 # Abstract phase retrieval
 
-Basic predicates describing measurements that recover signals up to an ambiguity relation,
-with algebraic criteria for phase retrieval on real or complex vector spaces.
+Basic predicates describing measurements that respect an ambiguity relation and recover signals
+up to that relation.
 -/
 
 namespace PhaseRetrieval

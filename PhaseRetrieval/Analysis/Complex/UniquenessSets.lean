@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Core.Basic
+import PhaseRetrieval.Retrieval.Core.Basic
 import PhaseRetrieval.LinearAlgebra.ZLattice.Density
 import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jesús Illescas-Fiorito
 -/
 import PhaseRetrieval.Retrieval.BanachLattices.Basic
-import PhaseRetrieval.Core.PhaseDistance
+import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!

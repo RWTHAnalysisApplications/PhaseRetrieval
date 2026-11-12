@@ -3,7 +3,7 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.Frames.Discrete.Basic
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 import PhaseRetrieval.TimeFrequency.STFT.L2
 
 /-!
@@ -17,7 +17,7 @@ notion `does_phase_retrieval` applies, and characterize it by equality of spectr
 open MeasureTheory
 open scoped InnerProductSpace
 
-namespace PhaseRetrieval
+namespace PhaseRetrieval.InnerProductMeasurements
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable [MeasurableSpace V] [BorelSpace V] [FiniteDimensional ℝ V]
@@ -94,4 +94,4 @@ theorem does_phase_retrieval_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂
     rw [← key, ← key, LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]
     exact hfh z hz
 
-end PhaseRetrieval
+end PhaseRetrieval.InnerProductMeasurements

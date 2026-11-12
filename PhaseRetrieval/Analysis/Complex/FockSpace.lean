@@ -440,4 +440,12 @@ theorem memLp_mul_fockMeasure {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {V U
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ((memLp_fockMeasure_iff hU).mp hUL)
 
+/-- Multiplying by a function of `F²_α` maps `𝒫ⁿ_β` into `𝒫ⁿ_{α + β}`. -/
+theorem mul_mem_polyanalyticFockSpace {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    {F U : ℂ → ℂ} (hF : F ∈ fockSpace α) (hU : U ∈ polyanalyticFockSpace n β) :
+    F * U ∈ polyanalyticFockSpace n (α + β) := by
+  refine ⟨?_, memLp_mul_fockMeasure hα hβ hF.1.continuous (continuous_of_is_polyanalytic hU.1)
+    (norm_le_of_mem_fockSpace hα hF) hU.2⟩
+  simpa using is_polyanalytic_mul (is_polyanalytic_one_iff.mpr hF.1) hU.1
+
 end PhaseRetrieval

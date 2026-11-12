@@ -8,16 +8,21 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
 # The Wronskian of entire functions
 
-Two entire functions `F` and `G` with vanishing Wronskian `F G' - F' G` are proportional: near a
+The Wronskian of two functions `F, G : ℂ → ℂ` is `F G' - F' G`. Two entire functions with
+vanishing Wronskian are proportional: near a
 point where `F` does not vanish, the quotient `G / F` has vanishing derivative, and the identity
 theorem extends the proportionality to the whole plane.
 -/
 
 namespace PhaseRetrieval
 
+/-- The Wronskian `F G' - F' G` of two functions `ℂ → ℂ`. -/
+noncomputable def wronskian (F G : ℂ → ℂ) (z : ℂ) : ℂ :=
+  F z * deriv G z - deriv F z * G z
+
 /-- Two entire functions with vanishing Wronskian are proportional. -/
 theorem exists_eq_mul_of_wronskian_eq_zero {F G : ℂ → ℂ} (hF : Differentiable ℂ F)
-    (hG : Differentiable ℂ G) (hF₀ : F ≠ 0) (hW : ∀ z, F z * deriv G z - deriv F z * G z = 0) :
+    (hG : Differentiable ℂ G) (hF₀ : F ≠ 0) (hW : wronskian F G = 0) :
     ∃ c, ∀ z, G z = c * F z := by
   obtain ⟨z₀, hz₀⟩ : ∃ z₀, F z₀ ≠ 0 := by
     by_contra! h
@@ -37,7 +42,8 @@ theorem exists_eq_mul_of_wronskian_eq_zero {F G : ℂ → ℂ} (hF : Differentia
       rw [deriv_sub (hG z) ((hF z).const_mul c), deriv_const_mul c (hF z)]
     rw [this]
     simp only [K]
-    linear_combination hW z
+    have hWz : F z * deriv G z - deriv F z * G z = 0 := congrFun hW z
+    linear_combination hWz
   have hev : K =ᶠ[nhds z₀] 0 := by
     filter_upwards [Metric.ball_mem_nhds z₀ hε] with z hz
     have hq := Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball z₀ ε).isPreconnected
