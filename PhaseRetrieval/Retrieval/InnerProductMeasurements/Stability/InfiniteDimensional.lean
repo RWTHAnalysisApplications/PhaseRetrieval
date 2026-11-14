@@ -542,7 +542,7 @@ private lemma phaseDistance_le_projection_estimate
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖f - (pf : H)‖ := by
         gcongr
-        exact phaseDistance_le_norm_sub (𝕜 := 𝕜) f (pf : H)
+        simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f (pf : H) norm_one
   have hg_measure : magnitudeMeasurementDistance Φ hΦ.summable g (pg : H) ≤
       Real.sqrt B * ‖g - (pg : H)‖ := by
     calc
@@ -551,7 +551,7 @@ private lemma phaseDistance_le_projection_estimate
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖g - (pg : H)‖ := by
         gcongr
-        exact phaseDistance_le_norm_sub (𝕜 := 𝕜) g (pg : H)
+        simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) g (pg : H) norm_one
   have hmeasure : magnitudeMeasurementDistance Φ hΦ.summable (pf : H) (pg : H) ≤
       Real.sqrt B * ‖f - (pf : H)‖ +
         magnitudeMeasurementDistance Φ hΦ.summable f g +
@@ -650,36 +650,5 @@ theorem holder_stability_on_approximable_vectors
   · intro m
     simpa [G', Nat.add_assoc] using
       phaseDistance_le_shifted_discrete_estimate Φ hΦ V hV_dim G hG_stable f g hf hg m
-
-/-- Rapid finite-dimensional approximation gives Hölder-stable magnitude measurements
-with measurement exponent `(γ - 1) / γ`. -/
-theorem has_holder_stable_magnitude_measurements_on_approximable_vectors
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
-    (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
-    (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
-    (G : ℕ → ℝ) (hG_mono : Monotone G)
-    (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
-    (hG_stable : ∀ m (f g : V m),
-      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
-    {γ R : ℝ} (hγ : 1 < γ) (hR : 0 < R) :
-    let 𝓑 : Set H := {f | ∀ m,
-      ‖f - (V m).orthogonalProjectionOnto f‖ ≤
-        G (m + 1) ^ (-γ) * R * ‖f‖}
-    ∃ C : ℝ, has_holder_stable_magnitude_measurements_on
-      Φ hΦ.summable C ((γ - 1) / γ) 𝓑 := by
-  obtain ⟨C, hC, h⟩ :=
-    holder_stability_on_approximable_vectors hH Φ hΦ V hV_dim G hG_mono hG_tendsto
-      hG_stable hγ hR
-  have hγ₀ : 0 < γ := zero_lt_one.trans hγ
-  have hexp : 1 - (γ - 1) / γ = 1 / γ := by
-    field_simp
-    ring
-  refine ⟨C, hC, div_pos (sub_pos.mpr hγ) hγ₀,
-    (div_le_one hγ₀).mpr (by linarith), ?_⟩
-  intro f hf g hg
-  simpa only [hexp, magnitudeMeasurementDistance, mul_assoc, mul_left_comm, mul_comm]
-    using h f hf g hg
 
 end PhaseRetrieval.InnerProductMeasurements

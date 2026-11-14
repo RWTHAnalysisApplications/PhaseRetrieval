@@ -9,8 +9,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.MagnitudeAnalysis
 /-!
 # Stability of phase retrieval
 
-Lipschitz and Hölder stability for magnitude measurements, and the `σ`-strong complement
-property. An upper frame bound yields an upper Lipschitz bound.
+Lipschitz bounds relating magnitude measurements to phase distance, and the `σ`-strong
+complement property. An upper frame bound yields an upper Lipschitz bound.
 -/
 
 open scoped InnerProductSpace
