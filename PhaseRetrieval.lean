@@ -14,13 +14,6 @@ import PhaseRetrieval.LinearAlgebra.ZLattice.Density
 import PhaseRetrieval.LinearAlgebra.ZLattice.ParallelLines
 import PhaseRetrieval.MeasureTheory.Density
 import PhaseRetrieval.MeasureTheory.LpSeminorm
-import PhaseRetrieval.Retrieval.BanachLattices.Complex.Basic
-import PhaseRetrieval.Retrieval.BanachLattices.Complex.Complexification
-import PhaseRetrieval.Retrieval.BanachLattices.Complex.Disjointness
-import PhaseRetrieval.Retrieval.BanachLattices.Complex.Stability
-import PhaseRetrieval.Retrieval.BanachLattices.Real.Basic
-import PhaseRetrieval.Retrieval.BanachLattices.Real.Disjointness
-import PhaseRetrieval.Retrieval.BanachLattices.Real.Stability
 import PhaseRetrieval.Retrieval.Core.Basic
 import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import PhaseRetrieval.Retrieval.Core.Stability
@@ -36,6 +29,13 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.LatticNonuniqueness
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.FourWindow
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.ThreeWindow
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Conjugation
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Stability
+import PhaseRetrieval.Retrieval.VectorLattices.Real.Basic
+import PhaseRetrieval.Retrieval.VectorLattices.Real.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Real.Stability
 import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import PhaseRetrieval.TimeFrequency.STFT.Basic

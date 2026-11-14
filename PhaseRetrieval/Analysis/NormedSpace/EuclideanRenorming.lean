@@ -345,7 +345,9 @@ private lemma exists_euclidean_equiv_with_norm_bounds
       exact (Aequiv.apply_symm_apply x).symm
   exact hsymm
 
-private lemma exists_euclidean_equiv_with_pointwise_norm_bounds
+/-- Every two-dimensional real or complex normed space admits a Euclidean equivalence
+with normalized distortion at most `√2`. -/
+theorem exists_euclidean_equiv_with_pointwise_norm_bounds
     [FiniteDimensional 𝕜 E]
     (hdim : finrank 𝕜 E = 2) :
     ∃ e : E ≃L[𝕜] EuclideanSpace 𝕜 (Fin 2),
