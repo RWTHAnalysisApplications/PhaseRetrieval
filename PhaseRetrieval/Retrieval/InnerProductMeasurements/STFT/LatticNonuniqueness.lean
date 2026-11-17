@@ -48,9 +48,9 @@ private lemma conj_fourierChar_neg_int_div_two (k : ℤ) :
 
 private lemma norm_stft_add_eq_norm_stft_sub (g : ℝ →₂[volume] ℂ) {s : ℝ} (hs : s ≠ 0) (x : ℝ)
     (k : ℤ) :
-    ‖stft g ((reflectionₗᵢ g + Complex.I • timeFrequencyShiftₗᵢ (s, 0) (reflectionₗᵢ g) :
+    ‖𝓥 g ((reflectionₗᵢ g + Complex.I • timeFrequencyShiftₗᵢ (s, 0) (reflectionₗᵢ g) :
         ℝ →₂[volume] ℂ)) (x, k / s)‖ =
-      ‖stft g ((reflectionₗᵢ g - Complex.I • timeFrequencyShiftₗᵢ (s, 0) (reflectionₗᵢ g) :
+      ‖𝓥 g ((reflectionₗᵢ g - Complex.I • timeFrequencyShiftₗᵢ (s, 0) (reflectionₗᵢ g) :
         ℝ →₂[volume] ℂ)) (x, k / s)‖ := by
   set h := reflectionₗᵢ g
   set u := timeFrequencyShiftₗᵢ (s, 0) h
@@ -61,7 +61,7 @@ private lemma norm_stft_add_eq_norm_stft_sub (g : ℝ →₂[volume] ℂ) {s : �
   have hsk : ⟪s, (k : ℝ) / s⟫_ℝ = k := by
     rw [RCLike.inner_apply, conj_trivial]
     field_simp
-  have hu : stft g u (x, k / s) = 𝐞 (-⟪s, (k : ℝ) / s⟫_ℝ) • stft g h (x - s, k / s) := by
+  have hu : 𝓥 g u (x, k / s) = 𝐞 (-⟪s, (k : ℝ) / s⟫_ℝ) • 𝓥 g h (x - s, k / s) := by
     rw [stft_timeFrequencyShiftₗᵢ, Prod.mk_sub_mk, sub_zero]
   have hphase : (𝐞 (⟪x, (k : ℝ) / s⟫_ℝ / 2) : ℂ) * 𝐞 (-⟪s, (k : ℝ) / s⟫_ℝ) =
       𝐞 (-((k : ℝ) / 2)) * 𝐞 (⟪x - s, (k : ℝ) / s⟫_ℝ / 2) := by
@@ -75,10 +75,10 @@ private lemma norm_stft_add_eq_norm_stft_sub (g : ℝ →₂[volume] ℂ) {s : �
   simpa [Circle.smul_def] using conj_fourierChar_smul_stft_reflectionₗᵢ g (x - s, k / s)
 
 private lemma false_of_window_eq_zero {S : Set (ℝ × ℝ)}
-    (H : ∀ f h : ℝ →₂[volume] ℂ, (∀ z ∈ S, ‖stft (0 : ℝ →₂[volume] ℂ) f z‖ =
-      ‖stft (0 : ℝ →₂[volume] ℂ) h z‖) → phase_equivalent (𝕜 := ℂ) f h) : False := by
+    (H : ∀ f h : ℝ →₂[volume] ℂ, (∀ z ∈ S, ‖𝓥 (0 : ℝ →₂[volume] ℂ) f z‖ =
+      ‖𝓥 (0 : ℝ →₂[volume] ℂ) h z‖) → phase_equivalent (𝕜 := ℂ) f h) : False := by
   obtain ⟨f, hf⟩ := exists_ne_zero
-  have hzero (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) : stft (0 : ℝ →₂[volume] ℂ) F z = 0 := by
+  have hzero (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) : 𝓥 (0 : ℝ →₂[volume] ℂ) F z = 0 := by
     rw [stft_eq_inner, map_zero, inner_zero_left]
   obtain ⟨α, -, hα⟩ := H f 0 fun z _ ↦ by rw [hzero, hzero]
   exact hf (by rw [hα, smul_zero])
@@ -111,7 +111,7 @@ theorem not_does_phase_retrieval_gaborSystem_of_subset_lines (g : ℝ →₂[vol
   have hh : reflectionₗᵢ g ≠ 0 := by
     rwa [← norm_ne_zero_iff, LinearIsometry.norm_map, norm_ne_zero_iff]
   have hmod (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) :
-      stft g (timeFrequencyShiftₗᵢ (0, ω₀) F) z = stft g F (z.1, z.2 - ω₀) := by
+      𝓥 g (timeFrequencyShiftₗᵢ (0, ω₀) F) z = 𝓥 g F (z.1, z.2 - ω₀) := by
     rw [stft_timeFrequencyShiftₗᵢ, show z - ((0 : ℝ), ω₀) = (z.1, z.2 - ω₀) from
       Prod.ext (sub_zero _) rfl]
     simp

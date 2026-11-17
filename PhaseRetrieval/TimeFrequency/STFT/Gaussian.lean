@@ -83,7 +83,7 @@ theorem memLp_gaussian (p : ENNReal) : MemLp (gaussian (V := V)) p := by
 
 /-- The Gabor transform: the short-time Fourier transform with the Gaussian window. -/
 noncomputable abbrev gaborTransform (f : V → ℂ) : V × V → ℂ :=
-  stft gaussian f
+  𝓥 gaussian f
 
 private lemma fourier_gaussian_two_pi (ω : V) :
     𝓕 (fun v : V ↦ Complex.exp (-(2 * π) * ‖v‖ ^ 2)) ω =

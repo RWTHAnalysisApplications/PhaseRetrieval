@@ -22,13 +22,15 @@ open scoped Real ComplexConjugate InnerProductSpace FourierTransform
 
 namespace PhaseRetrieval.InnerProductMeasurements
 
+local notation "𝓓" => fockDeriv
+
 /-- The three real-valued windows `h₁`, `2 cos (2π t) h₁` and `2 cos (2π t + π / 4) h₁`. -/
 noncomputable def threeRealWindows : Fin 3 → ℝ →₂[volume] ℂ :=
   ![(memLp_hermite₁ 2).toLp hermite₁, (memLp_cosHermite₁ 0 2).toLp (cosHermite₁ 0),
     (memLp_cosHermite₁ (π / 4) 2).toLp (cosHermite₁ (π / 4))]
 
 private lemma stft_timeFrequencyShiftₗᵢ_zero (g : ℝ → ℂ) (η : ℝ) (p : ℝ →₂[volume] ℂ)
-    (w : ℝ × ℝ) : stft g (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p) w = stft g p (w.1, w.2 - η) := by
+    (w : ℝ × ℝ) : 𝓥 g (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p) w = 𝓥 g p (w.1, w.2 - η) := by
   rw [stft_congr_ae (Filter.EventuallyEq.refl _ g) (coeFn_timeFrequencyShiftₗᵢ _ p),
     stft_timeFrequencyShift]
   simp only [inner_zero_left, neg_zero, AddChar.map_zero_eq_one, one_smul]
@@ -55,9 +57,9 @@ private lemma cosHermite₁_eq (θ : ℝ) :
   ring
 
 private lemma stft_cosHermite₁ (θ : ℝ) (p : ℝ →₂[volume] ℂ) (w : ℝ × ℝ) :
-    stft (cosHermite₁ θ) p w =
-      Complex.exp (-θ * Complex.I) * ((𝐞 w.1 : ℂ) * stft hermite₁ p (w.1, w.2 + 1)) +
-        Complex.exp (θ * Complex.I) * ((𝐞 (-w.1) : ℂ) * stft hermite₁ p (w.1, w.2 - 1)) := by
+    𝓥 (cosHermite₁ θ) p w =
+      Complex.exp (-θ * Complex.I) * ((𝐞 w.1 : ℂ) * 𝓥 hermite₁ p (w.1, w.2 + 1)) +
+        Complex.exp (θ * Complex.I) * ((𝐞 (-w.1) : ℂ) * 𝓥 hermite₁ p (w.1, w.2 - 1)) := by
   have hm (η : ℝ) (c : ℂ) : MemLp (c • modulation η hermite₁) 2 :=
     (memLp_modulation_iff.mpr (memLp_hermite₁ 2)).const_smul c
   rw [cosHermite₁_eq, stft_add_left (hm _ _) (hm _ _) (Lp.memLp p), stft_smul_left,
@@ -91,12 +93,12 @@ private lemma mul_sub_mul_eq_zero {a b c d : ℂ} (h₁ : ‖a‖ = ‖c‖) (h�
   rwa [Complex.mul_conj, Complex.ofReal_eq_zero, Complex.normSq_eq_zero] at hz
 
 private lemma fockDeriv_bargmann_mul_mem (p q : ℝ →₂[volume] ℂ) :
-    fockDeriv π (bargmann p) * fockDeriv π (bargmann q) ∈ polyanalyticFockSpace 3 (2 * π) := by
+    𝓓 π (𝓑 p) * 𝓓 π (𝓑 q) ∈ polyanalyticFockSpace 3 (2 * π) := by
   have hp := fockDeriv_bargmann_mem_polyanalyticFockSpace p
   have hq := fockDeriv_bargmann_mem_polyanalyticFockSpace q
   refine ⟨is_polyanalytic_mul hp.1 hq.1, ?_⟩
-  -- The spectrogram of `q` is bounded, so `fockDeriv π (B q)` grows like `exp (π |z|² / 2)`.
-  have hbound (z : ℂ) : ‖fockDeriv π (bargmann q) z‖ ≤
+  -- The spectrogram of `q` is bounded, so `𝓓 π (B q)` grows like `exp (π |z|² / 2)`.
+  have hbound (z : ℂ) : ‖𝓓 π (𝓑 q) z‖ ≤
       ‖q‖ * (eLpNorm hermite₁ 2 volume).toReal * Real.exp (π / 2 * ‖z‖ ^ 2) := by
     rw [norm_fockDeriv_bargmann_eq_stft_hermite₁, mul_comm (Real.exp _)]
     gcongr
@@ -147,9 +149,9 @@ private lemma eq_zero_of_modulation_eq_smul {f : ℝ →₂[volume] ℂ} {c : �
   exact (mul_eq_zero.mp hmul).resolve_left hne
 
 private lemma stft_threeRealWindows (p : ℝ →₂[volume] ℂ) (w : ℝ × ℝ) :
-    stft (threeRealWindows 0) p w = stft hermite₁ p w ∧
-      stft (threeRealWindows 1) p w = stft (cosHermite₁ 0) p w ∧
-        stft (threeRealWindows 2) p w = stft (cosHermite₁ (π / 4)) p w :=
+    𝓥 (threeRealWindows 0) p w = 𝓥 hermite₁ p w ∧
+      𝓥 (threeRealWindows 1) p w = 𝓥 (cosHermite₁ 0) p w ∧
+        𝓥 (threeRealWindows 2) p w = 𝓥 (cosHermite₁ (π / 4)) p w :=
   ⟨stft_congr_ae (memLp_hermite₁ 2).coeFn_toLp (Filter.EventuallyEq.refl _ _) w,
     stft_congr_ae (memLp_cosHermite₁ 0 2).coeFn_toLp (Filter.EventuallyEq.refl _ _) w,
     stft_congr_ae (memLp_cosHermite₁ (π / 4) 2).coeFn_toLp (Filter.EventuallyEq.refl _ _) w⟩
@@ -158,11 +160,11 @@ private lemma stft_threeRealWindows (p : ℝ →₂[volume] ℂ) (w : ℝ × ℝ
 determinant of the frequency-shifted short-time Fourier transforms with window `h₁` to vanish. -/
 private lemma stft_mul_stft_sub_eq_zero {S : Set (ℝ × ℝ)}
     (hS : ∀ w ∈ S, (w.1, w.2 + 1) ∈ S ∧ (w.1, w.2 - 1) ∈ S) {f h : ℝ →₂[volume] ℂ}
-    (hfh : ∀ i, ∀ w ∈ S, ‖stft (threeRealWindows i) f w‖ = ‖stft (threeRealWindows i) h w‖)
+    (hfh : ∀ i, ∀ w ∈ S, ‖𝓥 (threeRealWindows i) f w‖ = ‖𝓥 (threeRealWindows i) h w‖)
     {w : ℝ × ℝ} (hw : w ∈ S) :
-    stft hermite₁ f (w.1, w.2 + 1) * stft hermite₁ h (w.1, w.2 - 1) -
-      stft hermite₁ h (w.1, w.2 + 1) * stft hermite₁ f (w.1, w.2 - 1) = 0 := by
-  have h₀ (v : ℝ × ℝ) (hv : v ∈ S) : ‖stft hermite₁ f v‖ = ‖stft hermite₁ h v‖ := by
+    𝓥 hermite₁ f (w.1, w.2 + 1) * 𝓥 hermite₁ h (w.1, w.2 - 1) -
+      𝓥 hermite₁ h (w.1, w.2 + 1) * 𝓥 hermite₁ f (w.1, w.2 - 1) = 0 := by
+  have h₀ (v : ℝ × ℝ) (hv : v ∈ S) : ‖𝓥 hermite₁ f v‖ = ‖𝓥 hermite₁ h v‖ := by
     simpa [(stft_threeRealWindows f v).1, (stft_threeRealWindows h v).1] using hfh 0 v hv
   have h₁ := hfh 1 w hw
   have h₂ := hfh 2 w hw
@@ -179,30 +181,30 @@ private lemma stft_mul_stft_sub_eq_zero {S : Set (ℝ × ℝ)}
       ring_nf
     rw [← hsum, Complex.exp_pi_div_two_mul_I]
   rw [hI] at h₂
-  have key := mul_sub_mul_eq_zero (a := (𝐞 w.1 : ℂ) * stft hermite₁ f (w.1, w.2 + 1))
-    (b := (𝐞 (-w.1) : ℂ) * stft hermite₁ f (w.1, w.2 - 1))
-    (c := (𝐞 w.1 : ℂ) * stft hermite₁ h (w.1, w.2 + 1))
-    (d := (𝐞 (-w.1) : ℂ) * stft hermite₁ h (w.1, w.2 - 1))
+  have key := mul_sub_mul_eq_zero (a := (𝐞 w.1 : ℂ) * 𝓥 hermite₁ f (w.1, w.2 + 1))
+    (b := (𝐞 (-w.1) : ℂ) * 𝓥 hermite₁ f (w.1, w.2 - 1))
+    (c := (𝐞 w.1 : ℂ) * 𝓥 hermite₁ h (w.1, w.2 + 1))
+    (d := (𝐞 (-w.1) : ℂ) * 𝓥 hermite₁ h (w.1, w.2 - 1))
     (by simp [h₀ _ (hS w hw).1]) (by simp [h₀ _ (hS w hw).2]) (by simpa using h₁) (by
       simpa [← mul_assoc, ← mul_add, mul_comm Complex.I, mul_assoc] using h₂)
   have he : (𝐞 w.1 : ℂ) * 𝐞 (-w.1) = 1 := by
     rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one,
       Circle.coe_one]
-  linear_combination key - (stft hermite₁ f (w.1, w.2 + 1) * stft hermite₁ h (w.1, w.2 - 1) -
-    stft hermite₁ h (w.1, w.2 + 1) * stft hermite₁ f (w.1, w.2 - 1)) * he
+  linear_combination key - (𝓥 hermite₁ f (w.1, w.2 + 1) * 𝓥 hermite₁ h (w.1, w.2 - 1) -
+    𝓥 hermite₁ h (w.1, w.2 + 1) * 𝓥 hermite₁ f (w.1, w.2 - 1)) * he
 
 private lemma fockDeriv_bargmann_timeFrequencyShiftₗᵢ (p : ℝ →₂[volume] ℂ) (η : ℝ) (z : ℂ) :
-    fockDeriv π (bargmann (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p)) z =
+    𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p)) z =
       Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
-        stft hermite₁ p (z.re, -z.im - η) := by
+        𝓥 hermite₁ p (z.re, -z.im - η) := by
   rw [fockDeriv_bargmann_eq_stft_hermite₁, stft_timeFrequencyShiftₗᵢ_zero]
 
-/-- If `fockDeriv π F₂ · fockDeriv π G₁ - fockDeriv π G₂ · fockDeriv π F₁` vanishes identically,
+/-- If `𝓓 π F₂ · 𝓓 π G₁ - 𝓓 π G₂ · 𝓓 π F₁` vanishes identically,
 then its coefficients `F₂ G₁ - G₂ F₁`, its derivative and `F₂' G₁' - G₂' F₁'` vanish, which forces
 the product of the Wronskians of `(F₁, F₂)` and `(G₁, F₁)` to vanish. -/
 private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ} (hF₁ : Differentiable ℂ F₁)
     (hF₂ : Differentiable ℂ F₂) (hG₁ : Differentiable ℂ G₁) (hG₂ : Differentiable ℂ G₂)
-    (hE : ∀ z, fockDeriv π F₂ z * fockDeriv π G₁ z - fockDeriv π G₂ z * fockDeriv π F₁ z = 0)
+    (hE : ∀ z, 𝓓 π F₂ z * 𝓓 π G₁ z - 𝓓 π G₂ z * 𝓓 π F₁ z = 0)
     (z : ℂ) : wronskian F₁ F₂ z * wronskian G₁ F₁ z = 0 := by
   have hd {F : ℂ → ℂ} (hF : Differentiable ℂ F) : Differentiable ℂ (deriv F) :=
     fun z ↦ (hF.analyticAt z).deriv.differentiableAt
@@ -239,13 +241,13 @@ private lemma wronskian_mul_wronskian_eq_zero {F₁ F₂ G₁ G₂ : ℂ → ℂ
 private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S}) {p : ℝ →₂[volume] ℂ}
-    (hp : ∀ w ∈ S, stft hermite₁ p w = 0) : p = 0 := by
-  have hmem : fockDeriv π (bargmann p) ∈ polyanalyticFockSpace 3 (2 * π) :=
+    (hp : ∀ w ∈ S, 𝓥 hermite₁ p w = 0) : p = 0 := by
+  have hmem : 𝓓 π (𝓑 p) ∈ polyanalyticFockSpace 3 (2 * π) :=
     polyanalyticFockSpace_mono (by norm_num) Real.pi_pos (by linarith [Real.pi_pos])
       (fockDeriv_bargmann_mem_polyanalyticFockSpace p)
   have hzero := hΓ _ hmem fun z hz ↦ by
     rw [Pi.zero_apply, fockDeriv_bargmann_eq_stft_hermite₁, hp _ hz, mul_zero]
-  have hc := eq_of_sum_conj_pow_mul_eq (a := ![deriv (bargmann p), fun z ↦ -π * bargmann p z])
+  have hc := eq_of_sum_conj_pow_mul_eq (a := ![deriv (𝓑 p), fun z ↦ -π * 𝓑 p z])
     (b := 0) (fun k ↦ by
       fin_cases k
       · exact differentiable_deriv_bargmann p
@@ -256,7 +258,7 @@ private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
       simp only [Fin.sum_univ_two, Pi.zero_apply, mul_zero, add_zero]
       simp
       linear_combination this
-  have hB : bargmann p = bargmann ⇑((0 : ℂ) • p) := by
+  have hB : 𝓑 p = 𝓑 ⇑((0 : ℂ) • p) := by
     rw [bargmann_smul, zero_smul]
     funext z
     have := congrFun (congrFun hc 1) z
@@ -266,22 +268,22 @@ private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
   rw [bargmann_injective hB, zero_smul]
 
 private lemma stft_coe_zero (g : ℝ → ℂ) (w : ℝ × ℝ) :
-    stft g ⇑(0 : ℝ →₂[volume] ℂ) w = 0 := by
+    𝓥 g ⇑(0 : ℝ →₂[volume] ℂ) w = 0 := by
   rw [stft_congr_ae (Filter.EventuallyEq.refl _ g) (Lp.coeFn_zero ℂ 2 volume)]
   simp [stft]
 
 /-- On a set `S` as in the main theorem, equal spectrograms with the three windows make the function
-`fockDeriv π (B M₋₁ f) · fockDeriv π (B M₁ h) - fockDeriv π (B M₋₁ h) · fockDeriv π (B M₁ f)` in
+`𝓓 π (B M₋₁ f) · 𝓓 π (B M₁ h) - 𝓓 π (B M₋₁ h) · 𝓓 π (B M₁ f)` in
 `𝒫³_{2π}` vanish on the set of uniqueness, hence identically. -/
 private lemma fockDeriv_det_eq_zero {S : Set (ℝ × ℝ)}
     (hS : ∀ w ∈ S, (w.1, w.2 + 1) ∈ S ∧ (w.1, w.2 - 1) ∈ S)
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S}) {f h : ℝ →₂[volume] ℂ}
-    (hfh : ∀ i, ∀ w ∈ S, ‖stft (threeRealWindows i) f w‖ = ‖stft (threeRealWindows i) h w‖) :
-    fockDeriv π (bargmann (timeFrequencyShiftₗᵢ ((0 : ℝ), -1) f)) *
-        fockDeriv π (bargmann (timeFrequencyShiftₗᵢ ((0 : ℝ), 1) h)) -
-      fockDeriv π (bargmann (timeFrequencyShiftₗᵢ ((0 : ℝ), -1) h)) *
-        fockDeriv π (bargmann (timeFrequencyShiftₗᵢ ((0 : ℝ), 1) f)) = 0 :=
+    (hfh : ∀ i, ∀ w ∈ S, ‖𝓥 (threeRealWindows i) f w‖ = ‖𝓥 (threeRealWindows i) h w‖) :
+    𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), -1) f)) *
+        𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), 1) h)) -
+      𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), -1) h)) *
+        𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), 1) f)) = 0 :=
   hΓ _ (Submodule.sub_mem _ (fockDeriv_bargmann_mul_mem _ _) (fockDeriv_bargmann_mul_mem _ _))
     fun z hz ↦ by
       simp only [Pi.sub_apply, Pi.mul_apply, Pi.zero_apply,
@@ -295,7 +297,7 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
     (hS : ∀ w ∈ S, (w.1, w.2 + 1) ∈ S ∧ (w.1, w.2 - 1) ∈ S)
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S}) {f h : ℝ →₂[volume] ℂ}
-    (hfh : ∀ i, ∀ w ∈ S, ‖stft (threeRealWindows i) f w‖ = ‖stft (threeRealWindows i) h w‖)
+    (hfh : ∀ i, ∀ w ∈ S, ‖𝓥 (threeRealWindows i) f w‖ = ‖𝓥 (threeRealWindows i) h w‖)
     (hf₀ : f ≠ 0) : ∃ c : ℂ, h = c • f := by
   set M : ℝ → (ℝ →₂[volume] ℂ) →ₗᵢ[ℂ] (ℝ →₂[volume] ℂ) := fun η ↦
     timeFrequencyShiftₗᵢ ((0 : ℝ), η)
@@ -303,12 +305,12 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
   have hd (p : ℝ →₂[volume] ℂ) := differentiable_deriv_bargmann p
   have hW := wronskian_mul_wronskian_eq_zero (hB (M 1 f)) (hB (M (-1) f)) (hB (M 1 h))
     (hB (M (-1) h)) fun z ↦ by simpa using congrFun (fockDeriv_det_eq_zero hS hΓ hfh) z
-  have hF₁₀ : bargmann (M 1 f) ≠ 0 := fun h0 ↦ hf₀ ((M 1).injective (by
+  have hF₁₀ : 𝓑 (M 1 f) ≠ 0 := fun h0 ↦ hf₀ ((M 1).injective (by
     rw [map_zero]
-    exact (bargmann_injective (show bargmann (M 1 f) = bargmann ⇑((0 : ℂ) • M 1 f) by
+    exact (bargmann_injective (show 𝓑 (M 1 f) = 𝓑 ⇑((0 : ℂ) • M 1 f) by
       rw [bargmann_smul, zero_smul, h0])).trans (zero_smul ℂ _)))
   have hA (p q : ℝ →₂[volume] ℂ) :
-      AnalyticOnNhd ℂ (wronskian (bargmann p) (bargmann q)) Set.univ := fun z _ ↦
+      AnalyticOnNhd ℂ (wronskian (𝓑 p) (𝓑 q)) Set.univ := fun z _ ↦
     (((hB p).mul (hd q)).sub ((hd p).mul (hB q))).analyticAt z
   rcases AnalyticOnNhd.eq_zero_or_eq_zero_of_mul_eq_zero (hA (M 1 f) (M (-1) f))
     (hA (M 1 h) (M 1 f)) (fun z _ ↦ hW z) isPreconnected_univ with hD | hW'
@@ -316,7 +318,7 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
     obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (hB (M 1 f)) (hB (M (-1) f)) hF₁₀
       (funext fun z ↦ hD z (Set.mem_univ z))
     exact absurd (eq_zero_of_modulation_eq_smul (bargmann_injective
-      (show bargmann (M (-1) f) = bargmann ⇑(c • M 1 f) by
+      (show 𝓑 (M (-1) f) = 𝓑 ⇑(c • M 1 f) by
         rw [bargmann_smul]
         exact funext hc))) hf₀
   -- Otherwise `M₁ h` is a multiple of `M₁ f`.
@@ -327,21 +329,21 @@ private lemma exists_eq_smul_of_norm_stft_eq {S : Set (ℝ × ℝ)}
       linear_combination -hz
   refine ⟨c, (M 1).injective ?_⟩
   rw [map_smul]
-  exact bargmann_injective (show bargmann (M 1 h) = bargmann ⇑(c • M 1 f) by
+  exact bargmann_injective (show 𝓑 (M 1 h) = 𝓑 ⇑(c • M 1 f) by
     rw [bargmann_smul]
     exact funext hc)
 
 private lemma norm_eq_one_of_eq_smul {S : Set (ℝ × ℝ)}
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S}) {f h : ℝ →₂[volume] ℂ}
-    (hψ : ∀ w ∈ S, ‖stft hermite₁ f w‖ = ‖stft hermite₁ h w‖) (hf₀ : f ≠ 0) {c : ℂ}
+    (hψ : ∀ w ∈ S, ‖𝓥 hermite₁ f w‖ = ‖𝓥 hermite₁ h w‖) (hf₀ : f ≠ 0) {c : ℂ}
     (hhc : h = c • f) : ‖c‖ = 1 := by
   by_contra hne
   refine hf₀ (eq_zero_of_stft_hermite₁_eq_zero hΓ fun w hw ↦ ?_)
   have hw' := hψ w hw
   rw [hhc, stft_congr_ae (Filter.EventuallyEq.refl _ _) (Lp.coeFn_smul c f), stft_smul_right,
     norm_mul] at hw'
-  have hmul : (1 - ‖c‖) * ‖stft hermite₁ f w‖ = 0 := by linarith
+  have hmul : (1 - ‖c‖) * ‖𝓥 hermite₁ f w‖ = 0 := by linarith
   exact norm_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr (Ne.symm hne)))
 
 /-- The three real-valued windows do phase retrieval on every sampling set `S ⊆ ℝ²` that is
@@ -354,7 +356,7 @@ theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_of_is_uniqueness_
     does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem threeRealWindows S) := by
   rw [does_phase_retrieval_multiGaborSystem_iff_norm_stft]
   intro f h hfh
-  have hψ (w : ℝ × ℝ) (hw : w ∈ S) : ‖stft hermite₁ f w‖ = ‖stft hermite₁ h w‖ := by
+  have hψ (w : ℝ × ℝ) (hw : w ∈ S) : ‖𝓥 hermite₁ f w‖ = ‖𝓥 hermite₁ h w‖ := by
     simpa [(stft_threeRealWindows f w).1, (stft_threeRealWindows h w).1] using hfh 0 w hw
   by_cases hf₀ : f = 0
   · -- The window `h₁` detects that `h` vanishes as well.

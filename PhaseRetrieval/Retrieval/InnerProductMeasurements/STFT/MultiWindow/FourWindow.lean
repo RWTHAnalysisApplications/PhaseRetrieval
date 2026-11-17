@@ -30,16 +30,16 @@ namespace PhaseRetrieval.InnerProductMeasurements
 Fourier transforms with windows `h₀` and `h₁` up to a common unimodular factor. -/
 private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)}
     (hP : does_phase_retrieval (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
-    (hw : ∀ i, ‖stft (hermiteCombination (P i)) f w‖ = ‖stft (hermiteCombination (P i)) h w‖) :
-    ∃ τ : ℂ, ‖τ‖ = 1 ∧ stft hermite₀ f w = τ * stft hermite₀ h w ∧
-      stft hermite₁ f w = τ * stft hermite₁ h w := by
+    (hw : ∀ i, ‖𝓥 (hermiteCombination (P i)) f w‖ = ‖𝓥 (hermiteCombination (P i)) h w‖) :
+    ∃ τ : ℂ, ‖τ‖ = 1 ∧ 𝓥 hermite₀ f w = τ * 𝓥 hermite₀ h w ∧
+      𝓥 hermite₁ f w = τ * 𝓥 hermite₁ h w := by
   have key (u : ℝ →₂[volume] ℂ) (i : ι) :
-      ‖⟪(!₂[stft hermite₀ u w, stft hermite₁ u w] : EuclideanSpace ℂ (Fin 2)), P i⟫_ℂ‖ =
-        ‖stft (hermiteCombination (P i)) u w‖ := by
+      ‖⟪(!₂[𝓥 hermite₀ u w, 𝓥 hermite₁ u w] : EuclideanSpace ℂ (Fin 2)), P i⟫_ℂ‖ =
+        ‖𝓥 (hermiteCombination (P i)) u w‖ := by
     rw [norm_inner_symm, inner_euclideanSpace_fin_two, stft_hermiteCombination]
     simp
   obtain ⟨τ, hτ, heq⟩ := (does_phase_retrieval_iff_pointwise P).mp hP
-    !₂[stft hermite₀ f w, stft hermite₁ f w] !₂[stft hermite₀ h w, stft hermite₁ h w]
+    !₂[𝓥 hermite₀ f w, 𝓥 hermite₁ f w] !₂[𝓥 hermite₀ h w, 𝓥 hermite₁ h w]
     fun i ↦ by rw [key f i, key h i]; exact hw i
   have h₀ := congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 0) heq
   have h₁ := congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 1) heq
@@ -64,21 +64,21 @@ private lemma lowerDensity_image_conj (A : Set ℂ) : lowerDensity (conj '' A) =
 transform and its derivative at `w.1 - i w.2` up to a common unimodular factor. -/
 private lemma exists_bargmann_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)}
     (hP : does_phase_retrieval (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
-    (hw : ∀ i, ‖stft (hermiteCombination (P i)) f w‖ = ‖stft (hermiteCombination (P i)) h w‖) :
-    ∃ τ : ℂ, ‖τ‖ = 1 ∧ bargmann f ⟨w.1, -w.2⟩ = τ * bargmann h ⟨w.1, -w.2⟩ ∧
-      deriv (bargmann f) ⟨w.1, -w.2⟩ = τ * deriv (bargmann h) ⟨w.1, -w.2⟩ := by
+    (hw : ∀ i, ‖𝓥 (hermiteCombination (P i)) f w‖ = ‖𝓥 (hermiteCombination (P i)) h w‖) :
+    ∃ τ : ℂ, ‖τ‖ = 1 ∧ 𝓑 f ⟨w.1, -w.2⟩ = τ * 𝓑 h ⟨w.1, -w.2⟩ ∧
+      deriv (𝓑 f) ⟨w.1, -w.2⟩ = τ * deriv (𝓑 h) ⟨w.1, -w.2⟩ := by
   obtain ⟨τ, hτ, h₀, h₁⟩ := exists_stft_eq_mul hP hw
   have hF := bargmann_eq_stft_hermite₀ f ⟨w.1, -w.2⟩
   have hH := bargmann_eq_stft_hermite₀ h ⟨w.1, -w.2⟩
   have hdF := fockDeriv_bargmann_eq_stft_hermite₁ f ⟨w.1, -w.2⟩
   have hdH := fockDeriv_bargmann_eq_stft_hermite₁ h ⟨w.1, -w.2⟩
   simp only [fockDeriv, neg_neg, Prod.mk.eta] at hF hH hdF hdH
-  have hFH : bargmann f ⟨w.1, -w.2⟩ = τ * bargmann h ⟨w.1, -w.2⟩ := by
+  have hFH : 𝓑 f ⟨w.1, -w.2⟩ = τ * 𝓑 h ⟨w.1, -w.2⟩ := by
     rw [hF, hH, h₀]
     ring
-  have hD : deriv (bargmann f) ⟨w.1, -w.2⟩ - π * conj (⟨w.1, -w.2⟩ : ℂ) * bargmann f ⟨w.1, -w.2⟩ =
-      τ * (deriv (bargmann h) ⟨w.1, -w.2⟩ - π * conj (⟨w.1, -w.2⟩ : ℂ) *
-        bargmann h ⟨w.1, -w.2⟩) := by
+  have hD : deriv (𝓑 f) ⟨w.1, -w.2⟩ - π * conj (⟨w.1, -w.2⟩ : ℂ) * 𝓑 f ⟨w.1, -w.2⟩ =
+      τ * (deriv (𝓑 h) ⟨w.1, -w.2⟩ - π * conj (⟨w.1, -w.2⟩ : ℂ) *
+        𝓑 h ⟨w.1, -w.2⟩) := by
     rw [hdF, hdH, h₁]
     ring
   exact ⟨τ, hτ, hFH, by linear_combination hD + π * conj (⟨w.1, -w.2⟩ : ℂ) * hFH⟩
@@ -88,24 +88,24 @@ factor at every point of a set of uniqueness for `F²_{2π}`, then `f` and `h` a
 equivalent. -/
 private lemma phase_equivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ} {Z : Set ℂ}
     (hZ : is_uniqueness_set (fockSpace (2 * π) : Set (ℂ → ℂ)) Z) (hloc : ∀ z ∈ Z, ∃ τ : ℂ,
-      ‖τ‖ = 1 ∧ bargmann f z = τ * bargmann h z ∧ deriv (bargmann f) z = τ * deriv (bargmann h) z) :
+      ‖τ‖ = 1 ∧ 𝓑 f z = τ * 𝓑 h z ∧ deriv (𝓑 f) z = τ * deriv (𝓑 h) z) :
     phase_equivalent (𝕜 := ℂ) f h := by
   have hle : fockSpace π ≤ fockSpace (2 * π) := by
     simpa only [polyanalyticFockSpace_one] using polyanalyticFockSpace_mono (n := 1) (m := 1)
       le_rfl Real.pi_pos (by linarith [Real.pi_pos] : π ≤ 2 * π)
-  have hmem (u : ℝ →₂[volume] ℂ) : bargmann u ∈ fockSpace (2 * π) :=
+  have hmem (u : ℝ →₂[volume] ℂ) : 𝓑 u ∈ fockSpace (2 * π) :=
     hle (bargmann_mem_fockSpace u)
   -- The Wronskian of the two Bargmann transforms vanishes on `Z`, hence everywhere.
   have hW := hZ _ (wronskian_bargmann_mem_fockSpace f h) fun z hz ↦ by
     obtain ⟨τ, -, h₀, h₁⟩ := hloc z hz
     simp only [wronskian, Pi.zero_apply, h₀, h₁]
     ring
-  by_cases hF₀ : bargmann f = 0
+  by_cases hF₀ : 𝓑 f = 0
   · have hH₀ := hZ _ (hmem h) fun z hz ↦ by
       obtain ⟨τ, hτ, h₀, -⟩ := hloc z hz
       rw [congrFun hF₀ z, Pi.zero_apply, eq_comm, mul_eq_zero] at h₀
       exact h₀.resolve_left (by rintro rfl; simp at hτ)
-    have hfh' : h = f := bargmann_injective (show bargmann h = bargmann f by rw [hH₀, hF₀])
+    have hfh' : h = f := bargmann_injective (show 𝓑 h = 𝓑 f by rw [hH₀, hF₀])
     exact ⟨1, norm_one, by rw [hfh', one_smul]⟩
   obtain ⟨c, hc⟩ := exists_eq_mul_of_wronskian_eq_zero (differentiable_bargmann f)
     (differentiable_bargmann h) hF₀ hW
@@ -115,12 +115,12 @@ private lemma phase_equivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ}
     obtain ⟨τ, hτ, h₀, -⟩ := hloc z hz
     rw [hc z] at h₀
     have hτc : τ * c ≠ 1 := fun h₁ ↦ hne (by simpa [hτ] using congrArg norm h₁)
-    have : (1 - τ * c) * bargmann f z = 0 := by linear_combination h₀
+    have : (1 - τ * c) * 𝓑 f z = 0 := by linear_combination h₀
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hτc.symm)
   have hc₀ : c ≠ 0 := by
     rintro rfl
     simp at hc₁
-  have hhf : h = c • f := bargmann_injective (show bargmann h = bargmann ⇑(c • f) by
+  have hhf : h = c • f := bargmann_injective (show 𝓑 h = 𝓑 ⇑(c • f) by
     rw [bargmann_smul]
     funext z
     exact hc z)
@@ -189,7 +189,7 @@ theorem does_phase_retrieval_multiGaborSystem_zlattice_of_not_collinear {β : Fi
     (does_phase_retrieval_cons_iff_not_collinear.mpr hβ) Λ hcovol
 
 private lemma bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ} (hf : ∀ᵐ t ∂volume, (f t).im = 0)
-    (z : ℂ) : bargmann f (conj z) = conj (bargmann f z) := by
+    (z : ℂ) : 𝓑 f (conj z) = conj (𝓑 f z) := by
   rw [← bargmann_conj]
   unfold bargmann
   congr 1
@@ -199,8 +199,8 @@ private lemma bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ} (hf : ∀
 
 private lemma deriv_bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ}
     (hf : ∀ᵐ t ∂volume, (f t).im = 0) (z : ℂ) :
-    deriv (bargmann f) (conj z) = conj (deriv (bargmann f) z) := by
-  have hsymm : conj ∘ bargmann f ∘ conj = bargmann f := by
+    deriv (𝓑 f) (conj z) = conj (deriv (𝓑 f) z) := by
+  have hsymm : conj ∘ 𝓑 f ∘ conj = 𝓑 f := by
     funext u
     simp [bargmann_conj_of_im_eq_zero hf]
   have := HasDerivAt.conj_conj (differentiable_bargmann f z).hasDerivAt
@@ -231,9 +231,9 @@ theorem does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_is_unique
   rw [does_phase_retrieval_on_iff_pointwise]
   intro f hf h hh hfh
   have hloc (z : ℂ) (hz : (z.re, -z.im) ∈ S) : ∃ τ : ℂ, ‖τ‖ = 1 ∧
-      bargmann f z = τ * bargmann h z ∧ deriv (bargmann f) z = τ * deriv (bargmann h) z := by
-    have hw (i : ι) : ‖stft (hermiteCombination (P i)) f (z.re, -z.im)‖ =
-        ‖stft (hermiteCombination (P i)) h (z.re, -z.im)‖ := by
+      𝓑 f z = τ * 𝓑 h z ∧ deriv (𝓑 f) z = τ * deriv (𝓑 h) z := by
+    have hw (i : ι) : ‖𝓥 (hermiteCombination (P i)) f (z.re, -z.im)‖ =
+        ‖𝓥 (hermiteCombination (P i)) h (z.re, -z.im)‖ := by
       have := hfh (i, ⟨(z.re, -z.im), hz⟩)
       rwa [norm_inner_symm, multiGaborSystem, ← stft_eq_inner, norm_inner_symm,
         ← stft_eq_inner] at this

@@ -30,7 +30,7 @@ noncomputable def gaborSystem (g : V →₂[volume] ℂ) (S : Set (V × V)) : S 
 /-- Phase-equivalent signals have the same spectrogram. -/
 theorem norm_stft_eq_of_phase_equivalent (g : V →₂[volume] ℂ) {f h : V →₂[volume] ℂ}
     (hfh : phase_equivalent (𝕜 := ℂ) f h) (z : V × V) :
-    ‖stft g f z‖ = ‖stft g h z‖ := by
+    ‖𝓥 g f z‖ = ‖𝓥 g h z‖ := by
   obtain ⟨α, hα, rfl⟩ := hfh
   rw [stft_congr_ae (Filter.EventuallyEq.refl _ _) (Lp.coeFn_smul α h) z, stft_smul_right,
     norm_mul, hα, one_mul]
@@ -39,9 +39,9 @@ theorem norm_stft_eq_of_phase_equivalent (g : V →₂[volume] ℂ) {f h : V →
 the signal up to a global phase. -/
 theorem does_phase_retrieval_gaborSystem_iff_norm_stft (g : V →₂[volume] ℂ) (S : Set (V × V)) :
     does_phase_retrieval (𝕜 := ℂ) (gaborSystem g S) ↔
-      ∀ f h : V →₂[volume] ℂ, (∀ z ∈ S, ‖stft g f z‖ = ‖stft g h z‖) →
+      ∀ f h : V →₂[volume] ℂ, (∀ z ∈ S, ‖𝓥 g f z‖ = ‖𝓥 g h z‖) →
         phase_equivalent (𝕜 := ℂ) f h := by
-  have key (f : V →₂[volume] ℂ) (z : S) : ‖⟪f, gaborSystem g S z⟫_ℂ‖ = ‖stft g f z‖ := by
+  have key (f : V →₂[volume] ℂ) (z : S) : ‖⟪f, gaborSystem g S z⟫_ℂ‖ = ‖𝓥 g f z‖ := by
     rw [norm_inner_symm, gaborSystem, ← stft_eq_inner]
   simp only [does_phase_retrieval_iff_pointwise, key, Subtype.forall]
 
@@ -56,10 +56,10 @@ noncomputable def multiGaborSystem {ι : Type*} (g : ι → V →₂[volume] ℂ
 theorem does_phase_retrieval_multiGaborSystem_iff_norm_stft {ι : Type*}
     (g : ι → V →₂[volume] ℂ) (S : Set (V × V)) :
     does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem g S) ↔
-      ∀ f h : V →₂[volume] ℂ, (∀ i, ∀ z ∈ S, ‖stft (g i) f z‖ = ‖stft (g i) h z‖) →
+      ∀ f h : V →₂[volume] ℂ, (∀ i, ∀ z ∈ S, ‖𝓥 (g i) f z‖ = ‖𝓥 (g i) h z‖) →
         phase_equivalent (𝕜 := ℂ) f h := by
   have key (f : V →₂[volume] ℂ) (x : ι × S) :
-      ‖⟪f, multiGaborSystem g S x⟫_ℂ‖ = ‖stft (g x.1) f x.2‖ := by
+      ‖⟪f, multiGaborSystem g S x⟫_ℂ‖ = ‖𝓥 (g x.1) f x.2‖ := by
     rw [norm_inner_symm, multiGaborSystem, ← stft_eq_inner]
   simp only [does_phase_retrieval_iff_pointwise, key, Prod.forall, Subtype.forall]
 
@@ -80,7 +80,7 @@ theorem does_phase_retrieval_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂
       does_phase_retrieval (𝕜 := ℂ)
         (gaborSystem g ((fun z : V × V ↦ (z.1, z.2 - c • z.1)) '' S)) := by
   have key (f : V →₂[volume] ℂ) (z : V × V) :
-      ‖stft (chirpₗᵢ c g) (chirpₗᵢ c f) z‖ = ‖stft g f (z.1, z.2 - c • z.1)‖ := by
+      ‖𝓥 (chirpₗᵢ c g) (chirpₗᵢ c f) z‖ = ‖𝓥 g f (z.1, z.2 - c • z.1)‖ := by
     rw [stft_chirpₗᵢ, Circle.norm_smul]
   simp only [does_phase_retrieval_gaborSystem_iff_norm_stft, Set.forall_mem_image]
   constructor
