@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Stability of phase retrieval in infinite dimensions
@@ -171,7 +170,7 @@ theorem exists_phase_separated_vectors_with_close_measurements
     (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
     ∀ δ > 0, ∃ f g : H,
       1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
-      magnitudeMeasurementDistance Φ hΦ.summable f g < δ := by
+      ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ < δ := by
   classical
   intro δ hδ
   have hc0 : c ≠ 0 := ne_of_gt hc
@@ -222,16 +221,15 @@ theorem exists_phase_separated_vectors_with_close_measurements
       nlinarith [norm_nonneg (f - α • g)]
   · let q : ℕ → ℝ := fun n ↦
       (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2
-    let x := magnitudeAnalysisOperator Φ hΦ.summable f -
-      magnitudeAnalysisOperator Φ hΦ.summable g
+    let x := 𝓐 hΦ.summable f - 𝓐 hΦ.summable g
     have hq_summable : Summable q := by
       have hx := (lp.memℓp x).summable (by norm_num)
       exact hx.congr fun n ↦ by
-        change ‖‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖‖ ^ 2 = q n
-        simp [q, Real.norm_eq_abs, sq_abs]
+        change ‖‖⟪Φ n, f⟫_𝕜‖ - ‖⟪Φ n, g⟫_𝕜‖‖ ^ 2 = q n
+        simp [q, norm_inner_symm, Real.norm_eq_abs, sq_abs]
     have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := by
-      simpa [x, q, magnitudeMeasurementDistance] using
-        magnitudeMeasurementDistance_sq_eq_tsum Φ hΦ.summable f g
+      simpa [x, q] using
+        norm_magnitudeAnalysisOperator_sub_sq_eq_tsum hΦ.summable f g
     have hψ_inner (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : ⟪ψ, Φ n⟫_𝕜 = 0 := by
       rw [inner_eq_zero_symm]
       apply hψ_orth
@@ -303,7 +301,7 @@ theorem not_has_lipschitz_stability_of_infiniteDimensional
       (inv_pos.mpr hC)
   have hdist : min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ < 1 := calc
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
-        C * magnitudeMeasurementDistance Φ hB.summable f g := hstable f g
+        C * ‖𝓐 hB.summable f - 𝓐 hB.summable g‖ := hstable f g
     _ < C * C⁻¹ := mul_lt_mul_of_pos_left hmeasure hC
     _ = 1 := mul_inv_cancel₀ (ne_of_gt hC)
   exact (not_lt_of_ge hphase) hdist
@@ -501,7 +499,7 @@ private lemma stability_constant_succ_pos
     (G : ℕ → ℝ)
     (hG_stable : ∀ m (f g : V m),
       min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * magnitudeMeasurementDistance Φ hΦ (f : H) (g : H))
+        G m * ‖𝓐 hΦ (f : H) - 𝓐 hΦ (g : H)‖)
     (m : ℕ) : 0 < G (m + 1) := by
   have hdim : 0 < Module.finrank 𝕜 (V (m + 1)) :=
     lt_of_le_of_lt (Nat.zero_le _) (hV_dim m)
@@ -509,9 +507,9 @@ private lemma stability_constant_succ_pos
     (Module.finrank_pos_iff_exists_ne_zero (R := 𝕜) (M := V (m + 1))).mp hdim
   have hu_norm : 0 < ‖(u : H)‖ := norm_pos_iff.mpr (Subtype.coe_ne_coe.mpr hu)
   have hmeasure : 0 ≤
-      magnitudeMeasurementDistance Φ hΦ (u : H) 0 := norm_nonneg _
+      ‖𝓐 hΦ (u : H) - 𝓐 hΦ 0‖ := norm_nonneg _
   have hlocal : ‖(u : H)‖ ≤ G (m + 1) *
-      magnitudeMeasurementDistance Φ hΦ (u : H) 0 := by
+      ‖𝓐 hΦ (u : H) - 𝓐 hΦ 0‖ := by
     simpa using hG_stable (m + 1) u 0
   by_contra hG
   exact (not_le_of_gt hu_norm)
@@ -524,48 +522,48 @@ private lemma phaseDistance_le_projection_estimate
     (hG₀ : 0 ≤ G₀)
     (hstable : ∀ f g : W,
       min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G₀ * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
+        G₀ * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
     (f g : H) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G₀ * Real.sqrt B) *
           (‖f - W.orthogonalProjectionOnto f‖ + ‖g - W.orthogonalProjectionOnto g‖) +
-        G₀ * magnitudeMeasurementDistance Φ hΦ.summable f g := by
+        G₀ * ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ := by
   let pf : W := W.orthogonalProjectionOnto f
   let pg : W := W.orthogonalProjectionOnto g
-  have hf_measure : magnitudeMeasurementDistance Φ hΦ.summable (pf : H) f ≤
+  have hf_measure : ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable f‖ ≤
       Real.sqrt B * ‖f - (pf : H)‖ := by
     calc
-      magnitudeMeasurementDistance Φ hΦ.summable (pf : H) f =
-          magnitudeMeasurementDistance Φ hΦ.summable f (pf : H) :=
-        magnitudeMeasurementDistance_comm Φ hΦ.summable _ _
+      ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable f‖ =
+          ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable (pf : H)‖ :=
+        norm_sub_rev _ _
       _ ≤ Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖f - ω • (pf : H)‖ :=
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖f - (pf : H)‖ := by
         gcongr
         simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f (pf : H) norm_one
-  have hg_measure : magnitudeMeasurementDistance Φ hΦ.summable g (pg : H) ≤
+  have hg_measure : ‖𝓐 hΦ.summable g - 𝓐 hΦ.summable (pg : H)‖ ≤
       Real.sqrt B * ‖g - (pg : H)‖ := by
     calc
-      magnitudeMeasurementDistance Φ hΦ.summable g (pg : H) ≤
+      ‖𝓐 hΦ.summable g - 𝓐 hΦ.summable (pg : H)‖ ≤
           Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖g - ω • (pg : H)‖ :=
         magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
       _ ≤ Real.sqrt B * ‖g - (pg : H)‖ := by
         gcongr
         simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) g (pg : H) norm_one
-  have hmeasure : magnitudeMeasurementDistance Φ hΦ.summable (pf : H) (pg : H) ≤
+  have hmeasure : ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable (pg : H)‖ ≤
       Real.sqrt B * ‖f - (pf : H)‖ +
-        magnitudeMeasurementDistance Φ hΦ.summable f g +
+        ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ +
           Real.sqrt B * ‖g - (pg : H)‖ := by
     calc
-      magnitudeMeasurementDistance Φ hΦ.summable (pf : H) (pg : H) ≤
-          magnitudeMeasurementDistance Φ hΦ.summable (pf : H) f +
-            magnitudeMeasurementDistance Φ hΦ.summable f (pg : H) :=
-        magnitudeMeasurementDistance_triangle Φ hΦ.summable _ _ _
-      _ ≤ magnitudeMeasurementDistance Φ hΦ.summable (pf : H) f +
-          (magnitudeMeasurementDistance Φ hΦ.summable f g +
-            magnitudeMeasurementDistance Φ hΦ.summable g (pg : H)) := by
+      ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable (pg : H)‖ ≤
+          ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable f‖ +
+            ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable (pg : H)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ ‖𝓐 hΦ.summable (pf : H) - 𝓐 hΦ.summable f‖ +
+          (‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ +
+            ‖𝓐 hΦ.summable g - 𝓐 hΦ.summable (pg : H)‖) := by
         gcongr
-        exact magnitudeMeasurementDistance_triangle Φ hΦ.summable _ _ _
+        exact norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ ≤ _ := by linarith
   have hphase := phaseDistance_le_norm_sub_add_phaseDistance_add_norm_sub
     (𝕜 := 𝕜) f (pf : H) g (pg : H)
@@ -582,7 +580,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     (G : ℕ → ℝ)
     (hG_stable : ∀ m (f g : V m),
       min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
+        G m * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
     {γ R : ℝ} (f g : H)
     (hf : ∀ m, ‖f - (V m).orthogonalProjectionOnto f‖ ≤
       G (m + 1) ^ (-γ) * R * ‖f‖)
@@ -592,7 +590,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G (m + 1) * Real.sqrt B) *
           (G (m + 2) ^ (-γ) * R * (‖f‖ + ‖g‖)) +
-        G (m + 1) * magnitudeMeasurementDistance Φ hΦ.summable f g := by
+        G (m + 1) * ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ := by
   have hG_pos := stability_constant_succ_pos Φ hΦ.summable V hV_dim G hG_stable m
   have hproj := phaseDistance_le_projection_estimate Φ hΦ (V (m + 1)) hG_pos.le
     (hG_stable (m + 1)) f g
@@ -619,7 +617,7 @@ theorem holder_stability_on_approximable_vectors
     (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
     (hG_stable : ∀ m (f g : V m),
       min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * magnitudeMeasurementDistance Φ hΦ.summable (f : H) (g : H))
+        G m * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
     {γ R : ℝ} (hγ : 1 < γ) (hR : 0 < R) :
     let 𝓑 : Set H := {f | ∀ m,
       ‖f - (V m).orthogonalProjectionOnto f‖ ≤
@@ -627,7 +625,7 @@ theorem holder_stability_on_approximable_vectors
     ∃ C : ℝ, 0 < C ∧ ∀ f ∈ 𝓑, ∀ g ∈ 𝓑,
       min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
         C * (‖f‖ + ‖g‖) ^ (1 / γ) *
-          magnitudeMeasurementDistance Φ hΦ.summable f g ^ ((γ - 1) / γ) := by
+          ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ ^ ((γ - 1) / γ) := by
   by_cases hfd : FiniteDimensional 𝕜 H
   · exact (hH hfd).elim
   dsimp only

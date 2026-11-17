@@ -27,22 +27,21 @@ variable {I : Type*}
 positive multiple of the distance between magnitude-analysis vectors. -/
 def has_lower_lipschitz_bound_for_magnitude_measurements (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : Prop :=
-  ∃ C : ℝ, has_lipschitz_stable_phase_retrieval (𝕜 := 𝕜)
-    (magnitudeAnalysisOperator Φ hΦ) C
+  ∃ C : ℝ, has_lipschitz_stable_phase_retrieval (𝕜 := 𝕜) (𝓐 hΦ) C
 
 /-- A lower Lipschitz bound is a uniform recovery estimate with some positive constant. -/
 theorem has_lower_lipschitz_bound_for_magnitude_measurements_iff (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
     has_lower_lipschitz_bound_for_magnitude_measurements Φ hΦ ↔
       ∃ C : ℝ, 0 < C ∧ ∀ f g : H,
-        min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * magnitudeMeasurementDistance Φ hΦ f g := by
+        min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
   simp only [has_lower_lipschitz_bound_for_magnitude_measurements,
-    has_lipschitz_stable_phase_retrieval, magnitudeMeasurementDistance]
+    has_lipschitz_stable_phase_retrieval]
 
 /-- Hölder-stable magnitude measurements on a signal class, with fixed constant and exponent. -/
 def has_holder_stable_magnitude_measurements_on (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C γ : ℝ) (s : Set H) : Prop :=
-  has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) (magnitudeAnalysisOperator Φ hΦ) C γ s
+  has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) (𝓐 hΦ) C γ s
 
 /-- Hölder-stable magnitude measurements are a recovery estimate on the specified signal class. -/
 theorem has_holder_stable_magnitude_measurements_on_iff (Φ : I → H)
@@ -50,7 +49,7 @@ theorem has_holder_stable_magnitude_measurements_on_iff (Φ : I → H)
     has_holder_stable_magnitude_measurements_on Φ hΦ C γ s ↔
       0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
         min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
-          C * magnitudeMeasurementDistance Φ hΦ f g ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
+          C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
   rfl
 
 /-- A family has a positive upper Lipschitz bound if the distance between magnitude-analysis
@@ -58,7 +57,7 @@ vectors is bounded by a fixed positive multiple of phase distance. -/
 def has_upper_lipschitz_bound_for_magnitude_measurements (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ f g : H,
-    magnitudeMeasurementDistance Φ hΦ f g ≤
+    ‖𝓐 hΦ f - 𝓐 hΦ g‖ ≤
       C * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖
 
 /-- A family has bi-Lipschitz-stable magnitude measurements if its magnitude analysis
@@ -70,13 +69,13 @@ def has_bi_lipschitz_stability_for_magnitude_measurements (Φ : I → H)
 
 private lemma norm_analysisOperator_le_sqrt_mul_norm
     (Φ : I → H) {B : ℝ} (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) (f : H) :
-    ‖analysisOperator Φ hΦ.summable f‖ ≤ Real.sqrt B * ‖f‖ := by
+    ‖𝓣 hΦ.summable f‖ ≤ Real.sqrt B * ‖f‖ := by
   have hB : 0 ≤ B := hΦ.pos.le
-  have hnorm_sq : ‖analysisOperator Φ hΦ.summable f‖ ^ 2 =
+  have hnorm_sq : ‖𝓣 hΦ.summable f‖ ^ 2 =
       ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 := by
-    simpa [analysisOperator] using
-      lp.norm_rpow_eq_tsum (by norm_num) (analysisOperator Φ hΦ.summable f)
-  have hsq : ‖analysisOperator Φ hΦ.summable f‖ ^ 2 ≤ B * ‖f‖ ^ 2 := by
+    simpa [analysisOperator, norm_inner_symm] using
+      lp.norm_rpow_eq_tsum (by norm_num) (𝓣 hΦ.summable f)
+  have hsq : ‖𝓣 hΦ.summable f‖ ^ 2 ≤ B * ‖f‖ ^ 2 := by
     rw [hnorm_sq]
     exact hΦ.le f
   have htarget_sq : (Real.sqrt B * ‖f‖) ^ 2 = B * ‖f‖ ^ 2 := by
@@ -89,7 +88,7 @@ square root of its upper frame bound. -/
 lemma magnitudeAnalysisOperator_upper_lipschitz_bound
     (Φ : I → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) (f g : H) :
-    magnitudeMeasurementDistance Φ hΦ.summable f g ≤
+    ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ ≤
       Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
   have hsqrt : 0 < Real.sqrt B := Real.sqrt_pos.2 hΦ.pos
   rw [← div_le_iff₀' hsqrt]
@@ -99,15 +98,10 @@ lemma magnitudeAnalysisOperator_upper_lipschitz_bound
   · rintro d ⟨α, hα, rfl⟩
     apply (div_le_iff₀' hsqrt).2
     calc
-      ‖magnitudeAnalysisOperator Φ hΦ.summable f -
-          magnitudeAnalysisOperator Φ hΦ.summable g‖ ≤
-          ‖analysisOperator Φ hΦ.summable (f - α • g)‖ := by
-            apply lp.norm_mono (by norm_num)
-            intro n
-            change ‖‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖‖ ≤
-              ‖⟪f - α • g, Φ n⟫_𝕜‖
-            simpa [Real.norm_eq_abs, inner_sub_left, inner_smul_left, norm_mul, hα] using
-              (abs_norm_sub_norm_le ⟪f, Φ n⟫_𝕜 ⟪α • g, Φ n⟫_𝕜)
+      ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ ≤ ‖𝓣 hΦ.summable (f - α • g)‖ := by
+        rw [← magnitudeAnalysisOperator_eq_of_phase_equivalent hΦ.summable
+          (show phase_equivalent (𝕜 := 𝕜) (α • g) g from ⟨α, hα, rfl⟩)]
+        exact norm_magnitudeAnalysisOperator_sub_le hΦ.summable f (α • g)
       _ ≤ Real.sqrt B * ‖f - α • g‖ :=
         norm_analysisOperator_le_sqrt_mul_norm Φ hΦ (f - α • g)
 

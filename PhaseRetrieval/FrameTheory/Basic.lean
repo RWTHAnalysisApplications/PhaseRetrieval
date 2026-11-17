@@ -76,11 +76,20 @@ def has_square_summable_coefficients (Φ : I → H) : Prop :=
   ∀ f : H, Summable (fun n : I ↦ ‖⟪f, Φ n⟫_𝕜‖ ^ 2)
 
 /-- The analysis operator of a family with square summable coefficients, taking values in `ℓ²`. -/
-def analysisOperator (Φ : I → H)
+def analysisOperator {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : H → lp (fun _ : I ↦ 𝕜) 2 :=
-  fun f ↦ ⟨fun n ↦ ⟪f, Φ n⟫_𝕜, by
+  fun f ↦ ⟨fun n ↦ ⟪Φ n, f⟫_𝕜, by
     apply memℓp_gen
-    simpa using hΦ f⟩
+    simpa [norm_inner_symm] using hΦ f⟩
+
+/-- Scoped notation for the analysis operator. -/
+scoped notation "𝓣" => analysisOperator
+
+/-- The entries of the analysis operator are the inner products with the family. -/
+@[simp] theorem analysisOperator_apply (Φ : I → H)
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) (n : I) :
+    𝓣 hΦ f n = ⟪Φ n, f⟫_𝕜 :=
+  rfl
 
 -- Note: We explicitly need to state the summability of the frame coefficients
 --       in the definition of an upper frame bound, because Lean doesnt automatically
