@@ -14,6 +14,8 @@ on subsets of real or complex normed spaces, with values in a normed additive co
 group. Additional properties of the measurement map are assumed in individual results.
 -/
 
+open scoped NNReal
+
 namespace PhaseRetrieval
 
 variable {𝕜 E R : Type*} [RCLike 𝕜]
@@ -43,6 +45,11 @@ def has_holder_stable_phase_retrieval_on (M : E → R) (C γ : ℝ) (s : Set E) 
   0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)
+
+/-- The measurement distance under `M` is bounded by `C > 0` times the phase distance. -/
+def has_upper_phase_lipschitz_bound (M : E → R) (C : ℝ) : Prop :=
+  0 < C ∧ ∀ f g : E,
+    ‖M f - M g‖ ≤ C * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖
 
 /-- Lipschitz stability on the universal set is stability on the whole space. -/
 theorem has_lipschitz_stable_phase_retrieval_on_univ_iff (M : E → R) (C : ℝ) :
@@ -225,5 +232,15 @@ theorem one_le_of_has_holder_stable_phase_retrieval_on
   exact one_le_of_le_mul_right₀ (norm_pos_iff.mpr hf₀)
     (by simpa only [phaseDistance_zero_right, hMzero, sub_zero, hM, norm_zero,
       add_zero, mul_assoc, hpow] using h.2.2.2 f hf 0 hzero)
+
+/-- A `K`-Lipschitz measurement map that is invariant under unimodular scalars has upper
+phase-Lipschitz bound `K`. -/
+theorem has_upper_phase_lipschitz_bound_of_lipschitzWith {M : E → R} {K : ℝ≥0} (hK : 0 < K)
+    (hM : LipschitzWith K M) (hM_phase : ∀ (ω : 𝕜) (f : E), ‖ω‖ = 1 → M (ω • f) = M f) :
+    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) M K := by
+  refine ⟨hK, fun f g ↦ ?_⟩
+  obtain ⟨α, hα, hmin⟩ := exists_phaseDistance_eq_norm_sub_smul (𝕜 := 𝕜) f g
+  rw [hmin, ← hM_phase α g hα, ← dist_eq_norm, ← dist_eq_norm]
+  exact hM.dist_le_mul f (α • g)
 
 end PhaseRetrieval

@@ -11,7 +11,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 
 The magnitude analysis operator of a family with square summable coefficients takes values in
 `ℓ²`. The squared `ℓ²`-distance between two magnitude measurements is the sum of the squared
-differences of the individual magnitudes.
+differences of the individual magnitudes. An upper frame bound `B` makes the operator
+`√B`-Lipschitz, and for a Parseval frame it preserves norms.
 -/
 
 open scoped InnerProductSpace
@@ -46,6 +47,17 @@ the family. -/
     ‖𝓐 hΦ f‖ = ‖𝓣 hΦ f‖ :=
   lp.norm_toNorm
 
+/-- The magnitude analysis operator of a Parseval frame preserves norms. -/
+theorem norm_magnitudeAnalysisOperator_of_is_parseval_frame {Φ : I → H}
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (hP : is_parseval_frame (𝕜 := 𝕜) Φ)
+    (f : H) :
+    ‖𝓐 hΦ f‖ = ‖f‖ := by
+  have hsq : ‖𝓐 hΦ f‖ ^ 2 = ‖f‖ ^ 2 := by
+    rw [norm_magnitudeAnalysisOperator, norm_analysisOperator_sq_eq_tsum]
+    exact le_antisymm (by simpa using hP.upper_frame_bound.le f)
+      (by simpa using hP.lower_frame_bound.le f)
+  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg f)).1 hsq
+
 /-- The magnitude analysis operator maps zero to zero. -/
 @[simp] theorem magnitudeAnalysisOperator_zero {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
@@ -78,6 +90,21 @@ theorem norm_magnitudeAnalysisOperator_sub_le {Φ : I → H}
   simpa [inner_sub_right, norm_inner_symm] using
     abs_norm_sub_norm_le ⟪Φ n, f⟫_𝕜 ⟪Φ n, g⟫_𝕜
 
+/-- An upper frame bound `B` makes the magnitude analysis operator `√B`-Lipschitz. -/
+theorem lipschitzWith_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
+    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    LipschitzWith (Real.toNNReal (Real.sqrt B)) (𝓐 hΦ.summable) := by
+  refine LipschitzWith.of_dist_le_mul fun f g ↦ ?_
+  rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (Real.sqrt_nonneg B)]
+  exact (norm_magnitudeAnalysisOperator_sub_le hΦ.summable f g).trans
+    (hΦ.norm_analysisOperator_le (f - g))
+
+/-- The magnitude analysis operator of a family with an upper frame bound is continuous. -/
+theorem continuous_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
+    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    Continuous (𝓐 hΦ.summable) :=
+  (lipschitzWith_magnitudeAnalysisOperator hΦ).continuous
+
 /-- A family with square summable coefficients does phase retrieval exactly when its magnitude
 analysis operator determines signals up to phase. -/
 theorem does_phase_retrieval_iff_is_phase_retrievable_magnitudeAnalysisOperator
@@ -93,6 +120,24 @@ theorem does_phase_retrieval_iff_is_phase_retrievable_magnitudeAnalysisOperator
       congrArg (fun v : lp (fun _ : I ↦ ℝ) 2 ↦ v n) hfg
   · intro h f g hfg
     apply h
+    ext n
+    simpa only [magnitudeAnalysisOperator_apply] using hfg n
+
+/-- A family with square summable coefficients does phase retrieval on `𝒞` exactly when its
+magnitude analysis operator determines the signals in `𝒞` up to phase. -/
+theorem does_phase_retrieval_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
+    {Φ : I → H} (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (𝒞 : Set H) :
+    does_phase_retrieval_on (𝕜 := 𝕜) Φ 𝒞 ↔
+      is_phase_retrievable_on (𝕜 := 𝕜) (𝓐 hΦ) 𝒞 := by
+  rw [does_phase_retrieval_on_iff_pointwise]
+  constructor
+  · intro h f hf g hg hfg
+    apply h f hf g hg
+    intro n
+    simpa only [magnitudeAnalysisOperator_apply] using
+      congrArg (fun v : lp (fun _ : I ↦ ℝ) 2 ↦ v n) hfg
+  · intro h f hf g hg hfg
+    apply h hf hg
     ext n
     simpa only [magnitudeAnalysisOperator_apply] using hfg n
 

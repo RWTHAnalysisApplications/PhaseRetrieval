@@ -287,15 +287,14 @@ theorem exists_phase_separated_vectors_with_close_measurements
 
 /-- In an infinite-dimensional Hilbert space, a frame whose vector norms are uniformly
 bounded below does not have Lipschitz-stable magnitude measurements. -/
-theorem not_has_lipschitz_stability_of_infiniteDimensional
+theorem not_does_lipschitz_SPR_of_not_finiteDimensional
     (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {c : ℝ}
     (hΦ : has_upper_frame_bound (𝕜 := 𝕜) Φ)
     (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
-    ¬ has_lower_lipschitz_bound_for_magnitude_measurements
-      Φ hΦ.summable := by
+    ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ := by
   obtain ⟨B, hB⟩ := hΦ
-  rw [has_lower_lipschitz_bound_for_magnitude_measurements_iff]
-  rintro ⟨C, hC, hstable⟩
+  rintro ⟨C, _, h⟩
+  obtain ⟨hC, hstable⟩ := h
   obtain ⟨f, g, hphase, hmeasure⟩ :=
     exists_phase_separated_vectors_with_close_measurements hH Φ hB hc hΦ_norm C⁻¹
       (inv_pos.mpr hC)
@@ -491,38 +490,11 @@ private lemma holder_bound_of_discrete_estimates
         nlinarith [Real.rpow_nonneg hGN_pos.le (γ - 1)]
       _ = C * S ^ (1 / γ) * d ^ ((γ - 1) / γ) := by rw [hx_mul, mul_assoc]
 
-private lemma stability_constant_succ_pos
-    (Φ : ℕ → H)
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ)
-    (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
-    (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
-    (G : ℕ → ℝ)
-    (hG_stable : ∀ m (f g : V m),
-      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * ‖𝓐 hΦ (f : H) - 𝓐 hΦ (g : H)‖)
-    (m : ℕ) : 0 < G (m + 1) := by
-  have hdim : 0 < Module.finrank 𝕜 (V (m + 1)) :=
-    lt_of_le_of_lt (Nat.zero_le _) (hV_dim m)
-  obtain ⟨u, hu⟩ :=
-    (Module.finrank_pos_iff_exists_ne_zero (R := 𝕜) (M := V (m + 1))).mp hdim
-  have hu_norm : 0 < ‖(u : H)‖ := norm_pos_iff.mpr (Subtype.coe_ne_coe.mpr hu)
-  have hmeasure : 0 ≤
-      ‖𝓐 hΦ (u : H) - 𝓐 hΦ 0‖ := norm_nonneg _
-  have hlocal : ‖(u : H)‖ ≤ G (m + 1) *
-      ‖𝓐 hΦ (u : H) - 𝓐 hΦ 0‖ := by
-    simpa using hG_stable (m + 1) u 0
-  by_contra hG
-  exact (not_le_of_gt hu_norm)
-    (hlocal.trans (mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hG) hmeasure))
-
 private lemma phaseDistance_le_projection_estimate
     (Φ : ℕ → H) {B G₀ : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (W : Submodule 𝕜 H) [FiniteDimensional 𝕜 W]
-    (hG₀ : 0 ≤ G₀)
-    (hstable : ∀ f g : W,
-      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G₀ * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
+    (hstable : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) (𝓐 hΦ.summable) G₀ (W : Set H))
     (f g : H) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G₀ * Real.sqrt B) *
@@ -537,7 +509,7 @@ private lemma phaseDistance_le_projection_estimate
           ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable (pf : H)‖ :=
         norm_sub_rev _ _
       _ ≤ Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖f - ω • (pf : H)‖ :=
-        magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
+        (has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator hΦ).2 _ _
       _ ≤ Real.sqrt B * ‖f - (pf : H)‖ := by
         gcongr
         simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) f (pf : H) norm_one
@@ -546,7 +518,7 @@ private lemma phaseDistance_le_projection_estimate
     calc
       ‖𝓐 hΦ.summable g - 𝓐 hΦ.summable (pg : H)‖ ≤
           Real.sqrt B * min_{‖ω : 𝕜‖ = 1} ‖g - ω • (pg : H)‖ :=
-        magnitudeAnalysisOperator_upper_lipschitz_bound Φ hΦ _ _
+        (has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator hΦ).2 _ _
       _ ≤ Real.sqrt B * ‖g - (pg : H)‖ := by
         gcongr
         simpa using phaseDistance_le_norm_sub_smul (𝕜 := 𝕜) g (pg : H) norm_one
@@ -567,8 +539,8 @@ private lemma phaseDistance_le_projection_estimate
       _ ≤ _ := by linarith
   have hphase := phaseDistance_le_norm_sub_add_phaseDistance_add_norm_sub
     (𝕜 := 𝕜) f (pf : H) g (pg : H)
-  have hlocal := hstable pf pg
-  have hscaled := mul_le_mul_of_nonneg_left hmeasure hG₀
+  have hlocal := hstable.2 pf pf.2 pg pg.2
+  have hscaled := mul_le_mul_of_nonneg_left hmeasure hstable.1.le
   dsimp [pf, pg] at hphase hlocal hscaled ⊢
   nlinarith
 
@@ -576,11 +548,9 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     (Φ : ℕ → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
-    (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
     (G : ℕ → ℝ)
-    (hG_stable : ∀ m (f g : V m),
-      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
+    (hG_stable : ∀ m, has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜)
+      (𝓐 hΦ.summable) (G m) (V m : Set H))
     {γ R : ℝ} (f g : H)
     (hf : ∀ m, ‖f - (V m).orthogonalProjectionOnto f‖ ≤
       G (m + 1) ^ (-γ) * R * ‖f‖)
@@ -591,9 +561,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
       (1 + G (m + 1) * Real.sqrt B) *
           (G (m + 2) ^ (-γ) * R * (‖f‖ + ‖g‖)) +
         G (m + 1) * ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ := by
-  have hG_pos := stability_constant_succ_pos Φ hΦ.summable V hV_dim G hG_stable m
-  have hproj := phaseDistance_le_projection_estimate Φ hΦ (V (m + 1)) hG_pos.le
-    (hG_stable (m + 1)) f g
+  have hproj := phaseDistance_le_projection_estimate Φ hΦ (V (m + 1)) (hG_stable (m + 1)) f g
   have herr :
       ‖f - (V (m + 1)).orthogonalProjectionOnto f‖ +
           ‖g - (V (m + 1)).orthogonalProjectionOnto g‖ ≤
@@ -603,7 +571,9 @@ private lemma phaseDistance_le_shifted_discrete_estimate
         add_le_add (by simpa [Nat.add_assoc] using hf (m + 1))
           (by simpa [Nat.add_assoc] using hg (m + 1))
       _ = _ := by ring
-  have hfactor : 0 ≤ 1 + G (m + 1) * Real.sqrt B := by positivity
+  have hfactor : 0 ≤ 1 + G (m + 1) * Real.sqrt B := by
+    have := (hG_stable (m + 1)).1
+    positivity
   exact hproj.trans (add_le_add (mul_le_mul_of_nonneg_left herr hfactor) (le_refl _))
 
 /-- Vectors that are approximated sufficiently rapidly by finite-dimensional subspaces
@@ -612,20 +582,14 @@ theorem holder_stability_on_approximable_vectors
     (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
-    (hV_dim : ∀ m, Module.finrank 𝕜 (V m) < Module.finrank 𝕜 (V (m + 1)))
     (G : ℕ → ℝ) (hG_mono : Monotone G)
     (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
-    (hG_stable : ∀ m (f g : V m),
-      min_{‖ω : 𝕜‖ = 1} ‖(f : H) - ω • (g : H)‖ ≤
-        G m * ‖𝓐 hΦ.summable (f : H) - 𝓐 hΦ.summable (g : H)‖)
+    (hG_stable : ∀ m, does_lipschitz_SPR_on_with (𝕜 := 𝕜) Φ (G m) (V m : Set H))
     {γ R : ℝ} (hγ : 1 < γ) (hR : 0 < R) :
     let 𝓑 : Set H := {f | ∀ m,
       ‖f - (V m).orthogonalProjectionOnto f‖ ≤
         G (m + 1) ^ (-γ) * R * ‖f‖}
-    ∃ C : ℝ, 0 < C ∧ ∀ f ∈ 𝓑, ∀ g ∈ 𝓑,
-      min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
-        C * (‖f‖ + ‖g‖) ^ (1 / γ) *
-          ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ ^ ((γ - 1) / γ) := by
+    does_gamma_holder_SPR_on_with (𝕜 := 𝕜) Φ ((γ - 1) / γ) 𝓑 := by
   by_cases hfd : FiniteDimensional 𝕜 H
   · exact (hH hfd).elim
   dsimp only
@@ -636,8 +600,11 @@ theorem holder_stability_on_approximable_vectors
   have hsqrt : 0 < Real.sqrt B := Real.sqrt_pos.2 hΦ.pos
   obtain ⟨C, hC, hholder⟩ :=
     holder_bound_of_discrete_estimates G' hG'_mono hG'_tendsto hsqrt hR hγ
-  refine ⟨C, hC, ?_⟩
-  intro f hf g hg
+  have hγ₀ : 0 < γ := zero_lt_one.trans hγ
+  have hexp : 1 - (γ - 1) / γ = 1 / γ := by field_simp; ring
+  refine ⟨C, hΦ.summable, hC, div_pos (sub_pos.2 hγ) hγ₀, (div_le_one hγ₀).2 (by linarith),
+    fun f hf g hg ↦ ?_⟩
+  rw [hexp, mul_right_comm]
   apply hholder (add_nonneg (norm_nonneg f) (norm_nonneg g))
   · exact norm_nonneg _
   · exact phaseDistance_nonneg f g
@@ -647,6 +614,7 @@ theorem holder_stability_on_approximable_vectors
       _ ≤ ‖f‖ + ‖g‖ := by simpa using norm_sub_le f g
   · intro m
     simpa [G', Nat.add_assoc] using
-      phaseDistance_le_shifted_discrete_estimate Φ hΦ V hV_dim G hG_stable f g hf hg m
+      phaseDistance_le_shifted_discrete_estimate Φ hΦ V G
+        (fun m ↦ (does_lipschitz_SPR_on_with_iff hΦ.summable _ _).1 (hG_stable m)) f g hf hg m
 
 end PhaseRetrieval.InnerProductMeasurements

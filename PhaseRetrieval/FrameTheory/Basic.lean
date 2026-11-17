@@ -91,6 +91,12 @@ scoped notation "𝓣" => analysisOperator
     𝓣 hΦ f n = ⟪Φ n, f⟫_𝕜 :=
   rfl
 
+/-- The squared norm of the analysis coefficients is the sum of their squared magnitudes. -/
+theorem norm_analysisOperator_sq_eq_tsum {Φ : I → H}
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) :
+    ‖𝓣 hΦ f‖ ^ 2 = ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 := by
+  simpa [norm_inner_symm] using lp.norm_rpow_eq_tsum (by norm_num) (𝓣 hΦ f)
+
 -- Note: We explicitly need to state the summability of the frame coefficients
 --       in the definition of an upper frame bound, because Lean doesnt automatically
 --       infer it from the inequality.
@@ -118,6 +124,13 @@ theorem is_upper_frame_bound.le {B : ℝ} {Φ : I → H}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) (f : H) :
     ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 ≤ B * ‖f‖ ^ 2 :=
   hΦ.2.2 f
+
+/-- An upper frame bound `B` bounds the analysis operator by `√B`. -/
+theorem is_upper_frame_bound.norm_analysisOperator_le {B : ℝ} {Φ : I → H}
+    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) (f : H) :
+    ‖𝓣 hΦ.summable f‖ ≤ Real.sqrt B * ‖f‖ := by
+  rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg f), ← Real.sqrt_mul hΦ.pos.le]
+  exact Real.sqrt_le_sqrt ((norm_analysisOperator_sq_eq_tsum hΦ.summable f).trans_le (hΦ.le f))
 
 /-- A family has an upper frame bound if it admits some specified upper frame bound.
 Equivalently, it is a Bessel sequence. -/
