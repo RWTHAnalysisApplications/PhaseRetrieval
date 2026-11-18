@@ -11,7 +11,6 @@ import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
 Let `F` be a complex linear subspace of a complex vector lattice `Z`.
 
 If `F` does PR, then `F` contains no pair of nonzero disjoint vectors.
-These results require neither a norm nor completeness.
 -/
 
 namespace PhaseRetrieval.VectorLattices.Complex
@@ -69,14 +68,14 @@ private lemma linearIndependent_of_modulus_inf_modulus_eq_zero {u v : Z}
   exact (smul_ne_zero (ne_of_gt (lt_min (norm_pos_iff.mpr ha0) zero_lt_one))
     ((modulus_eq_zero_iff v).not.mpr hv)) hmin
 
-/-- If a complex linear subspace `F ⊆ Z` does PR, then the moduli of any two
-nonzero vectors in `F` have nonzero infimum. -/
-theorem modulus_inf_modulus_ne_zero_of_does_phase_retrieval
-    (F : Submodule ℂ Z) (hF : does_phase_retrieval (F : Set Z))
+/-- If a complex linear subspace `F ⊆ Z` does PR, then `F` contains no pair of
+nonzero disjoint vectors. -/
+theorem modulus_inf_modulus_ne_zero_of_does_PR
+    (F : Submodule ℂ Z) (hF : does_PR (F : Set Z))
     {u v : Z} (hu : u ∈ F) (hv : v ∈ F) (hu0 : u ≠ 0) (hv0 : v ≠ 0) :
     |u|_ℂ ⊓ |v|_ℂ ≠ 0 := by
   intro huv
-  obtain ⟨a, _, ha⟩ := (does_phase_retrieval_iff _).mp hF
+  obtain ⟨a, _, ha⟩ := (does_PR_iff _).mp hF
     (u + v) (F.add_mem hu hv) (u - v) (F.sub_mem hu hv)
     (modulus_add_eq_modulus_sub_of_inf_eq_zero huv)
   have hcoeff := (linearIndependent_of_modulus_inf_modulus_eq_zero hu0 hv0 huv).eq_of_pair

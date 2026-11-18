@@ -62,11 +62,11 @@ private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H}
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
 
 /-- A frame that does phase retrieval has the complement property. -/
-theorem has_complement_property_of_does_phase_retrieval
+theorem has_complement_property_of_does_PR
     {Φ : I → H} (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
-    (h_phase : does_phase_retrieval (𝕜 := 𝕜) Φ) :
+    (h_phase : does_PR (𝕜 := 𝕜) Φ) :
     has_complement_property (𝕜 := 𝕜) Φ := by
-  rw [does_phase_retrieval_iff_pointwise] at h_phase
+  rw [does_PR_iff_pointwise] at h_phase
   intro S
   by_contra h_complement
   push Not at h_complement

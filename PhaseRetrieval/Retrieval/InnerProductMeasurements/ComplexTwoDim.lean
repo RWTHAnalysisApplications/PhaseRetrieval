@@ -92,11 +92,11 @@ private lemma exists_not_phase_equivalent_of_collinear {β : Fin 3 → ℂ}
 
 /-- The vectors `(1, 0), (β₁, 1), (β₂, 1), (β₃, 1)` do phase retrieval in `ℂ²` if and only if the
 points `β₁, β₂, β₃` of the complex plane are not collinear. -/
-theorem does_phase_retrieval_cons_iff_not_collinear {β : Fin 3 → ℂ} :
-    does_phase_retrieval (𝕜 := ℂ)
+theorem does_PR_cons_iff_not_collinear {β : Fin 3 → ℂ} :
+    does_PR (𝕜 := ℂ)
         (Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) ↔
       ¬Collinear ℝ (Set.range β) := by
-  rw [does_phase_retrieval_iff_pointwise]
+  rw [does_PR_iff_pointwise]
   simp only [Fin.forall_fin_succ (n := 3), Fin.cons_zero, Fin.cons_succ,
     inner_euclideanSpace_fin_two]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
@@ -145,11 +145,11 @@ private lemma conj_mul_add_conj_mul_ne_zero {p q : ℂ} (h : p ≠ 0 ∨ q ≠ 0
 
 /-- Four vectors `φ₀, …, φ₃ ∈ ℂ²` do phase retrieval if the determinants `det (φ₀, φₖ)`, `k ≥ 1`,
 are nonzero and the points `⟪φ₀, φₖ⟫ / det (φ₀, φₖ)` are not collinear. -/
-theorem does_phase_retrieval_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ (Fin 2))
+theorem does_PR_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ (Fin 2))
     (hdet : ∀ k : Fin 3, φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0 ≠ 0)
     (hcol : ¬Collinear ℝ (Set.range fun k : Fin 3 ↦
       ⟪φ 0, φ k.succ⟫_ℂ / (φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0))) :
-    does_phase_retrieval (𝕜 := ℂ) φ := by
+    does_PR (𝕜 := ℂ) φ := by
   set μ : Fin 3 → ℂ := fun k ↦ φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0
   have hφ : φ 0 0 ≠ 0 ∨ φ 0 1 ≠ 0 := by
     by_contra! h
@@ -160,8 +160,8 @@ theorem does_phase_retrieval_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ
     Fin.cases (inv_ne_zero hD) fun k ↦ inv_ne_zero (hdet k)
   let e := (LinearEquiv.ofInjectiveEndo _ (normalizingMap_injective hD)).toContinuousLinearEquiv
   -- Normalizing by `e` and rescaling turns `φ` into `(1, 0), (β₁, 1), (β₂, 1), (β₃, 1)`.
-  rw [← does_phase_retrieval_comp_iff e, ← does_phase_retrieval_smul_iff hc]
-  convert (does_phase_retrieval_cons_iff_not_collinear
+  rw [← does_PR_comp_iff e, ← does_PR_smul_iff hc]
+  convert (does_PR_cons_iff_not_collinear
     (β := fun k ↦ ⟪φ 0, φ k.succ⟫_ℂ / μ k)).mpr hcol using 1
   funext n
   refine Fin.cases ?_ (fun k ↦ ?_) n <;> ext i <;> fin_cases i

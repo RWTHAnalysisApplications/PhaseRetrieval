@@ -31,11 +31,11 @@ def magnitudeAnalysisOperator (Φ : I → H)
 
 /-- A family with square summable coefficients does phase retrieval exactly when its magnitude
 analysis operator determines signals up to phase. -/
-theorem does_phase_retrieval_iff_is_phase_retrievable_magnitudeAnalysisOperator
+theorem does_PR_iff_is_phase_retrievable_magnitudeAnalysisOperator
     (Φ : I → H) (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
-    does_phase_retrieval (𝕜 := 𝕜) Φ ↔
+    does_PR (𝕜 := 𝕜) Φ ↔
       is_phase_retrievable (𝕜 := 𝕜) (magnitudeAnalysisOperator Φ hΦ) := by
-  simp only [does_phase_retrieval, is_phase_retrievable, is_retrievable, Subtype.ext_iff]
+  simp only [does_PR, is_phase_retrievable, is_retrievable, Subtype.ext_iff]
   rfl
 
 /-- The distance between the magnitude measurements of two vectors. -/

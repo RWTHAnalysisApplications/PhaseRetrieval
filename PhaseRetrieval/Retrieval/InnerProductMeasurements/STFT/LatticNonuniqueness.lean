@@ -100,10 +100,10 @@ private lemma not_phase_equivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h 
 
 /-- Spectrogram samples on equally spaced horizontal lines `ω ∈ ω₀ + (1 / s) ℤ` never determine
 square-integrable signals up to a global phase, whatever the window. -/
-theorem not_does_phase_retrieval_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
+theorem not_does_PR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
     {S : Set (ℝ × ℝ)} {ω₀ s : ℝ} (hs : 0 < s) (hS : ∀ z ∈ S, ∃ k : ℤ, z.2 = ω₀ + k / s) :
-    ¬ does_phase_retrieval (𝕜 := ℂ) (gaborSystem g S) := by
-  rw [does_phase_retrieval_gaborSystem_iff_norm_stft]
+    ¬ does_PR (𝕜 := ℂ) (gaborSystem g S) := by
+  rw [does_PR_gaborSystem_iff_norm_stft]
   intro H
   by_cases hg : g = 0
   · subst hg
@@ -122,12 +122,12 @@ theorem not_does_phase_retrieval_gaborSystem_of_subset_lines (g : ℝ →₂[vol
 
 /-- Spectrogram samples on a shifted lattice never determine square-integrable signals up to a
 global phase, whatever the window. -/
-theorem not_does_phase_retrieval_gaborSystem_lattice (g : ℝ →₂[volume] ℂ)
+theorem not_does_PR_gaborSystem_lattice (g : ℝ →₂[volume] ℂ)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (z₀ : ℝ × ℝ) :
-    ¬ does_phase_retrieval (𝕜 := ℂ) (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
+    ¬ does_PR (𝕜 := ℂ) (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
   obtain ⟨c, ω₀, s, hs, hΛ⟩ := exists_parallel_lines_of_isZLattice Λ z₀
-  rw [← (chirpₗᵢ c).apply_symm_apply g, does_phase_retrieval_gaborSystem_chirpₗᵢ_iff]
-  refine not_does_phase_retrieval_gaborSystem_of_subset_lines _ (ω₀ := ω₀) hs ?_
+  rw [← (chirpₗᵢ c).apply_symm_apply g, does_PR_gaborSystem_chirpₗᵢ_iff]
+  refine not_does_PR_gaborSystem_of_subset_lines _ (ω₀ := ω₀) hs ?_
   rintro _ ⟨z, hz, rfl⟩
   obtain ⟨k, hk⟩ := hΛ z hz
   exact ⟨k, by simpa [smul_eq_mul] using hk⟩

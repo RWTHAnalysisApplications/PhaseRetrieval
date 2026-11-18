@@ -16,7 +16,7 @@ The following are equivalent:
 * `F` does PR.
 * `F` contains no pair of nonzero disjoint vectors.
 
-If `E` is a normed vector lattice and `C > 0`, the following are equivalent:
+If `E` carries a solid homogeneous quasi-seminorm and `C > 0`, the following are equivalent:
 * `F` does `C`-Lipschitz-SPR.
 * Every pair of normalized vectors `u, v ∈ F` satisfies
 `1 / C ≤ ‖|u| ⊓ |v|‖`.
@@ -71,14 +71,14 @@ private lemma inf_abs_add_sub_eq_zero_of_abs_eq (u v : E) (h : |u| = |v|) :
   rw [add_add_sub_cancel, add_sub_sub_cancel, ← two_smul ℝ u, ← two_smul ℝ v,
     abs_smul', abs_smul', h]
 
-/-- A real linear subspace `F ⊆ E` does PR iff the absolute values of any two
-nonzero vectors in `F` have nonzero infimum. -/
-theorem does_phase_retrieval_iff_abs_inf_abs_ne_zero
+/-- A real linear subspace `F ⊆ E` does PR iff `F` contains no pair of
+nonzero disjoint vectors. -/
+theorem does_PR_iff_abs_inf_abs_ne_zero
     (F : Submodule ℝ E) :
-    does_phase_retrieval (F : Set E) ↔
+    does_PR (F : Set E) ↔
       ∀ u ∈ F, ∀ v ∈ F,
         u ≠ 0 → v ≠ 0 → |u| ⊓ |v| ≠ 0 := by
-  rw [does_phase_retrieval_iff]
+  rw [does_PR_iff]
   constructor
   · intro h u hu v hv hu0 hv0 huv
     have heq := (abs_add_eq_abs_sub_iff u v).mpr huv
@@ -94,14 +94,15 @@ theorem does_phase_retrieval_iff_abs_inf_abs_ne_zero
 
 /-! ## SPR and almost-disjoint vectors -/
 
-variable {E : Type*} [NormedAddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
-variable [NormedVectorLattice E]
+variable {E : Type*} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
+variable [VectorLattice E] [Norm E] [IsQuasiSeminorm E]
+variable [NormSMulClass ℝ E] [HasSolidQuasiSeminorm E]
 
 /-- Taking norms in `abs_abs_add_sub_abs_sub` expresses the measurement difference
 between `u + v` and `u - v` as twice the norm of `|u| ⊓ |v|`. -/
 private lemma norm_abs_add_sub_abs_sub (u v : E) :
     ‖|u + v| - |u - v|‖ = 2 * ‖|u| ⊓ |v|‖ := by
-  simpa [norm_abs_eq_norm, norm_smul] using
+  simpa [HasSolidQuasiSeminorm.norm_abs_eq_norm, norm_smul] using
     congrArg norm (abs_abs_add_sub_abs_sub u v)
 
 /-- Applying `norm_abs_add_sub_abs_sub` to `u + v` and `u - v` expresses the norm
@@ -114,14 +115,15 @@ private lemma norm_inf_abs_add_sub (u v : E) :
   norm_num at h
   exact h.symm
 
-/-- For nonzero `u` and `v`, the infimum of their normalized absolute values is bounded
-above by `|u| ⊓ |v|` scaled by the reciprocal of the smaller norm. -/
+omit [NormSMulClass ℝ E] [HasSolidQuasiSeminorm E] in
+/-- For `u` and `v` with positive quasi-seminorm, the infimum of their normalized absolute
+values is bounded above by `|u| ⊓ |v|` scaled by the reciprocal of the smaller quasi-seminorm. -/
 private lemma normalized_abs_inf_le (u v : E) (hu : 0 < ‖u‖) (hv : 0 < ‖v‖) :
-    |‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v| ≤
-      (min ‖u‖ ‖v‖)⁻¹ • (|u| ⊓ |v|) := by
-  rw [abs_smul', abs_smul', abs_of_nonneg (inv_nonneg.mpr (norm_nonneg u)),
-    abs_of_nonneg (inv_nonneg.mpr (norm_nonneg v)),
-    nonneg_smul_inf _ _ _ (inv_nonneg.mpr (le_min (norm_nonneg u) (norm_nonneg v)))]
+    |‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v| ≤ (min ‖u‖ ‖v‖)⁻¹ • (|u| ⊓ |v|) := by
+  rw [abs_smul', abs_smul', abs_of_nonneg (inv_nonneg.mpr (IsQuasiSeminorm.norm_nonneg u)),
+    abs_of_nonneg (inv_nonneg.mpr (IsQuasiSeminorm.norm_nonneg v)),
+    nonneg_smul_inf _ _ _
+      (inv_nonneg.mpr (le_min (IsQuasiSeminorm.norm_nonneg u) (IsQuasiSeminorm.norm_nonneg v)))]
   exact inf_le_inf
     (smul_le_smul_of_nonneg_right
       ((inv_le_inv₀ hu (lt_min hu hv)).mpr (min_le_left _ _)) (abs_nonneg u))
@@ -131,20 +133,18 @@ private lemma normalized_abs_inf_le (u v : E) (hu : 0 < ‖u‖) (hv : 0 < ‖v�
 /-- Taking norms in `normalized_abs_inf_le` bounds the lattice overlap of the normalized
 vectors by `‖|u| ⊓ |v|‖ / min ‖u‖ ‖v‖`. -/
 private lemma norm_normalized_abs_inf_le (u v : E) (hu : 0 < ‖u‖) (hv : 0 < ‖v‖) :
-    ‖|‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v|‖ ≤
-      (min ‖u‖ ‖v‖)⁻¹ * ‖|u| ⊓ |v|‖ := by
+    ‖|‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v|‖ ≤ (min ‖u‖ ‖v‖)⁻¹ * ‖|u| ⊓ |v|‖ := by
   calc
-    ‖|‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v|‖ ≤
-        ‖(min ‖u‖ ‖v‖)⁻¹ • (|u| ⊓ |v|)‖ := by
-      apply norm_le_norm_of_abs_le_abs
+    ‖|‖u‖⁻¹ • u| ⊓ |‖v‖⁻¹ • v|‖ ≤ ‖(min ‖u‖ ‖v‖)⁻¹ • (|u| ⊓ |v|)‖ := by
+      apply HasSolidQuasiSeminorm.norm_le_norm_of_abs_le_abs
       rw [abs_of_nonneg (le_inf (abs_nonneg _) (abs_nonneg _)),
         abs_of_nonneg (smul_nonneg
-          (inv_nonneg.mpr (le_min (norm_nonneg u) (norm_nonneg v)))
+          (inv_nonneg.mpr (le_min (IsQuasiSeminorm.norm_nonneg u) (IsQuasiSeminorm.norm_nonneg v)))
           (le_inf (abs_nonneg u) (abs_nonneg v)))]
       exact normalized_abs_inf_le u v hu hv
     _ = (min ‖u‖ ‖v‖)⁻¹ * ‖|u| ⊓ |v|‖ := by
       rw [norm_smul, Real.norm_of_nonneg
-        (inv_nonneg.mpr (le_min (norm_nonneg u) (norm_nonneg v)))]
+        (inv_nonneg.mpr (le_min (IsQuasiSeminorm.norm_nonneg u) (IsQuasiSeminorm.norm_nonneg v)))]
 
 private lemma min_norm_le_mul_norm_inf_abs (C : ℝ) (hC : 0 < C) (F : Submodule ℝ E)
     (h : ∀ u ∈ F, ∀ v ∈ F, ‖u‖ = 1 → ‖v‖ = 1 → 1 / C ≤ ‖|u| ⊓ |v|‖)
@@ -152,29 +152,26 @@ private lemma min_norm_le_mul_norm_inf_abs (C : ℝ) (hC : 0 < C) (F : Submodule
     min ‖u‖ ‖v‖ ≤ C * ‖|u| ⊓ |v|‖ := by
   by_cases hm : min ‖u‖ ‖v‖ = 0
   · rw [hm]
-    exact mul_nonneg hC.le (norm_nonneg _)
+    exact mul_nonneg hC.le (IsQuasiSeminorm.norm_nonneg _)
   have hmpos : 0 < min ‖u‖ ‖v‖ :=
-    lt_of_le_of_ne (le_min (norm_nonneg u) (norm_nonneg v)) (Ne.symm hm)
+    lt_of_le_of_ne
+      (le_min (IsQuasiSeminorm.norm_nonneg u) (IsQuasiSeminorm.norm_nonneg v)) (Ne.symm hm)
   have hup : 0 < ‖u‖ := hmpos.trans_le (min_le_left _ _)
   have hvp : 0 < ‖v‖ := hmpos.trans_le (min_le_right _ _)
   have hb := h (‖u‖⁻¹ • u) (F.smul_mem _ hu) (‖v‖⁻¹ • v) (F.smul_mem _ hv)
-    (by simp [norm_smul, hup.ne']) (by simp [norm_smul, hvp.ne'])
+    (by simp [norm_smul, abs_of_pos hup, hup.ne']) (by simp [norm_smul, abs_of_pos hvp, hvp.ne'])
   have hb' : 1 / C ≤ ‖|u| ⊓ |v|‖ / min ‖u‖ ‖v‖ := by
     simpa only [div_eq_mul_inv, mul_comm] using
       hb.trans (norm_normalized_abs_inf_le u v hup hvp)
   simpa only [one_mul, mul_one, mul_comm] using (div_le_div_iff₀ hC hmpos).mp hb'
 
+omit [HasSolidQuasiSeminorm E] in
 /-- For unit vectors `u` and `v`, the real phase distance between `u + v` and `u - v`
 equals `2`. -/
 private lemma phaseDistance_add_sub_of_unit (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     min_{‖ω : ℝ‖ = 1} ‖(u + v) - ω • (u - v)‖ = 2 := by
-  obtain ⟨α, hα, heq⟩ := exists_phaseDistance_eq_norm_sub_smul (𝕜 := ℝ) (u + v) (u - v)
-  rw [Real.norm_eq_abs, abs_eq (zero_le_one : (0 : ℝ) ≤ 1)] at hα
-  rcases hα with rfl | rfl
-  · simpa [add_sub_sub_cancel, ← two_smul ℝ v, norm_smul, hv] using heq
-  · rw [neg_one_smul, sub_neg_eq_add, add_add_sub_cancel, ← two_smul ℝ u, norm_smul, hu]
-      at heq
-    simpa using heq
+  simpa [add_sub_sub_cancel, add_add_sub_cancel, ← two_smul ℝ u, ← two_smul ℝ v,
+    norm_smul, hu, hv] using phaseDistance_real_eq_min (u + v) (u - v)
 
 /-- For `C > 0`, a real linear subspace `F ⊆ E` does `C`-Lipschitz-SPR iff
 the infimum of the absolute values of every pair of unit vectors in `F`
