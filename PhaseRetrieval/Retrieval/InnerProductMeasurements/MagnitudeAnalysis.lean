@@ -107,11 +107,11 @@ theorem continuous_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
 
 /-- A family with square summable coefficients does phase retrieval exactly when its magnitude
 analysis operator determines signals up to phase. -/
-theorem does_phase_retrieval_iff_is_phase_retrievable_magnitudeAnalysisOperator
+theorem does_PR_iff_is_phase_retrievable_magnitudeAnalysisOperator
     {Φ : I → H} (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
-    does_phase_retrieval (𝕜 := 𝕜) Φ ↔
+    does_PR (𝕜 := 𝕜) Φ ↔
       is_phase_retrievable (𝕜 := 𝕜) (𝓐 hΦ) := by
-  rw [does_phase_retrieval_iff_pointwise]
+  rw [does_PR_iff_pointwise]
   constructor
   · intro h f g hfg
     apply h f g
@@ -125,11 +125,11 @@ theorem does_phase_retrieval_iff_is_phase_retrievable_magnitudeAnalysisOperator
 
 /-- A family with square summable coefficients does phase retrieval on `𝒞` exactly when its
 magnitude analysis operator determines the signals in `𝒞` up to phase. -/
-theorem does_phase_retrieval_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
+theorem does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
     {Φ : I → H} (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (𝒞 : Set H) :
-    does_phase_retrieval_on (𝕜 := 𝕜) Φ 𝒞 ↔
+    does_PR_on (𝕜 := 𝕜) Φ 𝒞 ↔
       is_phase_retrievable_on (𝕜 := 𝕜) (𝓐 hΦ) 𝒞 := by
-  rw [does_phase_retrieval_on_iff_pointwise]
+  rw [does_PR_on_iff_pointwise]
   constructor
   · intro h f hf g hg hfg
     apply h f hf g hg

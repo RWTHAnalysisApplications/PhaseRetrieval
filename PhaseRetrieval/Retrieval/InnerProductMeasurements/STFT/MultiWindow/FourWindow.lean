@@ -29,7 +29,7 @@ namespace PhaseRetrieval.InnerProductMeasurements
 /-- At a sample point, equal spectrogram values for all windows determine the pair of short-time
 Fourier transforms with windows `h₀` and `h₁` up to a common unimodular factor. -/
 private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)}
-    (hP : does_phase_retrieval (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
+    (hP : does_PR (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
     (hw : ∀ i, ‖𝓥 (hermiteCombination (P i)) f w‖ = ‖𝓥 (hermiteCombination (P i)) h w‖) :
     ∃ τ : ℂ, ‖τ‖ = 1 ∧ 𝓥 hermite₀ f w = τ * 𝓥 hermite₀ h w ∧
       𝓥 hermite₁ f w = τ * 𝓥 hermite₁ h w := by
@@ -38,7 +38,7 @@ private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fi
         ‖𝓥 (hermiteCombination (P i)) u w‖ := by
     rw [norm_inner_symm, inner_euclideanSpace_fin_two, stft_hermiteCombination]
     simp
-  obtain ⟨τ, hτ, heq⟩ := (does_phase_retrieval_iff_pointwise P).mp hP
+  obtain ⟨τ, hτ, heq⟩ := (does_PR_iff_pointwise P).mp hP
     !₂[𝓥 hermite₀ f w, 𝓥 hermite₁ f w] !₂[𝓥 hermite₀ h w, 𝓥 hermite₁ h w]
     fun i ↦ by rw [key f i, key h i]; exact hw i
   have h₀ := congrArg (fun v : EuclideanSpace ℂ (Fin 2) ↦ v 0) heq
@@ -63,7 +63,7 @@ private lemma lowerDensity_image_conj (A : Set ℂ) : lowerDensity (conj '' A) =
 /-- At a sample point `w`, equal spectrogram values for all windows determine the Bargmann
 transform and its derivative at `w.1 - i w.2` up to a common unimodular factor. -/
 private lemma exists_bargmann_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)}
-    (hP : does_phase_retrieval (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
+    (hP : does_PR (𝕜 := ℂ) P) {f h : ℝ →₂[volume] ℂ} {w : ℝ × ℝ}
     (hw : ∀ i, ‖𝓥 (hermiteCombination (P i)) f w‖ = ‖𝓥 (hermiteCombination (P i)) h w‖) :
     ∃ τ : ℂ, ‖τ‖ = 1 ∧ 𝓑 f ⟨w.1, -w.2⟩ = τ * 𝓑 h ⟨w.1, -w.2⟩ ∧
       deriv (𝓑 f) ⟨w.1, -w.2⟩ = τ * deriv (𝓑 h) ⟨w.1, -w.2⟩ := by
@@ -130,12 +130,12 @@ private lemma phase_equivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ}
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every sampling set `S ⊆ ℝ²` whose points `x - i ω` form a set of uniqueness
 for `F²_{2π}`. -/
-theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
-    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
+    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     {S : Set (ℝ × ℝ)}
     (hS : is_uniqueness_set (fockSpace (2 * π) : Set (ℂ → ℂ)) {z : ℂ | (z.re, -z.im) ∈ S}) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S) := by
-  rw [does_phase_retrieval_multiGaborSystem_iff_norm_stft]
+    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S) := by
+  rw [does_PR_multiGaborSystem_iff_norm_stft]
   intro f h hfh
   -- The sample point `(x, ω)` corresponds to the point `x - i ω` of the Bargmann transforms.
   refine phase_equivalent_of_bargmann_eq_mul hS fun z hz ↦ ?_
@@ -144,11 +144,11 @@ theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_of_is_uniquenes
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every sampling set `S ⊆ ℝ²` of lower density greater than `2`, where `ℝ²` is
 identified with `ℂ`. -/
-theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
-    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
+    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     {S : Set (ℝ × ℝ)} (hS : 2 < lowerDensity (Complex.equivRealProd.symm '' S)) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S) := by
-  refine does_phase_retrieval_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
+    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S) := by
+  refine does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
     (is_uniqueness_set_fockSpace_of_lt_lowerDensity (by positivity) ?_)
   have hset : {z : ℂ | (z.re, -z.im) ∈ S} = conj '' (Complex.equivRealProd.symm '' S) := by
     rw [Set.image_eq_preimage_of_inverse (f := conj) (g := conj) Complex.conj_conj
@@ -159,11 +159,11 @@ theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_of_lt_lowerDens
 
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every lattice of covolume at most `1 / 2`. -/
-theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_zlattice {ι : Type*}
-    {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_multiGaborSystem_hermiteCombination_zlattice {ι : Type*}
+    {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     (hcovol : ZLattice.covolume Λ ≤ 1 / 2) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) Λ) := by
+    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) Λ) := by
   -- The lattice of points `x - i ω` with `(x, ω) ∈ Λ`.
   set e : ℂ ≃L[ℝ] ℝ × ℝ := Complex.equivRealProdCLM.trans
     ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.neg ℝ))
@@ -174,19 +174,19 @@ theorem does_phase_retrieval_multiGaborSystem_hermiteCombination_zlattice {ι : 
   have hset : (0 : ℂ) +ᵥ (Γ : Set ℂ) = {z : ℂ | (z.re, -z.im) ∈ Λ} := by
     rw [zero_vadd, ZLattice.coe_comap]
     rfl
-  refine does_phase_retrieval_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
+  refine does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
     (hset ▸ is_uniqueness_set_fockSpace_vadd_zlattice (by positivity) Γ ?_ 0)
   rwa [ZLattice.covolume_comap Λ volume volume he, show π / (2 * π) = 1 / 2 by field_simp]
 
 /-- The four windows `h₀` and `βₖ h₀ + h₁`, `k = 1, 2, 3`, do phase retrieval on every lattice of
 covolume at most `1 / 2` if the points `β₁, β₂, β₃` of the complex plane are not collinear. -/
-theorem does_phase_retrieval_multiGaborSystem_zlattice_of_not_collinear {β : Fin 3 → ℂ}
+theorem does_PR_multiGaborSystem_zlattice_of_not_collinear {β : Fin 3 → ℂ}
     (hβ : ¬Collinear ℝ (Set.range β)) (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] (hcovol : ZLattice.covolume Λ ≤ 1 / 2) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination
+    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination
       ((Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) i)) Λ) :=
-  does_phase_retrieval_multiGaborSystem_hermiteCombination_zlattice
-    (does_phase_retrieval_cons_iff_not_collinear.mpr hβ) Λ hcovol
+  does_PR_multiGaborSystem_hermiteCombination_zlattice
+    (does_PR_cons_iff_not_collinear.mpr hβ) Λ hcovol
 
 private lemma bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ} (hf : ∀ᵐ t ∂volume, (f t).im = 0)
     (z : ℂ) : 𝓑 f (conj z) = conj (𝓑 f z) := by
@@ -221,14 +221,14 @@ private lemma setOf_mem_union_reflection (S : Set (ℝ × ℝ)) :
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on every `S ⊆ ℝ²` whose union with its reflection
 `(x, ω) ↦ (x, -ω)` forms, as points `x - i ω`, a set of uniqueness for `F²_{2π}`. -/
-theorem does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
-    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
+    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     {S : Set (ℝ × ℝ)}
     (hS : is_uniqueness_set (fockSpace (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S ∪ (fun w ↦ (w.1, -w.2)) '' S}) :
-    does_phase_retrieval_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S)
+    does_PR_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S)
       {f | ∀ᵐ t ∂volume, (f t).im = 0} := by
-  rw [does_phase_retrieval_on_iff_pointwise]
+  rw [does_PR_on_iff_pointwise]
   intro f hf h hh hfh
   have hloc (z : ℂ) (hz : (z.re, -z.im) ∈ S) : ∃ τ : ℂ, ‖τ‖ = 1 ∧
       𝓑 f z = τ * 𝓑 h z ∧ deriv (𝓑 f) z = τ * deriv (𝓑 h) z := by
@@ -255,13 +255,13 @@ theorem does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_is_unique
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on every `S ⊆ ℝ²` whose union with its reflection
 `(x, ω) ↦ (x, -ω)` has lower density greater than `2`, where `ℝ²` is identified with `ℂ`. -/
-theorem does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
-    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_on_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
+    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     {S : Set (ℝ × ℝ)}
     (hS : 2 < lowerDensity (Complex.equivRealProd.symm '' (S ∪ (fun w ↦ (w.1, -w.2)) '' S))) :
-    does_phase_retrieval_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S)
+    does_PR_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) S)
       {f | ∀ᵐ t ∂volume, (f t).im = 0} := by
-  refine does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
+  refine does_PR_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
     (is_uniqueness_set_fockSpace_of_lt_lowerDensity (by positivity) ?_)
   rw [setOf_mem_union_reflection, mul_div_cancel_right₀ _ Real.pi_ne_zero]
   simpa using hS
@@ -344,25 +344,25 @@ private lemma is_uniqueness_set_image_shifted_rectangular {a b : ℝ} (ha : 0 < 
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on the shifted lattice `(0, b / 4) + aℤ × bℤ` if
 `a b ≤ 1`. -/
-theorem does_phase_retrieval_on_multiGaborSystem_hermiteCombination_shifted_rectangular
-    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_phase_retrieval (𝕜 := ℂ) P)
+theorem does_PR_on_multiGaborSystem_hermiteCombination_shifted_rectangular
+    {ι : Type*} {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a * b ≤ 1) :
-    does_phase_retrieval_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i))
+    does_PR_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i))
       {w | ∃ m n : ℤ, w = (m * a, n * b + b / 4)}) {f | ∀ᵐ t ∂volume, (f t).im = 0} := by
-  refine does_phase_retrieval_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP ?_
+  refine does_PR_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP ?_
   rw [setOf_mem_union_reflection]
   exact is_uniqueness_set_image_shifted_rectangular ha hb hab
 
 /-- The four windows `h₀` and `βₖ h₀ + h₁`, `k = 1, 2, 3`, do phase retrieval on real-valued
 signals on the shifted lattice `(0, b / 4) + aℤ × bℤ` if `a b ≤ 1` and the points `β₁, β₂, β₃` of
 the complex plane are not collinear. -/
-theorem does_phase_retrieval_on_multiGaborSystem_shifted_rectangular_of_not_collinear
+theorem does_PR_on_multiGaborSystem_shifted_rectangular_of_not_collinear
     {β : Fin 3 → ℂ} (hβ : ¬Collinear ℝ (Set.range β)) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hab : a * b ≤ 1) :
-    does_phase_retrieval_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination
+    does_PR_on (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination
       ((Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) i))
       {w | ∃ m n : ℤ, w = (m * a, n * b + b / 4)}) {f | ∀ᵐ t ∂volume, (f t).im = 0} :=
-  does_phase_retrieval_on_multiGaborSystem_hermiteCombination_shifted_rectangular
-    (does_phase_retrieval_cons_iff_not_collinear.mpr hβ) ha hb hab
+  does_PR_on_multiGaborSystem_hermiteCombination_shifted_rectangular
+    (does_PR_cons_iff_not_collinear.mpr hβ) ha hb hab
 
 end PhaseRetrieval.InnerProductMeasurements

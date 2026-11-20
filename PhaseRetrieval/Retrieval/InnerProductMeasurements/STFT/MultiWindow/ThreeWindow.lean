@@ -349,12 +349,12 @@ private lemma norm_eq_one_of_eq_smul {S : Set (ℝ × ℝ)}
 /-- The three real-valued windows do phase retrieval on every sampling set `S ⊆ ℝ²` that is
 invariant under the frequency shifts `(0, ±1)` and whose points `x - i ω` form a set of uniqueness
 for `𝒫³_{2π}`. -/
-theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_of_is_uniqueness_set
+theorem does_PR_multiGaborSystem_threeRealWindows_of_is_uniqueness_set
     {S : Set (ℝ × ℝ)} (hS : ∀ w ∈ S, (w.1, w.2 + 1) ∈ S ∧ (w.1, w.2 - 1) ∈ S)
     (hΓ : is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ))
       {z : ℂ | (z.re, -z.im) ∈ S}) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem threeRealWindows S) := by
-  rw [does_phase_retrieval_multiGaborSystem_iff_norm_stft]
+    does_PR (𝕜 := ℂ) (multiGaborSystem threeRealWindows S) := by
+  rw [does_PR_multiGaborSystem_iff_norm_stft]
   intro f h hfh
   have hψ (w : ℝ × ℝ) (hw : w ∈ S) : ‖𝓥 hermite₁ f w‖ = ‖𝓥 hermite₁ h w‖ := by
     simpa [(stft_threeRealWindows f w).1, (stft_threeRealWindows h w).1] using hfh 0 w hw
@@ -372,13 +372,13 @@ theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_of_is_uniqueness_
 /-- If every lattice of covolume less than `1 / 6` is a set of uniqueness for `𝒫³_{2π}`, then
 the three real-valued windows do phase retrieval on every lattice of covolume less than `1 / 6`
 containing `(0, 1)`. -/
-theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_zlattice
+theorem does_PR_multiGaborSystem_threeRealWindows_zlattice
     (hunique : ∀ (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ],
       ZLattice.covolume Γ < 1 / 6 →
         is_uniqueness_set (polyanalyticFockSpace 3 (2 * π) : Set (ℂ → ℂ)) Γ)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     (hΛ : ((0 : ℝ), (1 : ℝ)) ∈ Λ) (hcovol : ZLattice.covolume Λ < 1 / 6) :
-    does_phase_retrieval (𝕜 := ℂ) (multiGaborSystem threeRealWindows Λ) := by
+    does_PR (𝕜 := ℂ) (multiGaborSystem threeRealWindows Λ) := by
   -- The lattice of points `x - i ω` with `(x, ω) ∈ Λ`.
   set e : ℂ ≃L[ℝ] ℝ × ℝ := Complex.equivRealProdCLM.trans
     ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.neg ℝ))
@@ -389,7 +389,7 @@ theorem does_phase_retrieval_multiGaborSystem_threeRealWindows_zlattice
   have hset : (Γ : Set ℂ) = {z : ℂ | (z.re, -z.im) ∈ Λ} := by
     rw [ZLattice.coe_comap]
     rfl
-  refine does_phase_retrieval_multiGaborSystem_threeRealWindows_of_is_uniqueness_set
+  refine does_PR_multiGaborSystem_threeRealWindows_of_is_uniqueness_set
     (fun w hw ↦ ⟨?_, ?_⟩) (hset ▸ hunique Γ (by rwa [ZLattice.covolume_comap Λ volume volume he]))
   · have hmem := Λ.add_mem hw hΛ
     rwa [show w + ((0 : ℝ), (1 : ℝ)) = (w.1, w.2 + 1) by ext <;> simp] at hmem

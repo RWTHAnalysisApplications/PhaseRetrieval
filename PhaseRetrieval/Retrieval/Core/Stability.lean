@@ -23,25 +23,25 @@ variable {𝕜 E R : Type*} [RCLike 𝕜]
 variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup R]
 
 /-- Lipschitz-stable phase retrieval from `M` on the whole normed space, with `C > 0`. -/
-def has_lipschitz_stable_phase_retrieval (M : E → R) (C : ℝ) : Prop :=
+def has_lipschitz_SPR (M : E → R) (C : ℝ) : Prop :=
   0 < C ∧ ∀ f g : E,
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖
 
 /-- Lipschitz-stable phase retrieval from `M` on a subset `s` of a normed space, with `C > 0`. -/
-def has_lipschitz_stable_phase_retrieval_on (M : E → R) (C : ℝ) (s : Set E) : Prop :=
+def has_lipschitz_SPR_on (M : E → R) (C : ℝ) (s : Set E) : Prop :=
   0 < C ∧ ∀ f ∈ s, ∀ g ∈ s,
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖
 
 /-- Hölder-stable phase retrieval from `M` on the whole normed space,
 with `C > 0` and `0 < γ ≤ 1`. -/
-def has_holder_stable_phase_retrieval (M : E → R) (C γ : ℝ) : Prop :=
+def has_holder_SPR (M : E → R) (C γ : ℝ) : Prop :=
   0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f g : E,
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)
 
 /-- Hölder-stable phase retrieval from `M` on a subset `s` of a normed space,
 with `C > 0` and `0 < γ ≤ 1`. -/
-def has_holder_stable_phase_retrieval_on (M : E → R) (C γ : ℝ) (s : Set E) : Prop :=
+def has_holder_SPR_on (M : E → R) (C γ : ℝ) (s : Set E) : Prop :=
   0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)
@@ -52,38 +52,38 @@ def has_upper_phase_lipschitz_bound (M : E → R) (C : ℝ) : Prop :=
     ‖M f - M g‖ ≤ C * min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖
 
 /-- Lipschitz stability on the universal set is stability on the whole space. -/
-theorem has_lipschitz_stable_phase_retrieval_on_univ_iff (M : E → R) (C : ℝ) :
-    has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C Set.univ ↔
-      has_lipschitz_stable_phase_retrieval (𝕜 := 𝕜) M C := by
-  simp only [has_lipschitz_stable_phase_retrieval_on, has_lipschitz_stable_phase_retrieval,
+theorem has_lipschitz_SPR_on_univ_iff (M : E → R) (C : ℝ) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M C Set.univ ↔
+      has_lipschitz_SPR (𝕜 := 𝕜) M C := by
+  simp only [has_lipschitz_SPR_on, has_lipschitz_SPR,
     Set.mem_univ, forall_const]
 
 /-- Hölder stability on the universal set is stability on the whole space. -/
-theorem has_holder_stable_phase_retrieval_on_univ_iff (M : E → R) (C γ : ℝ) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ Set.univ ↔
-      has_holder_stable_phase_retrieval (𝕜 := 𝕜) M C γ := by
-  simp only [has_holder_stable_phase_retrieval_on, has_holder_stable_phase_retrieval,
+theorem has_holder_SPR_on_univ_iff (M : E → R) (C γ : ℝ) :
+    has_holder_SPR_on (𝕜 := 𝕜) M C γ Set.univ ↔
+      has_holder_SPR (𝕜 := 𝕜) M C γ := by
+  simp only [has_holder_SPR_on, has_holder_SPR,
     Set.mem_univ, forall_const]
 
 /-- Lipschitz stability passes to subsets with the same recovery constant. -/
-theorem has_lipschitz_stable_phase_retrieval_on_of_subset
+theorem has_lipschitz_SPR_on_of_subset
     {M : E → R} {C : ℝ} {s t : Set E} (hst : s ⊆ t)
-    (ht : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C t) :
-    has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s :=
+    (ht : has_lipschitz_SPR_on (𝕜 := 𝕜) M C t) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M C s :=
   ⟨ht.1, fun f hf g hg ↦ ht.2 f (hst hf) g (hst hg)⟩
 
 /-- Hölder stability passes to subsets with the same recovery constant and exponent. -/
-theorem has_holder_stable_phase_retrieval_on_of_subset
+theorem has_holder_SPR_on_of_subset
     {M : E → R} {C γ : ℝ} {s t : Set E} (hst : s ⊆ t)
-    (ht : has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ t) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s :=
+    (ht : has_holder_SPR_on (𝕜 := 𝕜) M C γ t) :
+    has_holder_SPR_on (𝕜 := 𝕜) M C γ s :=
   ⟨ht.1, ht.2.1, ht.2.2.1, fun f hf g hg ↦ ht.2.2.2 f (hst hf) g (hst hg)⟩
 
 /-- Lipschitz-stable phase retrieval from a measurement map implies phase retrieval
 on the same subset. -/
-theorem is_phase_retrievable_on_of_has_lipschitz_stable_phase_retrieval_on
+theorem is_phase_retrievable_on_of_has_lipschitz_SPR_on
     {M : E → R} {C : ℝ} {s : Set E}
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) :
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
     is_phase_retrievable_on (𝕜 := 𝕜) M s :=
   fun f hf g hg hfg ↦ (phaseDistance_eq_zero_iff (𝕜 := 𝕜) f g).mp
     (le_antisymm
@@ -92,9 +92,9 @@ theorem is_phase_retrievable_on_of_has_lipschitz_stable_phase_retrieval_on
 
 /-- Hölder-stable phase retrieval from a measurement map implies phase retrieval
 on the same subset. -/
-theorem is_phase_retrievable_on_of_has_holder_stable_phase_retrieval_on
+theorem is_phase_retrievable_on_of_has_holder_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E}
-    (h : has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s) :
+    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
     is_phase_retrievable_on (𝕜 := 𝕜) M s :=
   fun f hf g hg hfg ↦ (phaseDistance_eq_zero_iff (𝕜 := 𝕜) f g).mp
     (le_antisymm
@@ -103,18 +103,18 @@ theorem is_phase_retrievable_on_of_has_holder_stable_phase_retrieval_on
       (phaseDistance_nonneg f g))
 
 /-- Increasing the recovery constant preserves Lipschitz stability. -/
-theorem has_lipschitz_stable_phase_retrieval_on_mono
+theorem has_lipschitz_SPR_on_mono
     {M : E → R} {C D : ℝ} {s : Set E} (hCD : C ≤ D)
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) :
-    has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M D s :=
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M D s :=
   ⟨h.1.trans_le hCD, fun f hf g hg ↦
     (h.2 f hf g hg).trans (mul_le_mul_of_nonneg_right hCD (norm_nonneg _))⟩
 
 /-- Increasing the recovery constant preserves Hölder stability. -/
-theorem has_holder_stable_phase_retrieval_on_mono
+theorem has_holder_SPR_on_mono
     {M : E → R} {C D γ : ℝ} {s : Set E} (hCD : C ≤ D)
-    (h : has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M D γ s :=
+    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
+    has_holder_SPR_on (𝕜 := 𝕜) M D γ s :=
   ⟨h.1.trans_le hCD, h.2.1, h.2.2.1, fun f hf g hg ↦
     (h.2.2.2 f hf g hg).trans
       (mul_le_mul_of_nonneg_right
@@ -122,10 +122,10 @@ theorem has_holder_stable_phase_retrieval_on_mono
         (Real.rpow_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) _))⟩
 
 /-- Hölder stability with exponent one is Lipschitz stability with the same constant. -/
-theorem has_holder_stable_phase_retrieval_on_one_iff {M : E → R} {C : ℝ} {s : Set E} :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C 1 s ↔
-      has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s := by
-  simp only [has_holder_stable_phase_retrieval_on, has_lipschitz_stable_phase_retrieval_on,
+theorem has_holder_SPR_on_one_iff {M : E → R} {C : ℝ} {s : Set E} :
+    has_holder_SPR_on (𝕜 := 𝕜) M C 1 s ↔
+      has_lipschitz_SPR_on (𝕜 := 𝕜) M C s := by
+  simp only [has_holder_SPR_on, has_lipschitz_SPR_on,
     zero_lt_one, le_refl, Real.rpow_one, sub_self, Real.rpow_zero, mul_one, true_and]
 
 private lemma le_rpow_mul_rpow {d a b γ : ℝ} (hd : 0 ≤ d) (ha : d ≤ a)
@@ -140,10 +140,10 @@ private lemma le_rpow_mul_rpow {d a b γ : ℝ} (hd : 0 ≤ d) (ha : d ≤ a)
 
 /-- Lipschitz stability with constant `C` gives Hölder-stable phase retrieval with
 constant `C ^ γ` for every exponent `0 < γ ≤ 1`. -/
-theorem has_holder_stable_phase_retrieval_on_of_has_lipschitz_stable_phase_retrieval_on
+theorem has_holder_SPR_on_of_has_lipschitz_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M (C ^ γ) γ s := by
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    has_holder_SPR_on (𝕜 := 𝕜) M (C ^ γ) γ s := by
   refine ⟨Real.rpow_pos_of_pos h.1 γ, hγ, hγ₁, fun f hf g hg ↦ ?_⟩
   simpa only [Real.mul_rpow h.1.le (norm_nonneg _)] using
     le_rpow_mul_rpow (phaseDistance_nonneg (𝕜 := 𝕜) f g) (h.2 f hf g hg)
@@ -151,11 +151,11 @@ theorem has_holder_stable_phase_retrieval_on_of_has_lipschitz_stable_phase_retri
 
 /-- For a measurement map satisfying `‖M f‖ ≤ ‖f‖`, Lipschitz stability implies Hölder-stable
 phase retrieval with the same constant for every exponent `0 < γ ≤ 1`. -/
-theorem has_holder_stable_phase_retrieval_on_of_lipschitz_of_norm_le
+theorem has_holder_SPR_on_of_lipschitz_of_norm_le
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ ≤ ‖f‖)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s := by
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    has_holder_SPR_on (𝕜 := 𝕜) M C γ s := by
   refine ⟨h.1, hγ, hγ₁, fun f hf g hg ↦ ?_⟩
   simpa only [mul_assoc] using (h.2 f hf g hg).trans
     (mul_le_mul_of_nonneg_left
@@ -164,11 +164,11 @@ theorem has_holder_stable_phase_retrieval_on_of_lipschitz_of_norm_le
 
 /-- A measurement map that scales by scalar norms and preserves norms gives Lipschitz stability
 with constant one on every subspace of dimension at most one over `ℝ` or `ℂ`. -/
-theorem has_lipschitz_stable_phase_retrieval_on_of_rank_le_one [NormedSpace ℝ R]
+theorem has_lipschitz_SPR_on_of_rank_le_one [NormedSpace ℝ R]
     (M : E → R) (hM_smul : ∀ (a : 𝕜) (f : E), M (a • f) = ‖a‖ • M f)
     (hM_norm : ∀ f : E, ‖M f‖ = ‖f‖)
     (F : Submodule 𝕜 E) (hF : Module.rank 𝕜 F ≤ 1) :
-    has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M 1 (F : Set E) := by
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M 1 (F : Set E) := by
   obtain ⟨u, _, hu⟩ := (rank_submodule_le_one_iff F).mp hF
   refine ⟨zero_lt_one, fun f hf g hg ↦ ?_⟩
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (hu hf)
@@ -178,10 +178,10 @@ theorem has_lipschitz_stable_phase_retrieval_on_of_rank_le_one [NormedSpace ℝ 
 
 /-- For a continuous measurement map, Lipschitz stability extends to the closure with the same
 recovery constant. -/
-theorem has_lipschitz_stable_phase_retrieval_on_closure
+theorem has_lipschitz_SPR_on_closure
     {M : E → R} {C : ℝ} {s : Set E} (hM : Continuous M)
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) :
-    has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C (closure s) := by
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M C (closure s) := by
   refine ⟨h.1, fun f hf g hg ↦ ?_⟩
   exact closure_minimal (s := s ×ˢ s) (fun p hp ↦ h.2 p.1 hp.1 p.2 hp.2)
     (isClosed_le continuous_phaseDistance
@@ -191,10 +191,10 @@ theorem has_lipschitz_stable_phase_retrieval_on_closure
 
 /-- For a continuous measurement map, Hölder stability extends to the closure with the same
 recovery constant and exponent. -/
-theorem has_holder_stable_phase_retrieval_on_closure
+theorem has_holder_SPR_on_closure
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : Continuous M)
-    (h : has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s) :
-    has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ (closure s) := by
+    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
+    has_holder_SPR_on (𝕜 := 𝕜) M C γ (closure s) := by
   refine ⟨h.1, h.2.1, h.2.2.1, fun f hf g hg ↦ ?_⟩
   exact closure_minimal (s := s ×ˢ s) (fun p hp ↦ h.2.2.2 p.1 hp.1 p.2 hp.2)
     (isClosed_le continuous_phaseDistance
@@ -208,10 +208,10 @@ theorem has_holder_stable_phase_retrieval_on_closure
 
 /-- If `M` preserves norms and `s` contains zero and a nonzero vector, every recovery constant
 `C` for Lipschitz-stable phase retrieval on `s` satisfies `1 ≤ C`. -/
-theorem one_le_of_has_lipschitz_stable_phase_retrieval_on
+theorem one_le_of_has_lipschitz_SPR_on
     {M : E → R} {C : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ = ‖f‖)
     (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) M C s) : 1 ≤ C := by
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) : 1 ≤ C := by
   obtain ⟨f, hf, hf₀⟩ := hs
   have hMzero : M 0 = 0 := norm_eq_zero.mp (by simpa only [norm_zero] using hM 0)
   exact one_le_of_le_mul_right₀ (norm_pos_iff.mpr hf₀)
@@ -219,10 +219,10 @@ theorem one_le_of_has_lipschitz_stable_phase_retrieval_on
 
 /-- If `M` preserves norms and `s` contains zero and a nonzero vector, every recovery constant
 `C` for Hölder-stable phase retrieval on `s` satisfies `1 ≤ C`. -/
-theorem one_le_of_has_holder_stable_phase_retrieval_on
+theorem one_le_of_has_holder_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ = ‖f‖)
     (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) M C γ s) : 1 ≤ C := by
+    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) : 1 ≤ C := by
   obtain ⟨f, hf, hf₀⟩ := hs
   have hMzero : M 0 = 0 := norm_eq_zero.mp (by simpa only [norm_zero] using hM 0)
   have hpow : ‖f‖ ^ γ * ‖f‖ ^ (1 - γ) = ‖f‖ := by

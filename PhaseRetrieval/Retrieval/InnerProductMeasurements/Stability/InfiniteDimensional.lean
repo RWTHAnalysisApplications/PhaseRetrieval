@@ -494,7 +494,7 @@ private lemma phaseDistance_le_projection_estimate
     (Φ : ℕ → H) {B G₀ : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (W : Submodule 𝕜 H) [FiniteDimensional 𝕜 W]
-    (hstable : has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜) (𝓐 hΦ.summable) G₀ (W : Set H))
+    (hstable : has_lipschitz_SPR_on (𝕜 := 𝕜) (𝓐 hΦ.summable) G₀ (W : Set H))
     (f g : H) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G₀ * Real.sqrt B) *
@@ -549,7 +549,7 @@ private lemma phaseDistance_le_shifted_discrete_estimate
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
     (G : ℕ → ℝ)
-    (hG_stable : ∀ m, has_lipschitz_stable_phase_retrieval_on (𝕜 := 𝕜)
+    (hG_stable : ∀ m, has_lipschitz_SPR_on (𝕜 := 𝕜)
       (𝓐 hΦ.summable) (G m) (V m : Set H))
     {γ R : ℝ} (f g : H)
     (hf : ∀ m, ‖f - (V m).orthogonalProjectionOnto f‖ ≤
