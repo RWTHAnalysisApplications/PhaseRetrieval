@@ -5,6 +5,7 @@ import PhaseRetrieval.Analysis.Complex.UniquenessSets
 import PhaseRetrieval.Analysis.Complex.Wronskian
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
+import PhaseRetrieval.Analysis.QuasiNormed.SelfAdjoint
 import PhaseRetrieval.FrameTheory.Basic
 import PhaseRetrieval.FrameTheory.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
@@ -28,6 +29,13 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.LatticNonuniqueness
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.FourWindow
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.ThreeWindow
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Conjugation
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.Stability
+import PhaseRetrieval.Retrieval.VectorLattices.Real.Basic
+import PhaseRetrieval.Retrieval.VectorLattices.Real.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Real.Stability
 import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import PhaseRetrieval.TimeFrequency.STFT.Basic

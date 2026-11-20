@@ -27,7 +27,7 @@ variable {I : Type*}
 positive multiple of the distance between magnitude-analysis vectors. -/
 def has_lower_lipschitz_bound_for_magnitude_measurements (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : Prop :=
-  ∃ C : ℝ, has_lipschitz_stable_phase_retrieval (𝕜 := 𝕜)
+  ∃ C : ℝ, has_lipschitz_SPR (𝕜 := 𝕜)
     (magnitudeAnalysisOperator Φ hΦ) C
 
 /-- A lower Lipschitz bound is a uniform recovery estimate with some positive constant. -/
@@ -37,12 +37,12 @@ theorem has_lower_lipschitz_bound_for_magnitude_measurements_iff (Φ : I → H)
       ∃ C : ℝ, 0 < C ∧ ∀ f g : H,
         min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * magnitudeMeasurementDistance Φ hΦ f g := by
   simp only [has_lower_lipschitz_bound_for_magnitude_measurements,
-    has_lipschitz_stable_phase_retrieval, magnitudeMeasurementDistance]
+    has_lipschitz_SPR, magnitudeMeasurementDistance]
 
 /-- Hölder-stable magnitude measurements on a signal class, with fixed constant and exponent. -/
 def has_holder_stable_magnitude_measurements_on (Φ : I → H)
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C γ : ℝ) (s : Set H) : Prop :=
-  has_holder_stable_phase_retrieval_on (𝕜 := 𝕜) (magnitudeAnalysisOperator Φ hΦ) C γ s
+  has_holder_SPR_on (𝕜 := 𝕜) (magnitudeAnalysisOperator Φ hΦ) C γ s
 
 /-- Hölder-stable magnitude measurements are a recovery estimate on the specified signal class. -/
 theorem has_holder_stable_magnitude_measurements_on_iff (Φ : I → H)
