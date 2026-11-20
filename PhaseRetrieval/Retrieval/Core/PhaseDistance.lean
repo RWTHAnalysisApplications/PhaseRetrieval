@@ -36,7 +36,7 @@ section QuasiSeminorm
 variable [AddCommGroup E] [Module 𝕜 E] [Norm E]
 
 /-- The phase distance between `f` and `g` is the infimum of the distances between `f`
-and `α • g` for every `α ∈ 𝕂` with `|α|=1`. -/
+and `α • g` for every `α ∈ 𝕜` with `|α|=1`. -/
 noncomputable def phaseDistance [IsQuasiSeminorm E] (f g : E) : ℝ :=
   sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f - α • g‖}
 

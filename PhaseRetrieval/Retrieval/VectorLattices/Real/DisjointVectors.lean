@@ -26,6 +26,8 @@ namespace PhaseRetrieval.VectorLattices.Real
 
 /-! ## PR and disjoint vectors -/
 
+section PR
+
 variable {E : Type*} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
 variable [VectorLattice E]
 
@@ -92,7 +94,11 @@ theorem does_PR_iff_abs_inf_abs_ne_zero
     · simpa only [ne_eq, add_eq_zero_iff_eq_neg] using hne.2
     · exact sub_ne_zero.mpr hne.1
 
+end PR
+
 /-! ## SPR and almost-disjoint vectors -/
+
+section SPR
 
 variable {E : Type*} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
 variable [VectorLattice E] [Norm E] [IsQuasiSeminorm E]
@@ -219,5 +225,7 @@ theorem not_does_lipschitz_SPR_iff_exists_almost_disjoint (F : Submodule ℝ E) 
         ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ‖|u| ⊓ |v|‖ < ε := by
   rw [does_lipschitz_SPR_iff_exists_uniform_inf_abs_bound]
   simp only [not_exists, not_and, not_forall, not_le, exists_prop]
+
+end SPR
 
 end PhaseRetrieval.VectorLattices.Real
