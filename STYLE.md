@@ -22,6 +22,16 @@ with a few library-specific additions noted inline.
 | `lowerCamelCase` embedded in `snake_case` | keep name `lowerCamelCase` | `map_natCast` |
 | Acronyms | treated as a single word | `Ne` not `NE` |
 
+**Exception:** In declaration names, abbreviate “phase retrieval” as `PR` and
+“stable phase retrieval” as `SPR`, preserving uppercase even within `snake_case`
+names. For example: `does_PR`, `has_holder_SPR_on`, and
+`is_phase_retrievable_on_of_has_holder_SPR_on`. Keep “phase retrievable” spelled
+out as `phase_retrievable`. Use the full mathematical phrases in documentation, with this
+exception: in each file, introduce “phase retrieval (PR)” and “stable phase retrieval (SPR)”
+at the first occurrence of each notion in the documentation, unless already introduced earlier
+in that file's documentation. Use `PR` and `SPR` thereafter. These abbreviations may be used
+independently: introduce each one only if it is used in the file.
+
 File names use `UpperCamelCase` (e.g. `Basic.lean`, `PhaseRetrieval.lean`).
 
 Use **American English** throughout: `factorization`, `Localization`, `FiberBundle`.

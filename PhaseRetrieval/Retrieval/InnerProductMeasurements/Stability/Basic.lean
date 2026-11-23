@@ -7,11 +7,23 @@ import PhaseRetrieval.Retrieval.Core.Stability
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.MagnitudeAnalysis
 
 /-!
-# Stability of magnitude measurements
+# Stable phase retrieval for magnitude measurements
 
-Lipschitz and Hölder stable phase retrieval (SPR) for a family `Φ`, defined by applying the
-general stability notions for measurement maps to its magnitude analysis operator `𝓐`. The upper
-phase-Lipschitz bounds of `𝓐` are exactly the square roots of the upper frame bounds of `Φ`.
+This file defines Lipschitz and Hölder stable phase retrieval (SPR) for a family `Φ` by
+specializing the general notions to its magnitude analysis operator `𝓐`:
+* Lipschitz-SPR: `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖`.
+* Hölder-SPR: `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`.
+Both require square summable coefficients, `C > 0` and `0 < γ ≤ 1`. Predicates ending in `_with`
+fix the supplied parameters, omitted parameters are existentially quantified, and `_on` variants
+restrict the inequalities to `f, g ∈ s`.
+
+It establishes that:
+* SPR implies phase retrieval (PR).
+* Upper phase-Lipschitz bounds of `𝓐` are exactly the square roots of upper frame bounds of `Φ`.
+* Lipschitz-SPR implies Hölder-SPR, with the same constant under upper frame bound `1`.
+* SPR passes to closures, and Parseval frames do `1`-Lipschitz-SPR on subspaces of dimension at
+most one, with recovery constants at least one on sets containing zero and a nonzero vector.
+
 The file also introduces the `σ`-strong complement property.
 -/
 
@@ -25,41 +37,15 @@ variable [NormedAddCommGroup H]
 variable [InnerProductSpace 𝕜 H]
 variable {I : Type*}
 
-/-- An upper frame bound `B` gives the magnitude analysis operator the upper phase-Lipschitz
-bound `√B`. -/
-theorem has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
-    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) (𝓐 hΦ.summable) (Real.sqrt B) := by
-  have h := has_upper_phase_lipschitz_bound_of_lipschitzWith (𝕜 := 𝕜)
-    (Real.toNNReal_pos.2 (Real.sqrt_pos.2 hΦ.pos)) (lipschitzWith_magnitudeAnalysisOperator hΦ)
-    fun ω f hω ↦ magnitudeAnalysisOperator_eq_of_phase_equivalent hΦ.summable ⟨ω, hω, rfl⟩
-  rwa [Real.coe_toNNReal _ (Real.sqrt_nonneg B)] at h
-
-/-- The magnitude analysis operator has upper phase-Lipschitz bound `√B` exactly when `B` is an
-upper frame bound. -/
-theorem has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator_iff {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (B : ℝ) :
-    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) (𝓐 hΦ) (Real.sqrt B) ↔
-      is_upper_frame_bound (𝕜 := 𝕜) B Φ := by
-  refine ⟨fun h ↦ ⟨Real.sqrt_pos.1 h.1, hΦ, fun f ↦ ?_⟩,
-    has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator⟩
-  have hf := h.2 f 0
-  rw [magnitudeAnalysisOperator_zero, sub_zero, phaseDistance_zero_right,
-    norm_magnitudeAnalysisOperator] at hf
-  calc
-    ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 = ‖𝓣 hΦ f‖ ^ 2 := (norm_analysisOperator_sq_eq_tsum hΦ f).symm
-    _ ≤ (Real.sqrt B * ‖f‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hf 2
-    _ = B * ‖f‖ ^ 2 := by rw [mul_pow, Real.sq_sqrt (Real.sqrt_pos.1 h.1).le]
-
 /-! ## Lipschitz-SPR -/
 
-/-- `Φ` does `C`-Lipschitz-SPR if it has square summable coefficients and, with `C > 0`,
-`min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖` for all `f, g`. -/
+/-- Specializes `has_lipschitz_SPR` to `𝓐`. `Φ` does `C`-Lipschitz-SPR if it has square summable
+coefficients, `C > 0` and `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖` for all `f, g`. -/
 def does_lipschitz_SPR_with (Φ : I → H) (C : ℝ) : Prop :=
   ∃ hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ,
     has_lipschitz_SPR (𝕜 := 𝕜) (𝓐 hΦ) C
 
-/-- The defining inequality of `C`-Lipschitz-SPR for a family with square summable
+/-- The defining inequality for `C`-Lipschitz-SPR of a family with square summable
 coefficients. -/
 theorem does_lipschitz_SPR_with_iff {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C : ℝ) :
@@ -72,13 +58,14 @@ theorem does_lipschitz_SPR_with_iff {Φ : I → H}
 def does_lipschitz_SPR (Φ : I → H) : Prop :=
   ∃ C : ℝ, does_lipschitz_SPR_with (𝕜 := 𝕜) Φ C
 
-/-- `Φ` does `C`-Lipschitz-SPR on `s` if it has square summable coefficients and, with `C > 0`,
-`min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖` for all `f, g ∈ s`. -/
+/-- Specializes `has_lipschitz_SPR_on` to `𝓐`. `Φ` does `C`-Lipschitz-SPR on `s` if it has square
+summable coefficients, `C > 0` and `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖` for all
+`f, g ∈ s`. -/
 def does_lipschitz_SPR_on_with (Φ : I → H) (C : ℝ) (s : Set H) : Prop :=
   ∃ hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ,
     has_lipschitz_SPR_on (𝕜 := 𝕜) (𝓐 hΦ) C s
 
-/-- The defining inequality of `C`-Lipschitz-SPR on `s` for a family with square summable
+/-- The defining inequality for `C`-Lipschitz-SPR on `s` of a family with square summable
 coefficients. -/
 theorem does_lipschitz_SPR_on_with_iff {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C : ℝ) (s : Set H) :
@@ -103,14 +90,14 @@ theorem does_lipschitz_SPR_on_univ_iff (Φ : I → H) :
 
 /-! ## Hölder-SPR -/
 
-/-- `Φ` does `(C, γ)`-Hölder-SPR if it has square summable coefficients and, with `C > 0` and
-`0 < γ ≤ 1`, `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`
-for all `f, g`. -/
+/-- Specializes `has_holder_SPR` to `𝓐`. `Φ` does `(C, γ)`-Hölder-SPR if it has square summable
+coefficients, `C > 0`, `0 < γ ≤ 1` and, for all `f, g`,
+`min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
 def does_holder_SPR_with (Φ : I → H) (C γ : ℝ) : Prop :=
   ∃ hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ,
     has_holder_SPR (𝕜 := 𝕜) (𝓐 hΦ) C γ
 
-/-- The defining inequality of `(C, γ)`-Hölder-SPR for a family with square summable
+/-- The defining inequality for `(C, γ)`-Hölder-SPR of a family with square summable
 coefficients. -/
 theorem does_holder_SPR_with_iff {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C γ : ℝ) :
@@ -128,14 +115,14 @@ def does_gamma_holder_SPR_with (Φ : I → H) (γ : ℝ) : Prop :=
 def does_holder_SPR (Φ : I → H) : Prop :=
   ∃ C γ : ℝ, does_holder_SPR_with (𝕜 := 𝕜) Φ C γ
 
-/-- `Φ` does `(C, γ)`-Hölder-SPR on `s` if it has square summable coefficients and, with `C > 0`
-and `0 < γ ≤ 1`, `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`
-for all `f, g ∈ s`. -/
+/-- Specializes `has_holder_SPR_on` to `𝓐`. `Φ` does `(C, γ)`-Hölder-SPR on `s` if it has square
+summable coefficients, `C > 0`, `0 < γ ≤ 1` and, for all `f, g ∈ s`,
+`min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 f - 𝓐 g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
 def does_holder_SPR_on_with (Φ : I → H) (C γ : ℝ) (s : Set H) : Prop :=
   ∃ hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ,
     has_holder_SPR_on (𝕜 := 𝕜) (𝓐 hΦ) C γ s
 
-/-- The defining inequality of `(C, γ)`-Hölder-SPR on `s` for a family with square summable
+/-- The defining inequality for `(C, γ)`-Hölder-SPR on `s` of a family with square summable
 coefficients. -/
 theorem does_holder_SPR_on_with_iff {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C γ : ℝ) (s : Set H) :
@@ -164,33 +151,33 @@ theorem does_holder_SPR_on_univ_iff (Φ : I → H) :
     does_holder_SPR_on (𝕜 := 𝕜) Φ Set.univ ↔ does_holder_SPR (𝕜 := 𝕜) Φ :=
   exists₂_congr fun C γ ↦ does_holder_SPR_on_with_univ_iff Φ C γ
 
-/-! ## SPR implies phase retrieval -/
+/-! ## Upper phase-Lipschitz bounds -/
 
-/-- A family doing Lipschitz-SPR on `s` does phase retrieval on `s`. -/
-theorem does_PR_on_of_does_lipschitz_SPR_on {Φ : I → H} {s : Set H}
-    (h : does_lipschitz_SPR_on (𝕜 := 𝕜) Φ s) : does_PR_on (𝕜 := 𝕜) Φ s := by
-  obtain ⟨_, hΦ, h⟩ := h
-  exact (does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator hΦ s).2
-    (is_phase_retrievable_on_of_has_lipschitz_SPR_on h)
+/-- An upper frame bound `B` gives the magnitude analysis operator the upper phase-Lipschitz
+bound `√B`. -/
+theorem has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
+    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) (𝓐 hΦ.summable) (Real.sqrt B) :=
+  has_upper_phase_lipschitz_bound_of_norm_sub_le (Real.sqrt_pos.2 hΦ.pos)
+    (fun f g ↦ (norm_magnitudeAnalysisOperator_sub_le hΦ.summable f g).trans
+      (hΦ.norm_analysisOperator_le (f - g)))
+    fun ω _ hω ↦ magnitudeAnalysisOperator_eq_of_phase_equivalent hΦ.summable ⟨ω, hω, rfl⟩
 
-/-- A family doing Lipschitz-SPR does phase retrieval. -/
-theorem does_PR_of_does_lipschitz_SPR {Φ : I → H}
-    (h : does_lipschitz_SPR (𝕜 := 𝕜) Φ) : does_PR (𝕜 := 𝕜) Φ :=
-  (does_PR_on_univ_iff Φ).1
-    (does_PR_on_of_does_lipschitz_SPR_on ((does_lipschitz_SPR_on_univ_iff Φ).2 h))
-
-/-- A family doing Hölder-SPR on `s` does phase retrieval on `s`. -/
-theorem does_PR_on_of_does_holder_SPR_on {Φ : I → H} {s : Set H}
-    (h : does_holder_SPR_on (𝕜 := 𝕜) Φ s) : does_PR_on (𝕜 := 𝕜) Φ s := by
-  obtain ⟨_, _, hΦ, h⟩ := h
-  exact (does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator hΦ s).2
-    (is_phase_retrievable_on_of_has_holder_SPR_on h)
-
-/-- A family doing Hölder-SPR does phase retrieval. -/
-theorem does_PR_of_does_holder_SPR {Φ : I → H}
-    (h : does_holder_SPR (𝕜 := 𝕜) Φ) : does_PR (𝕜 := 𝕜) Φ :=
-  (does_PR_on_univ_iff Φ).1
-    (does_PR_on_of_does_holder_SPR_on ((does_holder_SPR_on_univ_iff Φ).2 h))
+/-- The magnitude analysis operator has upper phase-Lipschitz bound `√B` exactly when `B` is an
+upper frame bound. -/
+theorem has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator_iff {Φ : I → H}
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (B : ℝ) :
+    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) (𝓐 hΦ) (Real.sqrt B) ↔
+      is_upper_frame_bound (𝕜 := 𝕜) B Φ := by
+  refine ⟨fun h ↦ ⟨Real.sqrt_pos.1 h.1, hΦ, fun f ↦ ?_⟩,
+    has_upper_phase_lipschitz_bound_magnitudeAnalysisOperator⟩
+  have hf := h.2 f 0
+  rw [magnitudeAnalysisOperator_zero, sub_zero, phaseDistance_zero_right,
+    norm_magnitudeAnalysisOperator] at hf
+  calc
+    ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 = ‖𝓣 hΦ f‖ ^ 2 := (norm_analysisOperator_sq_eq_tsum hΦ f).symm
+    _ ≤ (Real.sqrt B * ‖f‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hf 2
+    _ = B * ‖f‖ ^ 2 := by rw [mul_pow, Real.sq_sqrt (Real.sqrt_pos.1 h.1).le]
 
 /-! ## Comparison of stability notions -/
 
@@ -220,6 +207,55 @@ theorem does_holder_SPR_with_of_does_lipschitz_SPR_with {Φ : I → H} {C γ : �
   (does_holder_SPR_on_with_univ_iff Φ _ γ).1
     (does_holder_SPR_on_with_of_does_lipschitz_SPR_on_with hγ hγ₁
       ((does_lipschitz_SPR_on_with_univ_iff Φ C).2 h))
+
+/-- For a family with upper frame bound `1` and every `0 < γ ≤ 1`, `C`-Lipschitz-SPR on `s`
+implies `(C, γ)`-Hölder-SPR on `s`. -/
+theorem does_holder_SPR_on_with_of_does_lipschitz_SPR_on_with_of_is_upper_frame_bound_one
+    {Φ : I → H} {C γ : ℝ} {s : Set H} (hΦ : is_upper_frame_bound (𝕜 := 𝕜) 1 Φ)
+    (hγ : 0 < γ) (hγ₁ : γ ≤ 1) (h : does_lipschitz_SPR_on_with (𝕜 := 𝕜) Φ C s) :
+    does_holder_SPR_on_with (𝕜 := 𝕜) Φ C γ s := by
+  obtain ⟨hS, h⟩ := h
+  refine ⟨hS, has_holder_SPR_on_of_lipschitz_of_norm_le (fun f ↦ ?_) hγ hγ₁ h⟩
+  simpa only [norm_magnitudeAnalysisOperator, Real.sqrt_one, one_mul] using
+    hΦ.norm_analysisOperator_le f
+
+/-- For a family with upper frame bound `1` and every `0 < γ ≤ 1`, `C`-Lipschitz-SPR implies
+`(C, γ)`-Hölder-SPR. -/
+theorem does_holder_SPR_with_of_does_lipschitz_SPR_with_of_is_upper_frame_bound_one
+    {Φ : I → H} {C γ : ℝ} (hΦ : is_upper_frame_bound (𝕜 := 𝕜) 1 Φ)
+    (hγ : 0 < γ) (hγ₁ : γ ≤ 1) (h : does_lipschitz_SPR_with (𝕜 := 𝕜) Φ C) :
+    does_holder_SPR_with (𝕜 := 𝕜) Φ C γ :=
+  (does_holder_SPR_on_with_univ_iff Φ C γ).1
+    (does_holder_SPR_on_with_of_does_lipschitz_SPR_on_with_of_is_upper_frame_bound_one hΦ hγ hγ₁
+      ((does_lipschitz_SPR_on_with_univ_iff Φ C).2 h))
+
+/-! ## SPR implies PR -/
+
+/-- A family doing Lipschitz-SPR on `s` does PR on `s`. -/
+theorem does_PR_on_of_does_lipschitz_SPR_on {Φ : I → H} {s : Set H}
+    (h : does_lipschitz_SPR_on (𝕜 := 𝕜) Φ s) : does_PR_on (𝕜 := 𝕜) Φ s := by
+  obtain ⟨_, hΦ, h⟩ := h
+  exact (does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator hΦ s).2
+    (is_phase_retrievable_on_of_has_lipschitz_SPR_on h)
+
+/-- A family doing Lipschitz-SPR does PR. -/
+theorem does_PR_of_does_lipschitz_SPR {Φ : I → H}
+    (h : does_lipschitz_SPR (𝕜 := 𝕜) Φ) : does_PR (𝕜 := 𝕜) Φ :=
+  (does_PR_on_univ_iff Φ).1
+    (does_PR_on_of_does_lipschitz_SPR_on ((does_lipschitz_SPR_on_univ_iff Φ).2 h))
+
+/-- A family doing Hölder-SPR on `s` does PR on `s`. -/
+theorem does_PR_on_of_does_holder_SPR_on {Φ : I → H} {s : Set H}
+    (h : does_holder_SPR_on (𝕜 := 𝕜) Φ s) : does_PR_on (𝕜 := 𝕜) Φ s := by
+  obtain ⟨_, _, hΦ, h⟩ := h
+  exact (does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator hΦ s).2
+    (is_phase_retrievable_on_of_has_holder_SPR_on h)
+
+/-- A family doing Hölder-SPR does PR. -/
+theorem does_PR_of_does_holder_SPR {Φ : I → H}
+    (h : does_holder_SPR (𝕜 := 𝕜) Φ) : does_PR (𝕜 := 𝕜) Φ :=
+  (does_PR_on_univ_iff Φ).1
+    (does_PR_on_of_does_holder_SPR_on ((does_holder_SPR_on_univ_iff Φ).2 h))
 
 /-! ## Stability passes to closures -/
 
@@ -256,9 +292,9 @@ every `0 < γ ≤ 1`. -/
 theorem does_holder_SPR_on_with_of_rank_le_one {Φ : I → H} {γ : ℝ}
     (hΦ : is_parseval_frame (𝕜 := 𝕜) Φ) (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
     (F : Submodule 𝕜 H) (hF : Module.rank 𝕜 F ≤ 1) :
-    does_holder_SPR_on_with (𝕜 := 𝕜) Φ 1 γ (F : Set H) := by
-  simpa only [Real.one_rpow] using does_holder_SPR_on_with_of_does_lipschitz_SPR_on_with hγ hγ₁
-    (does_lipschitz_SPR_on_with_of_rank_le_one hΦ F hF)
+    does_holder_SPR_on_with (𝕜 := 𝕜) Φ 1 γ (F : Set H) :=
+  does_holder_SPR_on_with_of_does_lipschitz_SPR_on_with_of_is_upper_frame_bound_one
+    hΦ.upper_frame_bound hγ hγ₁ (does_lipschitz_SPR_on_with_of_rank_le_one hΦ F hF)
 
 /-- For a Parseval frame, if `0 ∈ s` and `s` contains a nonzero vector, every Lipschitz-SPR
 constant on `s` satisfies `1 ≤ C`. -/
@@ -277,6 +313,8 @@ theorem one_le_of_does_holder_SPR_on_with {Φ : I → H} {C γ : ℝ} {s : Set H
   obtain ⟨hS, h⟩ := h
   exact one_le_of_has_holder_SPR_on
     (norm_magnitudeAnalysisOperator_of_is_parseval_frame hS hΦ) hzero hs h
+
+/-! ## σ-strong complement property -/
 
 /-- A family has the `σ`-strong complement property if, for every subset of indices, the
 restriction to that subset or its complement is a frame with lower frame bound at least `σ`. -/

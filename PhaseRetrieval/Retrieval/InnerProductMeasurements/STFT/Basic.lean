@@ -12,6 +12,7 @@ import PhaseRetrieval.TimeFrequency.STFT.L2
 Sampling the spectrogram `|V_g f|` on a set `S` of the time-frequency plane is phase retrieval
 with the Gabor system `(π(z) g)_{z ∈ S}` in `L²`. We define this family, so that the existing
 notion `does_PR` applies, and characterize it by equality of spectrogram samples.
+notion `does_PR` applies, and characterize it by equality of spectrogram samples.
 -/
 
 open MeasureTheory
