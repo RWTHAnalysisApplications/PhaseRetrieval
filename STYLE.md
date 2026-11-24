@@ -184,6 +184,20 @@ necessary).
 Use `--` for short, genuinely non-obvious remarks. Do **not** comment routine
 tactics.
 
+### Formulas in documentation
+
+Write formulas inside backticks, as mathematics in Lean-flavored notation:
+
+- Use textbook names for objects and variables (`V_g f (x, ω)`, `T_x`, `M_ω`)
+  rather than Lean identifiers and projections (`𝓥 g f z`, `z.1`, `z.2`).
+- Follow Lean syntax for function application (`f t`, `g (t - x)`), complex
+  conjugation (`conj z`) and inner products (`⟪x, y⟫`, without the `_𝕜`
+  subscript).
+- Avoid notation that a reader unfamiliar with Lean cannot decode, such as `𝐞`,
+  `‖x‖ₑ` or `=ᵐ[μ]`. Write the expression out (`exp (2πi ⟪t, ω⟫)` rather than
+  `𝐞 ⟪t, ω⟫`), or define the notation once in the module docstring.
+- Do not use LaTeX (`$...$`); it is shown unrendered in editor hovers.
+
 ### Example
 
 ```lean

@@ -9,10 +9,10 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 # Time-frequency shifts
 
-Translations `T_x f = f (· - x)`, modulations `M_ω f = 𝐞 ⟪·, ω⟫ • f` and time-frequency shifts
-`π(x, ω) = M_ω T_x` of complex-valued functions on a finite-dimensional real inner product space.
-We record their composition and commutation rules, their invariance of `Lᵖ`-norms and integrals,
-and how they are intertwined by the Fourier transform `𝓕`.
+Translations `T_x f = f (· - x)`, modulations `M_ω f = exp (2πi ⟪·, ω⟫) f` and time-frequency
+shifts `π(x, ω) = M_ω T_x` of complex-valued functions on a finite-dimensional real inner product
+space. We record their composition and commutation rules, their invariance of `Lᵖ`-norms and
+integrals, and how they are intertwined by the Fourier transform `𝓕`.
 -/
 
 open MeasureTheory
@@ -38,7 +38,7 @@ noncomputable def timeFrequencyShift (z : V × V) (f : V → ℂ) : V → ℂ :=
 def reflection (f : V → ℂ) : V → ℂ :=
   fun t ↦ f (-t)
 
-/-- Multiplication by the chirp `𝐞 (c ‖t‖² / 2) = exp (πi c ‖t‖²)`. -/
+/-- Multiplication by the chirp `exp (πi c ‖t‖²)`. -/
 noncomputable def chirp (c : ℝ) (f : V → ℂ) : V → ℂ :=
   fun t ↦ 𝐞 (c * ‖t‖ ^ 2 / 2) • f t
 
@@ -84,7 +84,7 @@ theorem modulation_modulation (ω η : V) (f : V → ℂ) :
     modulation ω (modulation η f) = modulation (ω + η) f :=
   funext fun t ↦ by simp [inner_add_right, AddChar.map_add_eq_mul, mul_smul]
 
-/-- Translations and modulations commute up to the phase factor `𝐞 (-⟪x, ω⟫)`. -/
+/-- Translations and modulations commute up to the phase factor `exp (-2πi ⟪x, ω⟫)`. -/
 theorem timeShift_modulation (x ω : V) (f : V → ℂ) :
     timeShift x (modulation ω f) = (𝐞 (-⟪x, ω⟫_ℝ) : ℂ) • modulation ω (timeShift x f) :=
   funext fun t ↦ by

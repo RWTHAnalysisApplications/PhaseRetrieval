@@ -211,7 +211,7 @@ theorem stft_timeFrequencyShiftₗᵢ (g f : V →₂[volume] ℂ) (w z : V × V
     stft_timeFrequencyShift]
 
 /-- Multiplying the short-time Fourier transform of the `L²` reflection of a window, taken with
-respect to the window itself, by `𝐞 (⟪x, ω⟫ / 2)` gives a real number. -/
+respect to the window itself, by `exp (πi ⟪x, ω⟫)` gives a real number. -/
 theorem conj_fourierChar_smul_stft_reflectionₗᵢ (g : V →₂[volume] ℂ) (z : V × V) :
     conj (𝐞 (⟪z.1, z.2⟫_ℝ / 2) • 𝓥 g (reflectionₗᵢ g) z) =
       𝐞 (⟪z.1, z.2⟫_ℝ / 2) • 𝓥 g (reflectionₗᵢ g) z := by

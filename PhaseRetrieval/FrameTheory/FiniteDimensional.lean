@@ -76,11 +76,9 @@ theorem is_frame_iff_span_eq_top
   simpa only [Submodule.topologicalClosure_eq_self] using
     hΦ.topologicalClosure_span_eq_top
 
-/-- A family in a finite-dimensional space is full spark if every subfamily containing at
-most the dimension of the space is linearly independent. -/
--- Use ≤ instead of = to allow for the case where the family has fewer vectors than the
--- dimension of the space. We could also restrict the families to those which have at
--- least as many vectors as the dimension and then exchange ≤ for =.
+/-- A family in a finite-dimensional space is full spark if every subfamily with at most as
+many vectors as the dimension is linearly independent. Using `≤` rather than `=` makes the
+notion meaningful also for families with fewer vectors than the dimension. -/
 def is_full_spark (Φ : I → H) : Prop :=
   ∀ S : Finset I, S.card ≤ Module.finrank 𝕜 H →
     LinearIndependent 𝕜 (fun n : S ↦ Φ n)

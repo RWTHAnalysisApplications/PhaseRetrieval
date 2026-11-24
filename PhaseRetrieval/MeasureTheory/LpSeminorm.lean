@@ -6,9 +6,11 @@ Authors: Steffen Carstensen
 import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 
 /-!
-# The `L²` seminorm
+# Natural powers of the `Lⁿ` seminorm
 
-The square of the `L²` seminorm is the integral of the squared pointwise norm.
+For a nonzero natural number `n`, the `n`-th power of the `Lⁿ` seminorm is the lower Lebesgue
+integral of the `n`-th power of the pointwise extended norm. Mathlib states this with real
+exponents in `eLpNorm_nnreal_pow_eq_lintegral`; here the exponent is a natural number.
 -/
 
 open MeasureTheory
@@ -16,10 +18,20 @@ open scoped ENNReal
 
 namespace PhaseRetrieval
 
-/-- The square of the `L²` seminorm is the integral of `‖f x‖ₑ ^ 2`. -/
-theorem eLpNorm_two_sq_eq_lintegral {α ε : Type*} [MeasurableSpace α] [TopologicalSpace ε]
-    [ENorm ε] (μ : Measure α) (f : α → ε) (hf : AEStronglyMeasurable f μ) :
+variable {α ε : Type*} [MeasurableSpace α] [TopologicalSpace ε] [ENorm ε]
+
+/-- For a nonzero natural number `n`, the `n`-th power of the `Lⁿ` seminorm is the integral of
+the `n`-th power of the pointwise extended norm. -/
+theorem eLpNorm_natCast_pow_eq_lintegral (μ : Measure α) (f : α → ε) {n : ℕ} (hn : n ≠ 0)
+    (hf : AEStronglyMeasurable f μ) :
+    eLpNorm f n μ ^ n = ∫⁻ x, ‖f x‖ₑ ^ n ∂μ := by
+  simpa using eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := μ) (p := n)
+    (by exact_mod_cast hn) hf
+
+/-- The square of the `L²` seminorm is the integral of the squared pointwise extended norm. -/
+theorem eLpNorm_two_sq_eq_lintegral (μ : Measure α) (f : α → ε)
+    (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ 2 = ∫⁻ x, ‖f x‖ₑ ^ 2 ∂μ := by
-  simpa using eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := μ) (p := 2) two_ne_zero hf
+  exact_mod_cast eLpNorm_natCast_pow_eq_lintegral μ f two_ne_zero hf
 
 end PhaseRetrieval

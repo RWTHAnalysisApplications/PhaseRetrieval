@@ -9,11 +9,11 @@ import PhaseRetrieval.TimeFrequency.Operators
 # The short-time Fourier transform
 
 The short-time Fourier transform of `f` with window `g` is
-`V_g f (x, ω) = ∫ f t * conj (g (t - x)) * 𝐞 (-⟪t, ω⟫) dt`; for fixed `x` this is the Fourier
-transform of `f * conj (T_x g)` evaluated at `ω`. It is defined for arbitrary functions, taking
-junk values where the integral does not exist, so that it applies uniformly to `L²`, `Lᵖ` and
-Schwartz signals. We prove its basic properties: sesquilinearity, invariance under almost everywhere
-equality, pointwise bounds and covariance under time-frequency shifts.
+`V_g f (x, ω) = ∫ f t * conj (g (t - x)) * exp (-2πi ⟪t, ω⟫) dt`; for fixed `x` this is the
+Fourier transform of `f * conj (T_x g)` evaluated at `ω`. It is defined for arbitrary functions,
+taking junk values where the integral does not exist, so that it applies uniformly to `L²`, `Lᵖ`
+and Schwartz signals. We prove its basic properties: sesquilinearity, invariance under almost
+everywhere equality, pointwise bounds and covariance under time-frequency shifts.
 -/
 
 open MeasureTheory
@@ -216,7 +216,7 @@ private lemma fourierChar_smul_stft_reflection_eq_integral (g : V → ℂ) (z : 
   ring
 
 /-- Multiplying the short-time Fourier transform of the reflected window, taken with respect to
-the window itself, by `𝐞 (⟪x, ω⟫ / 2)` gives a real number. -/
+the window itself, by `exp (πi ⟪x, ω⟫)` gives a real number. -/
 theorem conj_fourierChar_smul_stft_reflection (g : V → ℂ) (z : V × V) :
     conj (𝐞 (⟪z.1, z.2⟫_ℝ / 2) • 𝓥 g (reflection g) z) =
       𝐞 (⟪z.1, z.2⟫_ℝ / 2) • 𝓥 g (reflection g) z := by

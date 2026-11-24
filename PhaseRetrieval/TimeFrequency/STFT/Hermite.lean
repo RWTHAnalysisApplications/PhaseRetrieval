@@ -93,8 +93,9 @@ theorem eLpNorm_hermite₀ : eLpNorm hermite₀ 2 volume = 1 := by
 noncomputable def hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) : ℝ →₂[volume] ℂ :=
   p 0 • (memLp_hermite₀ 2).toLp hermite₀ + p 1 • (memLp_hermite₁ 2).toLp hermite₁
 
-/-- The short-time Fourier transform with window `λ h₀ + μ h₁` is `conj λ V_{h₀} + conj μ V_{h₁}`,
-since the short-time Fourier transform is conjugate-linear in the window. -/
+/-- The short-time Fourier transform with window `λ h₀ + μ h₁` is
+`conj(λ) V_{h₀} f + conj(μ) V_{h₁} f`: it is conjugate-linear in the window, so only the
+coefficients are conjugated. -/
 theorem stft_hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) (f : ℝ →₂[volume] ℂ)
     (w : ℝ × ℝ) :
     𝓥 (hermiteCombination p) f w =
