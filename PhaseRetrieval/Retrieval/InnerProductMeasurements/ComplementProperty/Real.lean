@@ -8,8 +8,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Basi
 /-!
 # Complement property in real Hilbert spaces
 
-Over the real scalar field, the complement property implies phase retrieval. For families with a
-lower frame bound, phase retrieval and the complement property are equivalent.
+Over the real scalar field, the complement property implies phase retrieval, so phase retrieval
+and the complement property are equivalent.
 -/
 
 open scoped InnerProductSpace
@@ -80,15 +80,10 @@ theorem does_PR_of_has_complement_property {Φ : I → H}
     apply h_add_ne_zero
     simpa [h_bot] using h_add_orthogonal
 
-/-- A frame in a real Hilbert space does phase retrieval if and only if it has the
+/-- A family in a real Hilbert space does phase retrieval if and only if it has the
 complement property. -/
-theorem does_PR_iff_has_complement_property {Φ : I → H}
-    (h_lower : has_lower_frame_bound (𝕜 := ℝ) Φ) :
-    does_PR (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ := by
-  have forwards : does_PR (𝕜 := ℝ) Φ → has_complement_property (𝕜 := ℝ) Φ :=
-    has_complement_property_of_does_PR h_lower
-  have backwards : has_complement_property (𝕜 := ℝ) Φ → does_PR (𝕜 := ℝ) Φ :=
-    does_PR_of_has_complement_property
-  exact Iff.intro forwards backwards
+theorem does_PR_iff_has_complement_property {Φ : I → H} :
+    does_PR (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ :=
+  ⟨has_complement_property_of_does_PR, does_PR_of_has_complement_property⟩
 
 end PhaseRetrieval.InnerProductMeasurements

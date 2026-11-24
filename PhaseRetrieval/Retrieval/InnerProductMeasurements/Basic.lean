@@ -10,7 +10,8 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Phase retrieval from inner product measurements
 
 Phase retrieval by a family of vectors in an inner product space, globally or on a signal class,
-and invariance under invertible bounded operators and nonzero rescaling.
+and invariance under invertible bounded operators and nonzero rescaling. Phase retrieval persists
+when the family is enlarged or reindexed.
 -/
 
 open scoped InnerProductSpace
@@ -92,5 +93,23 @@ theorem does_PR_smul_iff {c : I → 𝕜} (hc : ∀ i, c i ≠ 0) (Φ : I → H)
     rw [Pi.smul_apply', inner_smul_right, inner_smul_right, norm_mul, norm_mul,
       mul_right_inj' (norm_ne_zero_iff.mpr (hc n))]
   simp only [does_PR_iff_pointwise, key]
+
+/-- If the reindexed family `Φ ∘ j` does phase retrieval on `𝒞`, then so does `Φ`. -/
+theorem does_PR_on_of_comp {J : Type*} {Φ : I → H} {𝒞 : Set H} (j : J → I)
+    (h : does_PR_on (𝕜 := 𝕜) (Φ ∘ j) 𝒞) : does_PR_on (𝕜 := 𝕜) Φ 𝒞 := by
+  rw [does_PR_on_iff_pointwise] at h ⊢
+  exact fun f hf g hg hfg ↦ h f hf g hg fun n ↦ hfg (j n)
+
+/-- If the reindexed family `Φ ∘ j` does phase retrieval, then so does `Φ`. -/
+theorem does_PR_of_comp {J : Type*} {Φ : I → H} (j : J → I)
+    (h : does_PR (𝕜 := 𝕜) (Φ ∘ j)) : does_PR (𝕜 := 𝕜) Φ := by
+  rw [does_PR_iff_pointwise] at h ⊢
+  exact fun f g hfg ↦ h f g fun n ↦ hfg (j n)
+
+/-- Phase retrieval is invariant under reindexing the family by an equivalence. -/
+theorem does_PR_comp_equiv_iff {J : Type*} (e : J ≃ I) (Φ : I → H) :
+    does_PR (𝕜 := 𝕜) (Φ ∘ e) ↔ does_PR (𝕜 := 𝕜) Φ := by
+  refine ⟨does_PR_of_comp e, fun h ↦ does_PR_of_comp e.symm ?_⟩
+  rwa [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
 
 end PhaseRetrieval.InnerProductMeasurements

@@ -9,7 +9,9 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 /-!
 # Complement property in Hilbert spaces
 
-The complement property and its relationship with phase retrieval in Hilbert spaces.
+The complement property and its relationship with phase retrieval in Hilbert spaces. A family
+doing phase retrieval densely spans the space, is a frame when finite in finite dimensions, and
+has the complement property.
 -/
 
 open scoped InnerProductSpace
@@ -51,20 +53,30 @@ theorem has_complement_property_of_is_full_spark
     h_size.imp (h_closure _) (h_closure _)
 
 omit [CompleteSpace H] in
-private lemma eq_zero_of_forall_inner_eq_zero {Φ : I → H}
-    (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
-    {f : H} (hf : ∀ n : I, ⟪f, Φ n⟫_𝕜 = 0) : f = 0 := by
-  obtain ⟨_, hA⟩ := h_lower
-  have h_bound := hA.le f
-  have h_sum : ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 = 0 := by simp [hf]
-  rw [h_sum] at h_bound
-  have h_norm : ‖f‖ ^ 2 = 0 := by nlinarith [hA.pos, sq_nonneg ‖f‖]
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
+/-- Every vector orthogonal to all vectors of a family doing phase retrieval is zero. -/
+theorem orthogonal_span_eq_bot_of_does_PR {Φ : I → H} (h : does_PR (𝕜 := 𝕜) Φ) :
+    (Submodule.span 𝕜 (Set.range Φ))ᗮ = ⊥ := by
+  refine (Submodule.eq_bot_iff _).2 fun f hf ↦ ?_
+  have hfΦ (n : I) : ⟪f, Φ n⟫_𝕜 = 0 :=
+    (Submodule.mem_orthogonal' _ _).1 hf _ (Submodule.subset_span ⟨n, rfl⟩)
+  obtain ⟨α, -, h_zero⟩ := (does_PR_iff_pointwise Φ).1 h f 0 fun n ↦ by simp [hfΦ n]
+  rwa [smul_zero] at h_zero
 
-/-- A frame that does phase retrieval has the complement property. -/
+/-- A family doing phase retrieval in a Hilbert space densely spans the space. -/
+theorem topologicalClosure_span_eq_top_of_does_PR {Φ : I → H} (h : does_PR (𝕜 := 𝕜) Φ) :
+    Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ :=
+  Submodule.topologicalClosure_eq_top_iff.2 (orthogonal_span_eq_bot_of_does_PR h)
+
+omit [CompleteSpace H] in
+/-- In finite dimensions, a finite family doing phase retrieval is a frame. -/
+theorem is_frame_of_does_PR [FiniteDimensional 𝕜 H] [Finite I] {Φ : I → H}
+    (h : does_PR (𝕜 := 𝕜) Φ) : is_frame (𝕜 := 𝕜) Φ :=
+  is_frame_iff_span_eq_top.2
+    (Submodule.orthogonal_eq_bot_iff.1 (orthogonal_span_eq_bot_of_does_PR h))
+
+/-- A family that does phase retrieval has the complement property. -/
 theorem has_complement_property_of_does_PR
-    {Φ : I → H} (h_lower : has_lower_frame_bound (𝕜 := 𝕜) Φ)
-    (h_phase : does_PR (𝕜 := 𝕜) Φ) :
+    {Φ : I → H} (h_phase : does_PR (𝕜 := 𝕜) Φ) :
     has_complement_property (𝕜 := 𝕜) Φ := by
   rw [does_PR_iff_pointwise] at h_phase
   intro S
@@ -91,12 +103,13 @@ theorem has_complement_property_of_does_PR
   have h_not_smul : ∀ a : 𝕜, f ≠ a • g := by
     intro a hfg
     apply hf_ne_zero
-    apply eq_zero_of_forall_inner_eq_zero h_lower
-    intro n
-    by_cases hn : n ∈ S
-    · exact hf_inner n hn
-    · rw [hfg]
-      simp [inner_smul_left, hg_inner n hn]
+    -- `f` is orthogonal to the whole family, so it has the same measurements as `0`
+    obtain ⟨α, -, h_zero⟩ := h_phase f 0 fun n ↦ by
+      by_cases hn : n ∈ S
+      · simp [hf_inner n hn]
+      · rw [hfg]
+        simp [inner_smul_left, hg_inner n hn]
+    rwa [smul_zero] at h_zero
   have h_measurements : ∀ n : I, ‖⟪f + g, Φ n⟫_𝕜‖ = ‖⟪f - g, Φ n⟫_𝕜‖ := by
     intro n
     by_cases hn : n ∈ S

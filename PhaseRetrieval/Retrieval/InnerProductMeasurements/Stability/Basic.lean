@@ -19,10 +19,12 @@ restrict the inequalities to `f, g ∈ s`.
 
 It establishes that:
 * SPR implies phase retrieval (PR).
+* SPR yields a lower frame bound, so SPR families with an upper frame bound are frames.
 * Upper phase-Lipschitz bounds of `𝓐` are exactly the square roots of upper frame bounds of `Φ`.
 * Lipschitz-SPR implies Hölder-SPR, with the same constant under upper frame bound `1`.
-* SPR passes to closures, and Parseval frames do `1`-Lipschitz-SPR on subspaces of dimension at
-most one, with recovery constants at least one on sets containing zero and a nonzero vector.
+* SPR passes to closures and to larger families.
+* Parseval frames do `1`-Lipschitz-SPR on subspaces of dimension at most one, with recovery
+constants at least one on sets containing zero and a nonzero vector.
 
 The file also introduces the `σ`-strong complement property.
 -/
@@ -257,6 +259,80 @@ theorem does_PR_of_does_holder_SPR {Φ : I → H}
   (does_PR_on_univ_iff Φ).1
     (does_PR_on_of_does_holder_SPR_on ((does_holder_SPR_on_univ_iff Φ).2 h))
 
+/-! ## SPR implies lower frame bounds -/
+
+private lemma inv_sq_mul_sq_le {a b C : ℝ} (hC : 0 < C) (ha : 0 ≤ a) (h : a ≤ C * b) :
+    (C ^ 2)⁻¹ * a ^ 2 ≤ b ^ 2 := by
+  rw [inv_mul_le_iff₀ (by positivity), ← mul_pow]
+  exact pow_le_pow_left₀ ha h 2
+
+private lemma rpow_mul_sq_le_of_le_holder {a b C γ : ℝ} (hC : 0 < C) (hγ : 0 < γ)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ≤ C * b ^ γ * a ^ (1 - γ)) :
+    C ^ (-2 / γ) * a ^ 2 ≤ b ^ 2 := by
+  rcases ha.eq_or_lt with rfl | ha
+  · rw [zero_pow two_ne_zero, mul_zero]
+    positivity
+  have h₁ : a ^ γ ≤ C * b ^ γ := by
+    refine le_of_mul_le_mul_right ?_ (Real.rpow_pos_of_pos ha (1 - γ))
+    rwa [← Real.rpow_add ha, add_sub_cancel, Real.rpow_one]
+  have h₂ : a ≤ C ^ γ⁻¹ * b := by
+    have := Real.rpow_le_rpow (by positivity) h₁ (inv_nonneg.2 hγ.le)
+    rwa [Real.rpow_rpow_inv ha.le hγ.ne', Real.mul_rpow hC.le (by positivity),
+      Real.rpow_rpow_inv hb hγ.ne'] at this
+  have hC' : C ^ (-2 / γ) = ((C ^ γ⁻¹) ^ 2)⁻¹ := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hC.le, ← Real.rpow_neg hC.le]
+    congr 1
+    push_cast
+    ring
+  rw [hC']
+  exact inv_sq_mul_sq_le (by positivity) ha.le h₂
+
+/-- If `Φ` does `C`-Lipschitz-SPR, then `(C ^ 2)⁻¹` is a lower frame bound of `Φ`. -/
+theorem is_lower_frame_bound_of_does_lipschitz_SPR_with {Φ : I → H} {C : ℝ}
+    (h : does_lipschitz_SPR_with (𝕜 := 𝕜) Φ C) :
+    is_lower_frame_bound (𝕜 := 𝕜) (C ^ 2)⁻¹ Φ := by
+  obtain ⟨hΦ, hC, h⟩ := h
+  refine ⟨by positivity, fun f ↦ ?_⟩
+  have hf := h f 0
+  rw [phaseDistance_zero_right, magnitudeAnalysisOperator_zero, sub_zero,
+    norm_magnitudeAnalysisOperator] at hf
+  rw [← norm_analysisOperator_sq_eq_tsum hΦ f]
+  exact inv_sq_mul_sq_le hC (norm_nonneg f) hf
+
+/-- If `Φ` does `(C, γ)`-Hölder-SPR, then `C ^ (-2 / γ)` is a lower frame bound of `Φ`. -/
+theorem is_lower_frame_bound_of_does_holder_SPR_with {Φ : I → H} {C γ : ℝ}
+    (h : does_holder_SPR_with (𝕜 := 𝕜) Φ C γ) :
+    is_lower_frame_bound (𝕜 := 𝕜) (C ^ (-2 / γ)) Φ := by
+  obtain ⟨hΦ, hC, hγ, -, h⟩ := h
+  refine ⟨Real.rpow_pos_of_pos hC _, fun f ↦ ?_⟩
+  have hf := h f 0
+  rw [phaseDistance_zero_right, magnitudeAnalysisOperator_zero, sub_zero,
+    norm_magnitudeAnalysisOperator, norm_zero, add_zero] at hf
+  rw [← norm_analysisOperator_sq_eq_tsum hΦ f]
+  exact rpow_mul_sq_le_of_le_holder hC hγ (norm_nonneg f) (norm_nonneg _) hf
+
+private lemma is_frame_of_is_lower_frame_bound_of_is_upper_frame_bound {Φ : I → H} {A B : ℝ}
+    (hA : is_lower_frame_bound (𝕜 := 𝕜) A Φ) (hB : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    is_frame (𝕜 := 𝕜) Φ :=
+  ⟨min A B, B, min_le_right A B, ⟨lt_min hA.pos hB.pos, fun f ↦
+    (mul_le_mul_of_nonneg_right (min_le_left A B) (sq_nonneg _)).trans (hA.le f)⟩, hB⟩
+
+/-- A family with an upper frame bound doing Lipschitz-SPR is a frame. -/
+theorem is_frame_of_does_lipschitz_SPR {Φ : I → H} (hΦ : has_upper_frame_bound (𝕜 := 𝕜) Φ)
+    (h : does_lipschitz_SPR (𝕜 := 𝕜) Φ) : is_frame (𝕜 := 𝕜) Φ := by
+  obtain ⟨B, hB⟩ := hΦ
+  obtain ⟨C, hC⟩ := h
+  exact is_frame_of_is_lower_frame_bound_of_is_upper_frame_bound
+    (is_lower_frame_bound_of_does_lipschitz_SPR_with hC) hB
+
+/-- A family with an upper frame bound doing Hölder-SPR is a frame. -/
+theorem is_frame_of_does_holder_SPR {Φ : I → H} (hΦ : has_upper_frame_bound (𝕜 := 𝕜) Φ)
+    (h : does_holder_SPR (𝕜 := 𝕜) Φ) : is_frame (𝕜 := 𝕜) Φ := by
+  obtain ⟨B, hB⟩ := hΦ
+  obtain ⟨C, γ, hC⟩ := h
+  exact is_frame_of_is_lower_frame_bound_of_is_upper_frame_bound
+    (is_lower_frame_bound_of_does_holder_SPR_with hC) hB
+
 /-! ## Stability passes to closures -/
 
 /-- For a family with an upper frame bound, `C`-Lipschitz-SPR on `s` passes to `closure s`. -/
@@ -275,6 +351,40 @@ theorem does_holder_SPR_on_with_closure {Φ : I → H} {B C γ : ℝ} {s : Set H
   obtain ⟨hΦ', h⟩ := h
   exact ⟨hΦ', has_holder_SPR_on_closure
     (continuous_magnitudeAnalysisOperator hΦ) h⟩
+
+/-! ## Enlarging the family -/
+
+private lemma norm_magnitudeAnalysisOperator_comp_sub_le {J : Type*} {Φ : I → H} {j : J → I}
+    (hj : Function.Injective j) (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ)
+    (hΦj : has_square_summable_coefficients (𝕜 := 𝕜) (Φ ∘ j)) (f g : H) :
+    ‖𝓐 hΦj f - 𝓐 hΦj g‖ ≤ ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+  rw [norm_magnitudeAnalysisOperator_sub_sq_eq_tsum, norm_magnitudeAnalysisOperator_sub_sq_eq_tsum]
+  have hs : Summable fun n ↦ (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2 := by
+    simpa [Real.norm_eq_abs, Real.rpow_two] using
+      (lp.memℓp (𝓐 hΦ f - 𝓐 hΦ g)).summable (by norm_num : 0 < (2 : ENNReal).toReal)
+  exact tsum_comp_le_tsum_of_inj hs (fun _ ↦ sq_nonneg _) hj
+
+/-- If `j` is injective, `Φ` has square summable coefficients and `Φ ∘ j` does `C`-Lipschitz-SPR
+on `s`, then so does `Φ`. -/
+theorem does_lipschitz_SPR_on_with_of_comp {J : Type*} {Φ : I → H} {C : ℝ} {s : Set H}
+    {j : J → I} (hj : Function.Injective j) (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ)
+    (h : does_lipschitz_SPR_on_with (𝕜 := 𝕜) (Φ ∘ j) C s) :
+    does_lipschitz_SPR_on_with (𝕜 := 𝕜) Φ C s := by
+  obtain ⟨hΦj, hC, h⟩ := h
+  exact ⟨hΦ, hC, fun f hf g hg ↦ (h f hf g hg).trans <| mul_le_mul_of_nonneg_left
+    (norm_magnitudeAnalysisOperator_comp_sub_le hj hΦ hΦj f g) hC.le⟩
+
+/-- If `j` is injective, `Φ` has square summable coefficients and `Φ ∘ j` does
+`(C, γ)`-Hölder-SPR on `s`, then so does `Φ`. -/
+theorem does_holder_SPR_on_with_of_comp {J : Type*} {Φ : I → H} {C γ : ℝ} {s : Set H}
+    {j : J → I} (hj : Function.Injective j) (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ)
+    (h : does_holder_SPR_on_with (𝕜 := 𝕜) (Φ ∘ j) C γ s) :
+    does_holder_SPR_on_with (𝕜 := 𝕜) Φ C γ s := by
+  obtain ⟨hΦj, hC, hγ, hγ₁, h⟩ := h
+  refine ⟨hΦ, hC, hγ, hγ₁, fun f hf g hg ↦ (h f hf g hg).trans ?_⟩
+  gcongr
+  exact norm_magnitudeAnalysisOperator_comp_sub_le hj hΦ hΦj f g
 
 /-! ## Parseval frames -/
 
