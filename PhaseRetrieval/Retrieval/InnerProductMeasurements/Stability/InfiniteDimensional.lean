@@ -222,14 +222,9 @@ theorem exists_phase_separated_vectors_with_close_measurements
   · let q : ℕ → ℝ := fun n ↦
       (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2
     let x := 𝓐 hΦ.summable f - 𝓐 hΦ.summable g
-    have hq_summable : Summable q := by
-      have hx := (lp.memℓp x).summable (by norm_num)
-      exact hx.congr fun n ↦ by
-        change ‖‖⟪Φ n, f⟫_𝕜‖ - ‖⟪Φ n, g⟫_𝕜‖‖ ^ 2 = q n
-        simp [q, norm_inner_symm, Real.norm_eq_abs, sq_abs]
-    have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := by
-      simpa [x, q] using
-        norm_magnitudeAnalysisOperator_sub_sq_eq_tsum hΦ.summable f g
+    have hq : HasSum q (‖x‖ ^ 2) := hasSum_norm_inner_sub_norm_inner_sq hΦ.summable f g
+    have hq_summable : Summable q := hq.summable
+    have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := hq.tsum_eq.symm
     have hψ_inner (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : ⟪ψ, Φ n⟫_𝕜 = 0 := by
       rw [inner_eq_zero_symm]
       apply hψ_orth

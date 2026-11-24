@@ -10,9 +10,9 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 # Magnitude analysis of families of vectors
 
 The magnitude analysis operator of a family with square summable coefficients takes values in
-`ℓ²`. The squared `ℓ²`-distance between two magnitude measurements is the sum of the squared
-differences of the individual magnitudes. An upper frame bound `B` makes the operator
-`√B`-Lipschitz, and for a Parseval frame it preserves norms.
+`ℓ²`. The squared differences of the individual magnitudes of two vectors are summable, and their
+sum is the squared `ℓ²`-distance between the two magnitude measurements. An upper frame bound `B`
+makes the operator `√B`-Lipschitz, and for a Parseval frame it preserves norms.
 -/
 
 open scoped InnerProductSpace
@@ -141,18 +141,12 @@ theorem does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
     ext n
     simpa only [magnitudeAnalysisOperator_apply] using hfg n
 
-/-- The squared distance between two magnitude-analysis vectors is the sum of the
-squared differences of their magnitude measurements. -/
-theorem norm_magnitudeAnalysisOperator_sub_sq_eq_tsum
-    {Φ : I → H}
+/-- The squared differences of the magnitude measurements of two vectors are summable, with sum
+the squared distance between their magnitude-analysis vectors. -/
+theorem hasSum_norm_inner_sub_norm_inner_sq {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) :
-    ‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ 2 =
-      ∑' n : I, (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2 := by
-  let x := 𝓐 hΦ f - 𝓐 hΦ g
-  have hp : 0 < ENNReal.toReal 2 := by norm_num
-  calc
-    ‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ 2 = ∑' n : I, ‖x n‖ ^ 2 := by
-      simpa [x] using lp.norm_rpow_eq_tsum hp x
-    _ = _ := tsum_congr fun n ↦ by simp [x, Real.norm_eq_abs, sq_abs]
+    HasSum (fun n : I ↦ (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2) (‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ 2) := by
+  simpa [Real.norm_eq_abs, Real.rpow_two, sq_abs] using
+    lp.hasSum_norm (by norm_num : 0 < (2 : ENNReal).toReal) (𝓐 hΦ f - 𝓐 hΦ g)
 
 end PhaseRetrieval.InnerProductMeasurements

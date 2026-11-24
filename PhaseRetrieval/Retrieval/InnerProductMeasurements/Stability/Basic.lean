@@ -359,11 +359,9 @@ private lemma norm_magnitudeAnalysisOperator_comp_sub_le {J : Type*} {Φ : I →
     (hΦj : has_square_summable_coefficients (𝕜 := 𝕜) (Φ ∘ j)) (f g : H) :
     ‖𝓐 hΦj f - 𝓐 hΦj g‖ ≤ ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
-  rw [norm_magnitudeAnalysisOperator_sub_sq_eq_tsum, norm_magnitudeAnalysisOperator_sub_sq_eq_tsum]
-  have hs : Summable fun n ↦ (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2 := by
-    simpa [Real.norm_eq_abs, Real.rpow_two] using
-      (lp.memℓp (𝓐 hΦ f - 𝓐 hΦ g)).summable (by norm_num : 0 < (2 : ENNReal).toReal)
-  exact tsum_comp_le_tsum_of_inj hs (fun _ ↦ sq_nonneg _) hj
+  have hs := hasSum_norm_inner_sub_norm_inner_sq hΦ f g
+  rw [← (hasSum_norm_inner_sub_norm_inner_sq hΦj f g).tsum_eq, ← hs.tsum_eq]
+  exact tsum_comp_le_tsum_of_inj hs.summable (fun _ ↦ sq_nonneg _) hj
 
 /-- If `j` is injective, `Φ` has square summable coefficients and `Φ ∘ j` does `C`-Lipschitz-SPR
 on `s`, then so does `Φ`. -/

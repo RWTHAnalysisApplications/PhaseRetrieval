@@ -25,6 +25,7 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.FullSpark
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.MagnitudeAnalysis
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.InfiniteDimensional
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Real
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.LatticeNonuniqueness
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.FourWindow

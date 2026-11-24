@@ -11,7 +11,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 
 The complement property and its relationship with phase retrieval in Hilbert spaces. A family
 doing phase retrieval densely spans the space, is a frame when finite in finite dimensions, and
-has the complement property.
+has the complement property. A finite family with the complement property, in particular one
+doing phase retrieval, has at least twice the dimension minus one vectors.
 -/
 
 open scoped InnerProductSpace
@@ -142,5 +143,49 @@ theorem has_complement_property_of_does_PR
     f = (1 - a)⁻¹ • ((1 - a) • f) := by
       rw [← mul_smul, inv_mul_cancel₀ h_scalar_ne_zero, one_smul]
     _ = ((1 - a)⁻¹ * (-(1 + a))) • g := by rw [h_linear, ← mul_smul]
+
+omit [CompleteSpace H] in
+private lemma finrank_le_card_of_topologicalClosure_span_image_eq_top [FiniteDimensional 𝕜 H]
+    {Φ : I → H} (s : Finset I)
+    (h : Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' s)) = ⊤) :
+    Module.finrank 𝕜 H ≤ s.card := by
+  classical
+  let := FiniteDimensional.complete 𝕜 H
+  rw [Submodule.topologicalClosure_eq_self, ← Finset.coe_image] at h
+  calc
+    Module.finrank 𝕜 H = Module.finrank 𝕜 (Submodule.span 𝕜 (s.image Φ : Set H)) := by
+      rw [h, finrank_top]
+    _ ≤ (s.image Φ).card := finrank_span_finset_le_card _
+    _ ≤ s.card := Finset.card_image_le
+
+omit [CompleteSpace H] in
+/-- A finite family with the complement property in a finite-dimensional space has at least
+twice the dimension minus one vectors. -/
+theorem two_mul_finrank_sub_one_le_card_of_has_complement_property
+    [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H}
+    (h : has_complement_property (𝕜 := 𝕜) Φ) :
+    2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I := by
+  classical
+  by_contra h_lt
+  -- split the indices into two parts with at most `finrank - 1` elements each
+  obtain ⟨S, -, hS⟩ := Finset.exists_subset_card_eq
+    (show min (Module.finrank 𝕜 H - 1) (Fintype.card I) ≤ (Finset.univ : Finset I).card by simp)
+  have hSc := Finset.card_compl S
+  rcases h S with hS' | hS'
+  · have := finrank_le_card_of_topologicalClosure_span_image_eq_top S hS'
+    omega
+  · rw [← Finset.coe_compl] at hS'
+    have := finrank_le_card_of_topologicalClosure_span_image_eq_top Sᶜ hS'
+    omega
+
+omit [CompleteSpace H] in
+/-- In finite dimensions, a finite family doing phase retrieval has at least twice the dimension
+minus one vectors. -/
+theorem two_mul_finrank_sub_one_le_card_of_does_PR
+    [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H} (h : does_PR (𝕜 := 𝕜) Φ) :
+    2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I := by
+  let := FiniteDimensional.complete 𝕜 H
+  exact two_mul_finrank_sub_one_le_card_of_has_complement_property
+    (has_complement_property_of_does_PR h)
 
 end PhaseRetrieval.InnerProductMeasurements
