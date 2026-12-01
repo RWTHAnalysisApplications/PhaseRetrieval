@@ -1,0 +1,14 @@
+name = "docbuild"
+reservoir = false
+version = "0.1.0"
+packagesDir = "../.lake/packages"
+
+[[require]]
+scope = "leanprover"
+name = "doc-gen4"
+# Keep in sync with the Lean version in `lean-toolchain`.
+rev = "v4.35.0"
+
+[[require]]
+name = "PhaseRetrieval"
+path = "../"
