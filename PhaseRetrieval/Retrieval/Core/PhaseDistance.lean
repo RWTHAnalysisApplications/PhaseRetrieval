@@ -17,6 +17,8 @@ It establishes that:
 * Over the real scalars, phase distance equals `min ‖f - g‖ ‖f + g‖` and is always attained.
 * A lower semicontinuous phase objective attains the infimum, which is always the case on
 normed spaces.
+* A linear map with a lower or an upper norm bound rescales phase distance by at most that
+bound.
 * Phase distance is jointly continuous when the homogeneous quasi-seminorm is continuous in
 its induced topology, which is always the case on normed spaces.
 
@@ -247,6 +249,35 @@ theorem phaseDistance_smul_le [NormSMulClass 𝕜 E] (a b : 𝕜) (u : E) :
   rw [phaseDistance_comm, phaseDistance_zero_right]
 
 end QuasiSeminorm
+
+section LinearMap
+
+variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E]
+variable {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Norm F] [IsQuasiSeminorm F]
+
+/-- A linear map `T` with `a * ‖x‖ ≤ ‖T x‖` and `a ≥ 0` shrinks phase distance by at most the
+factor `a`. -/
+theorem mul_phaseDistance_le_phaseDistance_map {T : E →ₗ[𝕜] F} {a : ℝ} (ha : 0 ≤ a)
+    (hT : ∀ x : E, a * ‖x‖ ≤ ‖T x‖) (f g : E) :
+    a * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ := by
+  refine le_csInf ⟨_, 1, norm_one, rfl⟩ ?_
+  rintro d ⟨α, hα, rfl⟩
+  rw [← map_smul, ← map_sub]
+  exact (mul_le_mul_of_nonneg_left (phaseDistance_le_norm_sub_smul f g hα) ha).trans (hT _)
+
+/-- A linear map `T` with `‖T x‖ ≤ b * ‖x‖` and `b > 0` enlarges phase distance by at most the
+factor `b`. -/
+theorem phaseDistance_map_le_mul {T : E →ₗ[𝕜] F} {b : ℝ} (hb : 0 < b)
+    (hT : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (f g : E) :
+    inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
+  rw [← div_le_iff₀' hb]
+  refine le_csInf ⟨_, 1, norm_one, rfl⟩ ?_
+  rintro d ⟨α, hα, rfl⟩
+  rw [div_le_iff₀' hb]
+  exact (phaseDistance_le_norm_sub_smul _ _ hα).trans
+    (by rw [← map_smul, ← map_sub]; exact hT _)
+
+end LinearMap
 
 section Real
 

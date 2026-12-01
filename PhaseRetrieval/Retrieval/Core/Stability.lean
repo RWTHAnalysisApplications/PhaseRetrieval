@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Jesús Illescas-Fiorito. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Jesús Illescas-Fiorito
+Authors: Jesús Illescas-Fiorito, Steffen Carstensen
 -/
 import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -21,6 +21,8 @@ are continuous in their induced topologies; in normed spaces, continuity of `M` 
 constant `C ^ γ` for every `0 < γ ≤ 1`. If `‖M f‖ ≤ ‖f‖`, the same constant `C` can be used.
 * A Lipschitz measurement map invariant under unimodular scalars has an upper
 phase-Lipschitz bound `‖M f - M g‖ ≤ C * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
+* SPR transfers along linear maps with lower and upper norm bounds, with explicitly rescaled
+constants.
 -/
 
 namespace PhaseRetrieval
@@ -355,5 +357,94 @@ theorem one_le_of_has_holder_SPR_on
       add_zero, mul_assoc, hpow] using h.2.2.2 f hf 0 hzero)
 
 end QuasiNorm
+
+section QuasiSeminormTransfer
+
+variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E]
+variable {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Norm F] [IsQuasiSeminorm F]
+variable [AddCommGroup R] [Norm R]
+
+/-! ## Transfer along linear maps -/
+
+private lemma rpow_le_rpow_mul_rpow {x y c p : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hp : 0 ≤ p)
+    (h : x ≤ c * y) (hy : 0 ≤ y) : x ^ p ≤ c ^ p * y ^ p := by
+  rw [← Real.mul_rpow hc hy]
+  exact Real.rpow_le_rpow hx h hp
+
+/-- If `a * ‖x‖ ≤ ‖T x‖` with `a > 0` and `N` does `C`-Lipschitz-SPR on `T '' s`, then `N ∘ T`
+does `(C / a)`-Lipschitz-SPR on `s`. -/
+theorem has_lipschitz_SPR_on_comp {T : E →ₗ[𝕜] F} {N : F → R} {a C : ℝ} {s : Set E}
+    (ha : 0 < a) (hT : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) N C (T '' s)) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) (N ∘ T) (C / a) s := by
+  refine ⟨div_pos h.1 ha, fun f hf g hg ↦ ?_⟩
+  rw [div_mul_eq_mul_div, le_div_iff₀' ha]
+  exact (mul_phaseDistance_le_phaseDistance_map ha.le hT f g).trans
+    (h.2 _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩)
+
+/-- If `‖T x‖ ≤ b * ‖x‖` with `b > 0` and `N ∘ T` does `C`-Lipschitz-SPR on `s`, then `N` does
+`(C * b)`-Lipschitz-SPR on `T '' s`. -/
+theorem has_lipschitz_SPR_on_image {T : E →ₗ[𝕜] F} {N : F → R} {b C : ℝ} {s : Set E}
+    (hb : 0 < b) (hT : ∀ x : E, ‖T x‖ ≤ b * ‖x‖)
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) (N ∘ T) C s) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) N (C * b) (T '' s) := by
+  refine ⟨mul_pos h.1 hb, ?_⟩
+  rintro _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩
+  calc
+    _ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := phaseDistance_map_le_mul hb hT f g
+    _ ≤ b * (C * ‖N (T f) - N (T g)‖) := mul_le_mul_of_nonneg_left (h.2 f hf g hg) hb.le
+    _ = C * b * ‖N (T f) - N (T g)‖ := by ring
+
+/-- If `a * ‖x‖ ≤ ‖T x‖ ≤ b * ‖x‖` with `a, b > 0` and `N` does `(C, γ)`-Hölder-SPR on `T '' s`,
+then `N ∘ T` does `(C * b ^ (1 - γ) / a, γ)`-Hölder-SPR on `s`. -/
+theorem has_holder_SPR_on_comp [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F → R}
+    {a b C γ : ℝ} {s : Set E} (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
+    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on (𝕜 := 𝕜) N C γ (T '' s)) :
+    has_holder_SPR_on (𝕜 := 𝕜) (N ∘ T) (C * b ^ (1 - γ) / a) γ s := by
+  refine ⟨div_pos (mul_pos h.1 (Real.rpow_pos_of_pos hb _)) ha, h.2.1, h.2.2.1,
+    fun f hf g hg ↦ ?_⟩
+  have hnorm : (‖T f‖ + ‖T g‖) ^ (1 - γ) ≤ b ^ (1 - γ) * (‖f‖ + ‖g‖) ^ (1 - γ) :=
+    rpow_le_rpow_mul_rpow (add_nonneg (IsQuasiSeminorm.norm_nonneg _)
+      (IsQuasiSeminorm.norm_nonneg _)) hb.le (sub_nonneg.2 h.2.2.1)
+      (by rw [mul_add]; exact add_le_add (hTb f) (hTb g))
+      (add_nonneg (IsQuasiSeminorm.norm_nonneg _) (IsQuasiSeminorm.norm_nonneg _))
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀' ha]
+  calc
+    _ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ := mul_phaseDistance_le_phaseDistance_map ha.le hTa f g
+    _ ≤ C * ‖N (T f) - N (T g)‖ ^ γ * (‖T f‖ + ‖T g‖) ^ (1 - γ) :=
+      h.2.2.2 _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩
+    _ ≤ C * ‖N (T f) - N (T g)‖ ^ γ * (b ^ (1 - γ) * (‖f‖ + ‖g‖) ^ (1 - γ)) :=
+      mul_le_mul_of_nonneg_left hnorm
+        (mul_nonneg h.1.le (Real.rpow_nonneg (IsQuasiSeminorm.norm_nonneg _) _))
+    _ = _ := by rw [Function.comp_apply, Function.comp_apply]; ring
+
+/-- If `a * ‖x‖ ≤ ‖T x‖ ≤ b * ‖x‖` with `a, b > 0` and `N ∘ T` does `(C, γ)`-Hölder-SPR on `s`,
+then `N` does `(C * b / a ^ (1 - γ), γ)`-Hölder-SPR on `T '' s`. -/
+theorem has_holder_SPR_on_image [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F → R}
+    {a b C γ : ℝ} {s : Set E} (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
+    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on (𝕜 := 𝕜) (N ∘ T) C γ s) :
+    has_holder_SPR_on (𝕜 := 𝕜) N (C * b / a ^ (1 - γ)) γ (T '' s) := by
+  have hp : 0 ≤ 1 - γ := sub_nonneg.2 h.2.2.1
+  have hap : 0 < a ^ (1 - γ) := Real.rpow_pos_of_pos ha _
+  refine ⟨div_pos (mul_pos h.1 hb) hap, h.2.1, h.2.2.1, ?_⟩
+  rintro _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩
+  have hnorm : (‖f‖ + ‖g‖) ^ (1 - γ) ≤ (a ^ (1 - γ))⁻¹ * (‖T f‖ + ‖T g‖) ^ (1 - γ) := by
+    rw [← Real.inv_rpow ha.le]
+    refine rpow_le_rpow_mul_rpow (add_nonneg (IsQuasiSeminorm.norm_nonneg _)
+      (IsQuasiSeminorm.norm_nonneg _)) (inv_nonneg.2 ha.le) hp ?_
+      (add_nonneg (IsQuasiSeminorm.norm_nonneg _) (IsQuasiSeminorm.norm_nonneg _))
+    rw [← div_eq_inv_mul, le_div_iff₀' ha, mul_add]
+    exact add_le_add (hTa f) (hTa g)
+  calc
+    _ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := phaseDistance_map_le_mul hb hTb f g
+    _ ≤ b * (C * ‖N (T f) - N (T g)‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)) :=
+      mul_le_mul_of_nonneg_left (h.2.2.2 f hf g hg) hb.le
+    _ ≤ b * (C * ‖N (T f) - N (T g)‖ ^ γ *
+        ((a ^ (1 - γ))⁻¹ * (‖T f‖ + ‖T g‖) ^ (1 - γ))) := by
+      gcongr
+      exact mul_nonneg h.1.le (Real.rpow_nonneg (IsQuasiSeminorm.norm_nonneg _) _)
+    _ = _ := by ring
+
+end QuasiSeminormTransfer
 
 end PhaseRetrieval

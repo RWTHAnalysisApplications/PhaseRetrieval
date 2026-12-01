@@ -30,6 +30,7 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.LatticeNonuniqueness
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.FourWindow
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.MultiWindow.ThreeWindow
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.VectorLattice
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.Conjugation
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.DisjointVectors

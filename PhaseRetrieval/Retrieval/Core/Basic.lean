@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 # Abstract phase retrieval
 
 Basic predicates describing measurements that respect an ambiguity relation and recover signals
-up to that relation.
+up to that relation. Phase retrieval transfers along injective linear maps.
 -/
 
 namespace PhaseRetrieval
@@ -131,5 +131,33 @@ theorem is_phase_retrievable_on_of_rank_le_one
     (is_phase_retrievable_on_span_singleton M hM_smul hM_zero u)
 
 end OneDimensional
+
+section Transfer
+
+variable {𝕜 : Type w} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
+variable {Z : Type*} [AddCommGroup Z] [Module 𝕜 Z]
+
+/-- For an injective linear map `T`, the measurement `N ∘ T` does phase retrieval on `𝒞`
+exactly when `N` does phase retrieval on `T '' 𝒞`. -/
+theorem is_phase_retrievable_on_comp_iff {T : X →ₗ[𝕜] Z} (hT : Function.Injective T)
+    (N : Z → Y) (𝒞 : Set X) :
+    is_phase_retrievable_on (𝕜 := 𝕜) (N ∘ T) 𝒞 ↔ is_phase_retrievable_on (𝕜 := 𝕜) N (T '' 𝒞) := by
+  constructor
+  · rintro h _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩ hfg
+    obtain ⟨α, hα, rfl⟩ := h hf hg hfg
+    exact ⟨α, hα, map_smul T α g⟩
+  · intro h f hf g hg hfg
+    obtain ⟨α, hα, hTfg⟩ := h ⟨f, hf, rfl⟩ ⟨g, hg, rfl⟩ hfg
+    exact ⟨α, hα, hT (by rwa [map_smul])⟩
+
+/-- For an injective linear map `T`, the measurement `N ∘ T` does phase retrieval exactly when
+`N` does phase retrieval on the range of `T`. -/
+theorem is_phase_retrievable_comp_iff {T : X →ₗ[𝕜] Z} (hT : Function.Injective T) (N : Z → Y) :
+    is_phase_retrievable (𝕜 := 𝕜) (N ∘ T) ↔
+      is_phase_retrievable_on (𝕜 := 𝕜) N (Set.range T) := by
+  rw [← Set.image_univ, ← is_phase_retrievable_on_comp_iff hT]
+  exact ⟨fun h _ _ _ _ hfg ↦ h hfg, fun h _ _ hfg ↦ h trivial trivial hfg⟩
+
+end Transfer
 
 end PhaseRetrieval

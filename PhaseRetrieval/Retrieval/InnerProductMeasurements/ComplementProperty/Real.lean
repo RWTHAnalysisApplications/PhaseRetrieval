@@ -9,7 +9,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Basi
 # Complement property in real Hilbert spaces
 
 Over the real scalar field, the complement property implies phase retrieval, so phase retrieval
-and the complement property are equivalent.
+and the complement property are equivalent. Equivalently, any two nonzero vectors have a common
+index at which both coefficients are nonzero.
 -/
 
 open scoped InnerProductSpace
@@ -85,5 +86,43 @@ complement property. -/
 theorem does_PR_iff_has_complement_property {Φ : I → H} :
     does_PR (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ :=
   ⟨has_complement_property_of_does_PR, does_PR_of_has_complement_property⟩
+
+omit [CompleteSpace H] in
+private lemma norm_inner_add_eq_norm_inner_sub {Φ : I → H} {f g : H}
+    (h : ∀ n : I, ⟪f, Φ n⟫_ℝ ≠ 0 → ⟪g, Φ n⟫_ℝ = 0) (n : I) :
+    ‖⟪f + g, Φ n⟫_ℝ‖ = ‖⟪f - g, Φ n⟫_ℝ‖ := by
+  by_cases hf : ⟪f, Φ n⟫_ℝ = 0
+  · simp [inner_add_left, inner_sub_left, hf]
+  · simp [inner_add_left, inner_sub_left, h n hf]
+
+omit [CompleteSpace H] in
+/-- Over the real scalar field, a family does phase retrieval exactly when any two nonzero
+vectors have a common index at which both coefficients are nonzero. -/
+theorem does_PR_iff_forall_exists_inner_ne_zero {Φ : I → H} :
+    does_PR (𝕜 := ℝ) Φ ↔
+      ∀ f g : H, f ≠ 0 → g ≠ 0 → ∃ n : I, ⟪f, Φ n⟫_ℝ ≠ 0 ∧ ⟪g, Φ n⟫_ℝ ≠ 0 := by
+  rw [does_PR_iff_pointwise]
+  simp only [phase_equivalent_real_iff]
+  constructor
+  · intro h f g hf hg
+    by_contra hn
+    push Not at hn
+    rcases h (f + g) (f - g) (norm_inner_add_eq_norm_inner_sub hn) with h1 | h1
+    · have h2 : (2 : ℝ) • g = f + g - (f - g) := by module
+      rw [h1, sub_self] at h2
+      exact hg ((smul_eq_zero.1 h2).resolve_left two_ne_zero)
+    · have h2 : (2 : ℝ) • f = f + g + (f - g) := by module
+      rw [h1, neg_add_cancel] at h2
+      exact hf ((smul_eq_zero.1 h2).resolve_left two_ne_zero)
+  · intro h f g hfg
+    by_contra hne
+    push Not at hne
+    obtain ⟨n, h1, h2⟩ := h (f - g) (f + g) (sub_ne_zero.2 hne.1)
+      (by rw [ne_eq, add_eq_zero_iff_eq_neg]; exact hne.2)
+    have hn := hfg n
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_eq_abs] at hn
+    rcases hn with hn | hn
+    · exact h1 (by rw [inner_sub_left, hn, sub_self])
+    · exact h2 (by rw [inner_add_left, hn, neg_add_cancel])
 
 end PhaseRetrieval.InnerProductMeasurements

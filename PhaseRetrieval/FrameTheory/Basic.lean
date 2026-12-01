@@ -75,12 +75,19 @@ theorem is_lower_frame_bound.has_lower_frame_bound {B : ℝ} {Φ : I → H}
 def has_square_summable_coefficients (Φ : I → H) : Prop :=
   ∀ f : H, Summable (fun n : I ↦ ‖⟪f, Φ n⟫_𝕜‖ ^ 2)
 
-/-- The analysis operator of a family with square summable coefficients, taking values in `ℓ²`. -/
+/-- The analysis operator of a family with square summable coefficients, as a linear map into
+`ℓ²`. -/
 def analysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : H → lp (fun _ : I ↦ 𝕜) 2 :=
-  fun f ↦ ⟨fun n ↦ ⟪Φ n, f⟫_𝕜, by
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : H →ₗ[𝕜] lp (fun _ : I ↦ 𝕜) 2 where
+  toFun f := ⟨fun n ↦ ⟪Φ n, f⟫_𝕜, by
     apply memℓp_gen
     simpa [norm_inner_symm] using hΦ f⟩
+  map_add' f g := by
+    ext n
+    exact inner_add_right _ _ _
+  map_smul' c f := by
+    ext n
+    exact inner_smul_right _ _ _
 
 /-- Scoped notation for the analysis operator. -/
 scoped notation "𝓣" => analysisOperator
@@ -96,6 +103,15 @@ theorem norm_analysisOperator_sq_eq_tsum {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) :
     ‖𝓣 hΦ f‖ ^ 2 = ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 := by
   simpa [norm_inner_symm] using lp.norm_rpow_eq_tsum (by norm_num) (𝓣 hΦ f)
+
+/-- A lower frame bound `A` bounds the analysis operator from below by `√A`. -/
+theorem is_lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator {A : ℝ} {Φ : I → H}
+    (hA : is_lower_frame_bound (𝕜 := 𝕜) A Φ)
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) :
+    Real.sqrt A * ‖f‖ ≤ ‖𝓣 hΦ f‖ := by
+  rw [← Real.sqrt_sq (norm_nonneg (𝓣 hΦ f)), ← Real.sqrt_sq (norm_nonneg f),
+    ← Real.sqrt_mul hA.pos.le]
+  exact Real.sqrt_le_sqrt ((hA.le f).trans_eq (norm_analysisOperator_sq_eq_tsum hΦ f).symm)
 
 -- Note: We explicitly need to state the summability of the frame coefficients
 --       in the definition of an upper frame bound, because Lean doesnt automatically
