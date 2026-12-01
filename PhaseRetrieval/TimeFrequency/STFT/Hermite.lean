@@ -16,7 +16,7 @@ translation-invariant derivative.
 -/
 
 open MeasureTheory
-open scoped Real ENNReal ComplexConjugate
+open scoped Real ENNReal ComplexConjugate FourierTransform
 
 namespace PhaseRetrieval
 
@@ -126,5 +126,39 @@ theorem memLp_cosHermite₁ (θ : ℝ) (p : ℝ≥0∞) : MemLp (cosHermite₁ �
   rw [cosHermite₁, norm_mul, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   gcongr
   exact (mul_le_iff_le_one_right (by norm_num)).mpr (Real.abs_cos_le_one _)
+
+/-- The window `2 cos (2π t + θ) h₁` is a combination of the two modulations `M₁ h₁` and
+`M₋₁ h₁`. -/
+theorem cosHermite₁_eq (θ : ℝ) :
+    cosHermite₁ θ = Complex.exp (θ * Complex.I) • modulation 1 hermite₁ +
+      Complex.exp (-θ * Complex.I) • modulation (-1) hermite₁ := by
+  funext t
+  simp only [cosHermite₁, Pi.add_apply, Pi.smul_apply, modulation_apply, Circle.smul_def,
+    Real.fourierChar_apply, smul_eq_mul, Complex.ofReal_cos, Complex.cos, Real.inner_apply]
+  have h₁ : Complex.exp (((2 * π * t + θ : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (θ * Complex.I) * Complex.exp (((2 * π * (t * 1) : ℝ) : ℂ) * Complex.I) := by
+    rw [← Complex.exp_add]
+    push_cast
+    ring_nf
+  have h₂ : Complex.exp (-((2 * π * t + θ : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (-θ * Complex.I) * Complex.exp (((2 * π * (t * -1) : ℝ) : ℂ) * Complex.I) := by
+    rw [← Complex.exp_add]
+    push_cast
+    ring_nf
+  rw [h₁, h₂]
+  ring
+
+/-- The short-time Fourier transform with window `2 cos (2π t + θ) h₁` is a combination of the
+transforms with window `h₁` at the frequencies `ω + 1` and `ω - 1`. -/
+theorem stft_cosHermite₁ (θ : ℝ) (p : ℝ →₂[volume] ℂ) (w : ℝ × ℝ) :
+    𝓥 (cosHermite₁ θ) p w =
+      Complex.exp (-θ * Complex.I) * ((𝐞 w.1 : ℂ) * 𝓥 hermite₁ p (w.1, w.2 + 1)) +
+        Complex.exp (θ * Complex.I) * ((𝐞 (-w.1) : ℂ) * 𝓥 hermite₁ p (w.1, w.2 - 1)) := by
+  have hm (η : ℝ) (c : ℂ) : MemLp (c • modulation η hermite₁) 2 :=
+    (memLp_modulation_iff.mpr (memLp_hermite₁ 2)).const_smul c
+  rw [cosHermite₁_eq, stft_add_left (hm _ _) (hm _ _) (Lp.memLp p), stft_smul_left,
+    stft_smul_left, stft_modulation_left, stft_modulation_left, ← Complex.exp_conj,
+    ← Complex.exp_conj]
+  simp [sub_eq_add_neg, Circle.smul_def]
 
 end PhaseRetrieval

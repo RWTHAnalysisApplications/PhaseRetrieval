@@ -6,7 +6,7 @@ Authors: Steffen Carstensen
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplexTwoDim
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
-import Mathlib.Analysis.Calculus.Deriv.Star
+import PhaseRetrieval.LinearAlgebra.ZLattice.Rectangular
 
 /-!
 # Four-window phase retrieval with Hermite windows
@@ -46,19 +46,8 @@ private lemma exists_stft_eq_mul {ι : Type*} {P : ι → EuclideanSpace ℂ (Fi
   simp only [PiLp.smul_apply, smul_eq_mul] at h₀ h₁
   exact ⟨τ, hτ, by simpa using h₀, by simpa using h₁⟩
 
-private lemma lowerDensity_image_conj (A : Set ℂ) : lowerDensity (conj '' A) = lowerDensity A := by
-  unfold lowerDensity
-  congr 1
-  funext r
-  have hset : conj '' A ∩ Metric.closedBall 0 r = conj '' (A ∩ Metric.closedBall 0 r) := by
-    ext z
-    simp only [Set.mem_inter_iff, Set.mem_image, Metric.mem_closedBall, dist_zero_right]
-    constructor
-    · rintro ⟨⟨a, ha, rfl⟩, hr⟩
-      exact ⟨a, ⟨ha, by simpa using hr⟩, rfl⟩
-    · rintro ⟨a, ⟨ha, hr⟩, rfl⟩
-      exact ⟨⟨a, ha, rfl⟩, by simpa using hr⟩
-  rw [hset, (starRingEnd ℂ).injective.encard_image]
+private lemma lowerDensity_image_conj (A : Set ℂ) : lowerDensity (conj '' A) = lowerDensity A :=
+  lowerDensity_image_linearIsometryEquiv Complex.conjLIE A
 
 /-- At a sample point `w`, equal spectrogram values for all windows determine the Bargmann
 transform and its derivative at `w.1 - i w.2` up to a common unimodular factor. -/
@@ -188,25 +177,6 @@ theorem does_PR_multiGaborSystem_zlattice_of_not_collinear {β : Fin 3 → ℂ}
   does_PR_multiGaborSystem_hermiteCombination_zlattice
     (does_PR_cons_iff_not_collinear.mpr hβ) Λ hcovol
 
-private lemma bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ} (hf : ∀ᵐ t ∂volume, (f t).im = 0)
-    (z : ℂ) : 𝓑 f (conj z) = conj (𝓑 f z) := by
-  rw [← bargmann_conj]
-  unfold bargmann
-  congr 1
-  refine integral_congr_ae ?_
-  filter_upwards [hf] with t ht
-  rw [Complex.conj_eq_iff_im.mpr ht]
-
-private lemma deriv_bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ}
-    (hf : ∀ᵐ t ∂volume, (f t).im = 0) (z : ℂ) :
-    deriv (𝓑 f) (conj z) = conj (deriv (𝓑 f) z) := by
-  have hsymm : conj ∘ 𝓑 f ∘ conj = 𝓑 f := by
-    funext u
-    simp [bargmann_conj_of_im_eq_zero hf]
-  have := HasDerivAt.conj_conj (differentiable_bargmann f z).hasDerivAt
-  rw [hsymm] at this
-  exact this.deriv
-
 /-- A set together with its reflection `(x, ω) ↦ (x, -ω)` gives the same points `x + i ω` and
 `x - i ω`. -/
 private lemma setOf_mem_union_reflection (S : Set (ℝ × ℝ)) :
@@ -265,35 +235,6 @@ theorem does_PR_on_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
     (is_uniqueness_set_fockSpace_of_lt_lowerDensity (by positivity) ?_)
   rw [setOf_mem_union_reflection, mul_div_cancel_right₀ _ Real.pi_ne_zero]
   simpa using hS
-
-private noncomputable def rectangularBasis {a c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
-    Module.Basis (Fin 2) ℝ (Fin 2 → ℝ) :=
-  (Pi.basisFun ℝ (Fin 2)).isUnitSMul (w := ![a, c]) fun i ↦ by fin_cases i <;> simp [ha, hc]
-
-private lemma covolume_rectangularBasis {a c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
-    ZLattice.covolume (Submodule.span ℤ (Set.range (rectangularBasis ha hc))) = |a * c| := by
-  set B := rectangularBasis ha hc
-  have h (i : Fin 2) : ((B.restrictScalars ℤ i : Submodule.span ℤ (Set.range B)) : Fin 2 → ℝ) =
-      B i := B.restrictScalars_apply ℤ i
-  rw [ZLattice.covolume_eq_det _ (B.restrictScalars ℤ)]
-  simp only [Matrix.det_fin_two, Matrix.of_apply, Function.comp_apply, h]
-  simp [B, rectangularBasis, Module.Basis.isUnitSMul_apply, abs_mul]
-
-private lemma mem_span_rectangularBasis_iff {a c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) (x : Fin 2 → ℝ) :
-    x ∈ Submodule.span ℤ (Set.range (rectangularBasis ha hc)) ↔
-      (∃ m : ℤ, x 0 = m * a) ∧ ∃ k : ℤ, x 1 = k * c := by
-  have hB (d : Fin 2 → ℤ) : ∑ i, d i • rectangularBasis ha hc i = ![d 0 * a, d 1 * c] := by
-    ext i
-    fin_cases i <;> simp [rectangularBasis, Module.Basis.isUnitSMul_apply, mul_comm]
-  rw [Submodule.mem_span_range_iff_exists_fun]
-  simp only [hB]
-  constructor
-  · rintro ⟨d, rfl⟩
-    exact ⟨⟨d 0, rfl⟩, ⟨d 1, rfl⟩⟩
-  · rintro ⟨⟨m, hm⟩, ⟨k, hk⟩⟩
-    refine ⟨![m, k], ?_⟩
-    ext i
-    fin_cases i <;> simp [hm, hk]
 
 private lemma mem_image_shifted_rectangular_iff {a b : ℝ} (z : ℂ) :
     z ∈ Complex.equivRealProd.symm '' ({w : ℝ × ℝ | ∃ m n : ℤ, w = (m * a, n * b + b / 4)} ∪

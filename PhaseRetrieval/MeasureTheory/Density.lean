@@ -41,6 +41,22 @@ private lemma encard_inter_closedBall_le (v : E) (Z : Set E) (r : ℝ) :
   change ‖v + x‖ ≤ r
   linarith [norm_add_le v x]
 
+/-- The lower density of a set is invariant under linear isometric equivalences. -/
+theorem lowerDensity_image_linearIsometryEquiv [InnerProductSpace ℝ E] (e : E ≃ₗᵢ[ℝ] E)
+    (Z : Set E) : lowerDensity (e '' Z) = lowerDensity Z := by
+  unfold lowerDensity
+  congr 1
+  funext r
+  have hset : e '' Z ∩ Metric.closedBall 0 r = e '' (Z ∩ Metric.closedBall 0 r) := by
+    ext z
+    simp only [Set.mem_inter_iff, Set.mem_image, Metric.mem_closedBall, dist_zero_right]
+    constructor
+    · rintro ⟨⟨a, ha, rfl⟩, hr⟩
+      exact ⟨a, ⟨ha, by simpa using hr⟩, rfl⟩
+    · rintro ⟨a, ⟨ha, hr⟩, rfl⟩
+      exact ⟨⟨a, ha, rfl⟩, by simpa using hr⟩
+  rw [hset, e.injective.encard_image]
+
 section Translation
 
 variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]

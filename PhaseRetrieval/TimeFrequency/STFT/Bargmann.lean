@@ -7,6 +7,7 @@ import PhaseRetrieval.TimeFrequency.STFT.Hermite
 import PhaseRetrieval.TimeFrequency.STFT.L2
 import PhaseRetrieval.Analysis.Complex.FockSpace
 import PhaseRetrieval.Analysis.Complex.Wronskian
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # The Bargmann transform
@@ -15,7 +16,7 @@ The Bargmann transform `B f z = 2^{1/4} ∫ f t exp (2π t z - π t² - π z² /
 square-integrable function on the real line is an entire function. Up to the factor
 `exp (π |z|² / 2 - π i x y)`, it is the short-time Fourier transform with window `h₀` at
 `(x, -y)`, where `z = x + i y`, and the same factor relates the translation-invariant
-derivative `fockDeriv π (B f) = (B f)' - π z̄ B f` to the short-time Fourier transform with
+derivative `𝓓 π (B f) = (B f)' - π z̄ B f` to the short-time Fourier transform with
 window `h₁`. Consequently the Bargmann transform is an isometry from `L²(ℝ)` into the Fock space
 `F²_π`, and in particular injective.
 -/
@@ -200,7 +201,7 @@ theorem bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
 short-time Fourier transform with window `h₁` at `(x, -y)`, up to the factor
 `exp (π |z|² / 2 - π i x y)`, where `z = x + i y`. -/
 theorem fockDeriv_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    fockDeriv π (𝓑 f) z =
+    𝓓 π (𝓑 f) z =
       Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
         𝓥 hermite₁ f (z.re, -z.im) := by
   obtain ⟨hF, hF', hd⟩ := hasDerivAt_bargmann f z
@@ -230,7 +231,7 @@ theorem norm_bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) 
 /-- The modulus of the translation-invariant derivative of the Bargmann transform is the
 spectrogram with window `h₁` at `(x, -y)`, weighted by `exp (π |z|² / 2)`, where `z = x + i y`. -/
 theorem norm_fockDeriv_bargmann_eq_stft_hermite₁ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    ‖fockDeriv π (𝓑 f) z‖ =
+    ‖𝓓 π (𝓑 f) z‖ =
       Real.exp (π / 2 * ‖z‖ ^ 2) * ‖𝓥 hermite₁ f (z.re, -z.im)‖ := by
   rw [fockDeriv_bargmann_eq_stft_hermite₁, norm_mul, Complex.norm_exp, norm_factor_re]
 
@@ -286,10 +287,10 @@ theorem eLpNorm_bargmann (f : ℝ →₂[volume] ℂ) :
 theorem bargmann_mem_fockSpace (f : ℝ →₂[volume] ℂ) : 𝓑 f ∈ fockSpace π :=
   ⟨differentiable_bargmann f, by rw [memLp_iff, eLpNorm_bargmann]; exact Lp.eLpNorm_lt_top f⟩
 
-/-- The Gaussian weight of `F²_π` turns `|fockDeriv π (B f)|²` into the spectrogram with window
+/-- The Gaussian weight of `F²_π` turns `|𝓓 π (B f)|²` into the spectrogram with window
 `h₁`. -/
 private lemma fockWeight_mul_enorm_sq (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖fockDeriv π (𝓑 f) z‖ₑ ^ 2 =
+    ENNReal.ofReal (π / π * Real.exp (-π * ‖z‖ ^ 2)) * ‖𝓓 π (𝓑 f) z‖ₑ ^ 2 =
       ‖𝓥 hermite₁ f (z.re, -z.im)‖ₑ ^ 2 := by
   rw [← ofReal_norm, ← ofReal_norm (𝓥 _ _ _), norm_fockDeriv_bargmann_eq_stft_hermite₁,
     ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_pow (norm_nonneg _),
@@ -317,7 +318,7 @@ private lemma lintegral_stft_hermite₁_lt_top (f : ℝ →₂[volume] ℂ) :
 
 /-- The translation-invariant derivative of a Bargmann transform lies in `𝒫²_π`. -/
 theorem fockDeriv_bargmann_mem_polyanalyticFockSpace (f : ℝ →₂[volume] ℂ) :
-    fockDeriv π (𝓑 f) ∈ polyanalyticFockSpace 2 π := by
+    𝓓 π (𝓑 f) ∈ polyanalyticFockSpace 2 π := by
   have hp := is_polyanalytic_fockDeriv π (differentiable_bargmann f)
   refine ⟨hp, (memLp_fockMeasure_iff (continuous_of_is_polyanalytic hp)).mpr ?_⟩
   simp_rw [fockWeight_mul_enorm_sq]
@@ -329,7 +330,7 @@ theorem wronskian_bargmann_mem_fockSpace (f h : ℝ →₂[volume] ℂ) :
   -- The terms with `z̄` cancel, so the Wronskian is built from the translation-invariant
   -- derivatives.
   have hW : wronskian (𝓑 f) (𝓑 h) =
-      𝓑 f * fockDeriv π (𝓑 h) - 𝓑 h * fockDeriv π (𝓑 f) := by
+      𝓑 f * 𝓓 π (𝓑 h) - 𝓑 h * 𝓓 π (𝓑 f) := by
     funext z
     simp only [wronskian, fockDeriv, Pi.sub_apply, Pi.mul_apply]
     ring
@@ -389,9 +390,9 @@ theorem bargmann_modulation (ξ : ℝ) (f : ℝ → ℂ) (z : ℂ) :
 /-- The translation-invariant derivative `F' - π z̄ F` of the Bargmann transform is shifted by
 `i ξ` under modulation by `ξ`, up to the same exponential factor. -/
 theorem fockDeriv_bargmann_modulation (ξ : ℝ) (f : ℝ →₂[volume] ℂ) (z : ℂ) :
-    fockDeriv π (𝓑 (modulation ξ f)) z =
+    𝓓 π (𝓑 (modulation ξ f)) z =
       Complex.exp (π * Complex.I * ξ * z - π * ξ ^ 2 / 2) *
-        fockDeriv π (𝓑 f) (z + ξ * Complex.I) := by
+        𝓓 π (𝓑 f) (z + ξ * Complex.I) := by
   unfold fockDeriv
   set E := fun u : ℂ ↦ Complex.exp (π * Complex.I * ξ * u - π * ξ ^ 2 / 2)
   have hE : HasDerivAt E (E z * (π * Complex.I * ξ)) z := by
@@ -421,5 +422,55 @@ theorem bargmann_injective : Function.Injective fun f : ℝ →₂[volume] ℂ �
   rw [stft_congr_ae (memLp_hermite₀ 2).coeFn_toLp (Filter.EventuallyEq.refl _ (f : ℝ → ℂ)),
     stft_congr_ae (memLp_hermite₀ 2).coeFn_toLp (Filter.EventuallyEq.refl _ (g : ℝ → ℂ))]
   exact hp'
+
+/-- The Fock derivative of the Bargmann transform of a frequency-shifted signal is, up to the
+usual exponential factor, the short-time Fourier transform with window `h₁` shifted in
+frequency. -/
+theorem fockDeriv_bargmann_timeFrequencyShiftₗᵢ (p : ℝ →₂[volume] ℂ) (η : ℝ) (z : ℂ) :
+    𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p)) z =
+      Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
+        𝓥 hermite₁ p (z.re, -z.im - η) := by
+  rw [fockDeriv_bargmann_eq_stft_hermite₁, stft_timeFrequencyShiftₗᵢ_zero]
+
+/-- The product of the Fock derivatives of two Bargmann transforms lies in the polyanalytic Fock
+space `𝒫³_{2π}`. -/
+theorem fockDeriv_bargmann_mul_mem (p q : ℝ →₂[volume] ℂ) :
+    𝓓 π (𝓑 p) * 𝓓 π (𝓑 q) ∈ polyanalyticFockSpace 3 (2 * π) := by
+  have hp := fockDeriv_bargmann_mem_polyanalyticFockSpace p
+  have hq := fockDeriv_bargmann_mem_polyanalyticFockSpace q
+  refine ⟨is_polyanalytic_mul hp.1 hq.1, ?_⟩
+  -- The spectrogram of `q` is bounded, so `𝓓 π (B q)` grows like `exp (π |z|² / 2)`.
+  have hbound (z : ℂ) : ‖𝓓 π (𝓑 q) z‖ ≤
+      ‖q‖ * (eLpNorm hermite₁ 2 volume).toReal * Real.exp (π / 2 * ‖z‖ ^ 2) := by
+    rw [norm_fockDeriv_bargmann_eq_stft_hermite₁, mul_comm (Real.exp _)]
+    gcongr
+    simpa [Lp.norm_def] using
+      norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₁ 2) (Lp.memLp q) (z.re, -z.im)
+  rw [mul_comm, two_mul]
+  exact memLp_mul_fockMeasure Real.pi_pos Real.pi_pos (continuous_of_is_polyanalytic hq.1)
+    (continuous_of_is_polyanalytic hp.1) hbound hp.2
+
+/-- The Bargmann transform of a real-valued signal commutes with complex conjugation:
+`B f (conj z) = conj (B f z)`. -/
+theorem bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ} (hf : ∀ᵐ t ∂volume, (f t).im = 0)
+    (z : ℂ) : 𝓑 f (conj z) = conj (𝓑 f z) := by
+  rw [← bargmann_conj]
+  unfold bargmann
+  congr 1
+  refine integral_congr_ae ?_
+  filter_upwards [hf] with t ht
+  rw [Complex.conj_eq_iff_im.mpr ht]
+
+/-- The derivative of the Bargmann transform of a real-valued signal commutes with complex
+conjugation. -/
+theorem deriv_bargmann_conj_of_im_eq_zero {f : ℝ →₂[volume] ℂ}
+    (hf : ∀ᵐ t ∂volume, (f t).im = 0) (z : ℂ) :
+    deriv (𝓑 f) (conj z) = conj (deriv (𝓑 f) z) := by
+  have hsymm : conj ∘ 𝓑 f ∘ conj = 𝓑 f := by
+    funext u
+    simp [bargmann_conj_of_im_eq_zero hf]
+  have := HasDerivAt.conj_conj (differentiable_bargmann f z).hasDerivAt
+  rw [hsymm] at this
+  exact this.deriv
 
 end PhaseRetrieval

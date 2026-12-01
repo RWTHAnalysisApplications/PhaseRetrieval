@@ -22,50 +22,10 @@ open scoped Real ComplexConjugate InnerProductSpace FourierTransform
 
 namespace PhaseRetrieval.InnerProductMeasurements
 
-local notation "𝓓" => fockDeriv
-
 /-- The three real-valued windows `h₁`, `2 cos (2π t) h₁` and `2 cos (2π t + π / 4) h₁`. -/
 noncomputable def threeRealWindows : Fin 3 → ℝ →₂[volume] ℂ :=
   ![(memLp_hermite₁ 2).toLp hermite₁, (memLp_cosHermite₁ 0 2).toLp (cosHermite₁ 0),
     (memLp_cosHermite₁ (π / 4) 2).toLp (cosHermite₁ (π / 4))]
-
-private lemma stft_timeFrequencyShiftₗᵢ_zero (g : ℝ → ℂ) (η : ℝ) (p : ℝ →₂[volume] ℂ)
-    (w : ℝ × ℝ) : 𝓥 g (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p) w = 𝓥 g p (w.1, w.2 - η) := by
-  rw [stft_congr_ae (Filter.EventuallyEq.refl _ g) (coeFn_timeFrequencyShiftₗᵢ _ p),
-    stft_timeFrequencyShift]
-  simp only [inner_zero_left, neg_zero, AddChar.map_zero_eq_one, one_smul]
-  congr 1
-  ext <;> simp
-
-private lemma cosHermite₁_eq (θ : ℝ) :
-    cosHermite₁ θ = Complex.exp (θ * Complex.I) • modulation 1 hermite₁ +
-      Complex.exp (-θ * Complex.I) • modulation (-1) hermite₁ := by
-  funext t
-  simp only [cosHermite₁, Pi.add_apply, Pi.smul_apply, modulation_apply, Circle.smul_def,
-    Real.fourierChar_apply, smul_eq_mul, Complex.ofReal_cos, Complex.cos, Real.inner_apply]
-  have h₁ : Complex.exp (((2 * π * t + θ : ℝ) : ℂ) * Complex.I) =
-      Complex.exp (θ * Complex.I) * Complex.exp (((2 * π * (t * 1) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_add]
-    push_cast
-    ring_nf
-  have h₂ : Complex.exp (-((2 * π * t + θ : ℝ) : ℂ) * Complex.I) =
-      Complex.exp (-θ * Complex.I) * Complex.exp (((2 * π * (t * -1) : ℝ) : ℂ) * Complex.I) := by
-    rw [← Complex.exp_add]
-    push_cast
-    ring_nf
-  rw [h₁, h₂]
-  ring
-
-private lemma stft_cosHermite₁ (θ : ℝ) (p : ℝ →₂[volume] ℂ) (w : ℝ × ℝ) :
-    𝓥 (cosHermite₁ θ) p w =
-      Complex.exp (-θ * Complex.I) * ((𝐞 w.1 : ℂ) * 𝓥 hermite₁ p (w.1, w.2 + 1)) +
-        Complex.exp (θ * Complex.I) * ((𝐞 (-w.1) : ℂ) * 𝓥 hermite₁ p (w.1, w.2 - 1)) := by
-  have hm (η : ℝ) (c : ℂ) : MemLp (c • modulation η hermite₁) 2 :=
-    (memLp_modulation_iff.mpr (memLp_hermite₁ 2)).const_smul c
-  rw [cosHermite₁_eq, stft_add_left (hm _ _) (hm _ _) (Lp.memLp p), stft_smul_left,
-    stft_smul_left, stft_modulation_left, stft_modulation_left, ← Complex.exp_conj,
-    ← Complex.exp_conj]
-  simp [sub_eq_add_neg, Circle.smul_def]
 
 /-- Equal moduli of `a`, `b`, `a + b` and `a + i b` determine `(a, b)` up to a common unimodular
 factor, so the determinant `a d - c b` vanishes. -/
@@ -91,22 +51,6 @@ private lemma mul_sub_mul_eq_zero {a b c d : ℂ} (h₁ : ‖a‖ = ‖c‖) (h�
     linear_combination (d * conj d) * e₁ - (conj c * d) * e₅ - (c * conj d) * e₆ +
       (c * conj c) * e₂
   rwa [Complex.mul_conj, Complex.ofReal_eq_zero, Complex.normSq_eq_zero] at hz
-
-private lemma fockDeriv_bargmann_mul_mem (p q : ℝ →₂[volume] ℂ) :
-    𝓓 π (𝓑 p) * 𝓓 π (𝓑 q) ∈ polyanalyticFockSpace 3 (2 * π) := by
-  have hp := fockDeriv_bargmann_mem_polyanalyticFockSpace p
-  have hq := fockDeriv_bargmann_mem_polyanalyticFockSpace q
-  refine ⟨is_polyanalytic_mul hp.1 hq.1, ?_⟩
-  -- The spectrogram of `q` is bounded, so `𝓓 π (B q)` grows like `exp (π |z|² / 2)`.
-  have hbound (z : ℂ) : ‖𝓓 π (𝓑 q) z‖ ≤
-      ‖q‖ * (eLpNorm hermite₁ 2 volume).toReal * Real.exp (π / 2 * ‖z‖ ^ 2) := by
-    rw [norm_fockDeriv_bargmann_eq_stft_hermite₁, mul_comm (Real.exp _)]
-    gcongr
-    simpa [Lp.norm_def] using
-      norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₁ 2) (Lp.memLp q) (z.re, -z.im)
-  rw [mul_comm, two_mul]
-  exact memLp_mul_fockMeasure Real.pi_pos Real.pi_pos (continuous_of_is_polyanalytic hq.1)
-    (continuous_of_is_polyanalytic hp.1) hbound hp.2
 
 /-- A modulation `M₋₁ f` is never a multiple of `M₁ f` unless `f = 0`: the quotient
 `exp (-4π i t)` is not constant on a set of positive measure. -/
@@ -193,12 +137,6 @@ private lemma stft_mul_stft_sub_eq_zero {S : Set (ℝ × ℝ)}
   linear_combination key - (𝓥 hermite₁ f (w.1, w.2 + 1) * 𝓥 hermite₁ h (w.1, w.2 - 1) -
     𝓥 hermite₁ h (w.1, w.2 + 1) * 𝓥 hermite₁ f (w.1, w.2 - 1)) * he
 
-private lemma fockDeriv_bargmann_timeFrequencyShiftₗᵢ (p : ℝ →₂[volume] ℂ) (η : ℝ) (z : ℂ) :
-    𝓓 π (𝓑 (timeFrequencyShiftₗᵢ ((0 : ℝ), η) p)) z =
-      Complex.exp (((π / 2 * ‖z‖ ^ 2 : ℝ) : ℂ) - π * Complex.I * z.re * z.im) *
-        𝓥 hermite₁ p (z.re, -z.im - η) := by
-  rw [fockDeriv_bargmann_eq_stft_hermite₁, stft_timeFrequencyShiftₗᵢ_zero]
-
 /-- If `𝓓 π F₂ · 𝓓 π G₁ - 𝓓 π G₂ · 𝓓 π F₁` vanishes identically,
 then its coefficients `F₂ G₁ - G₂ F₁`, its derivative and `F₂' G₁' - G₂' F₁'` vanish, which forces
 the product of the Wronskians of `(F₁, F₂)` and `(G₁, F₁)` to vanish. -/
@@ -266,11 +204,6 @@ private lemma eq_zero_of_stft_hermite₁_eq_zero {S : Set (ℝ × ℝ)}
     exact (mul_eq_zero.mp this).resolve_left
       (neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
   rw [bargmann_injective hB, zero_smul]
-
-private lemma stft_coe_zero (g : ℝ → ℂ) (w : ℝ × ℝ) :
-    𝓥 g ⇑(0 : ℝ →₂[volume] ℂ) w = 0 := by
-  rw [stft_congr_ae (Filter.EventuallyEq.refl _ g) (Lp.coeFn_zero ℂ 2 volume)]
-  simp [stft]
 
 /-- On a set `S` as in the main theorem, equal spectrograms with the three windows make the function
 `𝓓 π (B M₋₁ f) · 𝓓 π (B M₁ h) - 𝓓 π (B M₋₁ h) · 𝓓 π (B M₁ f)` in

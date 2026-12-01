@@ -205,10 +205,24 @@ theorem linearIndependent_timeFrequencyShiftₗᵢ {h : V →₂[volume] ℂ} (h
 
 /-- Time-frequency shifting an `L²` signal translates its short-time Fourier transform in the
 time-frequency plane, up to a phase factor. -/
-theorem stft_timeFrequencyShiftₗᵢ (g f : V →₂[volume] ℂ) (w z : V × V) :
+theorem stft_timeFrequencyShiftₗᵢ (g : V → ℂ) (f : V →₂[volume] ℂ) (w z : V × V) :
     𝓥 g (timeFrequencyShiftₗᵢ w f) z = 𝐞 (-⟪w.1, z.2 - w.2⟫_ℝ) • 𝓥 g f (z - w) := by
   rw [stft_congr_ae (Filter.EventuallyEq.refl _ _) (coeFn_timeFrequencyShiftₗᵢ w f) z,
     stft_timeFrequencyShift]
+
+/-- Shifting an `L²` signal in frequency by `η` shifts its short-time Fourier transform in
+frequency: `V_g (M_η f) (x, ω) = V_g f (x, ω - η)`. -/
+theorem stft_timeFrequencyShiftₗᵢ_zero (g : V → ℂ) (η : V) (f : V →₂[volume] ℂ) (w : V × V) :
+    𝓥 g (timeFrequencyShiftₗᵢ ((0 : V), η) f) w = 𝓥 g f (w.1, w.2 - η) := by
+  rw [stft_timeFrequencyShiftₗᵢ]
+  simp only [inner_zero_left, neg_zero, AddChar.map_zero_eq_one, one_smul]
+  congr 1
+  ext <;> simp
+
+/-- The short-time Fourier transform of the zero signal in `L²` vanishes. -/
+theorem stft_coe_zero (g : V → ℂ) (w : V × V) : 𝓥 g ⇑(0 : V →₂[volume] ℂ) w = 0 := by
+  rw [stft_congr_ae (Filter.EventuallyEq.refl _ g) (Lp.coeFn_zero ℂ 2 volume)]
+  simp [stft]
 
 /-- Multiplying the short-time Fourier transform of the `L²` reflection of a window, taken with
 respect to the window itself, by `exp (πi ⟪x, ω⟫)` gives a real number. -/

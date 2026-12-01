@@ -12,7 +12,7 @@ A function `U : ℂ → ℂ` is polyanalytic of order `n` if it is a polynomial 
 in `z̄` with entire coefficients, `U z = ∑_{k < n} z̄ ^ k a_k z`. The coefficients are uniquely
 determined by `U`. Polyanalytic functions of order `1` are the entire functions, and the class is
 closed under sums, scalar multiples and products, where orders `n` and `m` give order `n + m - 1`.
-The translation-invariant derivative `fockDeriv α F = F' - α z̄ F` of an entire function is
+The translation-invariant derivative `𝓓 α F = F' - α z̄ F` of an entire function is
 polyanalytic of order `2`.
 -/
 
@@ -29,6 +29,9 @@ def is_polyanalytic (n : ℕ) (U : ℂ → ℂ) : Prop :=
 /-- The translation-invariant derivative `F' - α z̄ F` of a function `F : ℂ → ℂ`. -/
 noncomputable def fockDeriv (α : ℝ) (F : ℂ → ℂ) (z : ℂ) : ℂ :=
   deriv F z - α * conj z * F z
+
+/-- Scoped notation for the translation-invariant derivative. -/
+scoped notation "𝓓" => fockDeriv
 
 /-- If `∑ z̄ ^ k c_k z` vanishes identically, then so does `∑ (z - 2 i t) ^ k c_k z` for every real
 `t`: it is entire and vanishes on the line `Im z = t`, where `z̄ = z - 2 i t`. -/
@@ -160,7 +163,7 @@ theorem is_polyanalytic_mul {n m : ℕ} {U V : ℂ → ℂ} (hU : is_polyanalyti
 /-- The translation-invariant derivative `F' - α z̄ F` of an entire function is polyanalytic of
 order `2`. -/
 theorem is_polyanalytic_fockDeriv (α : ℝ) {F : ℂ → ℂ} (hF : Differentiable ℂ F) :
-    is_polyanalytic 2 (fockDeriv α F) := by
+    is_polyanalytic 2 (𝓓 α F) := by
   refine ⟨![deriv F, fun z ↦ -α * F z], fun k ↦ ?_, fun z ↦ ?_⟩
   · fin_cases k
     · exact fun z ↦ (hF.analyticAt z).deriv.differentiableAt
