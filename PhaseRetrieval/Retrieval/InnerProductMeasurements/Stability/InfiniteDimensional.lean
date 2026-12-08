@@ -8,9 +8,9 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 /-!
 # Stability of phase retrieval in infinite dimensions
 
-In an infinite-dimensional Hilbert space, a family with an upper frame bound whose vectors are
-bounded below in norm does not have Lipschitz-stable magnitude measurements. Hölder stability
-still holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces.
+In an infinite-dimensional Hilbert space, no family of vectors has Lipschitz-stable magnitude
+measurements. Hölder stability still holds on vectors that are approximated sufficiently fast
+by finite-dimensional subspaces.
 -/
 
 open scoped InnerProductSpace
@@ -56,246 +56,67 @@ private lemma norm_one_sub_sq_add_norm_one_add_sq (α : 𝕜) (hα : ‖α‖ = 
   simp
   nlinarith
 
-private lemma tsum_outside_icc_eq (a : ℕ → ℝ) (ha : Summable a) {N m : ℕ} (hNm : N < m) :
-    (∑' n : {n : ℕ // n ∉ Finset.Icc (N + 1) m}, a n) =
-      ∑ n ∈ Finset.range (N + 1), a n + ∑' n : {n : ℕ // m < n}, a n := by
-  change (∑' n : ((↑(Finset.Icc (N + 1) m) : Set ℕ)ᶜ : Set ℕ), a n) = _
-  let D : Set ℕ := (↑(Finset.Icc (N + 1) m) : Set ℕ)ᶜ
-  let P : Set ℕ := ↑(Finset.range (N + 1))
-  let T : Set ℕ := {n | m < n}
-  calc
-    _ = ∑' n : ℕ, D.indicator a n := tsum_subtype D a
-    _ = ∑' n : ℕ, (P.indicator a n + T.indicator a n) := by
-      congr 1
-      funext n
-      by_cases hn₁ : n < N + 1 <;> by_cases hn₂ : m < n <;>
-        simp [D, P, T, Set.indicator, hn₁, hn₂] <;> omega
-    _ = (∑' n : ℕ, P.indicator a n) + ∑' n : ℕ, T.indicator a n :=
-      (ha.indicator P).tsum_add (ha.indicator T)
-    _ = _ := by
-      rw [← tsum_subtype P a, ← tsum_subtype T a]
-      congr 1
-      · simpa [P] using Finset.tsum_subtype (Finset.range (N + 1)) a
+private lemma one_le_phaseDistance_add_sub_of_inner_eq_zero {u ψ : H}
+    (hu : ‖u‖ = 1) (hψ : ‖ψ‖ = 1) (h : ⟪u, ψ⟫_𝕜 = 0) :
+    1 ≤ min_{‖ω : 𝕜‖ = 1} ‖(u + ψ) - ω • (u - ψ)‖ := by
+  apply le_csInf
+  · exact ⟨‖(u + ψ) - (u - ψ)‖, 1, by simp⟩
+  · rintro d ⟨α, hα, rfl⟩
+    have hdecomp : (u + ψ) - α • (u - ψ) = (1 - α) • u + (1 + α) • ψ := by module
+    have horth : ⟪(1 - α) • u, (1 + α) • ψ⟫_𝕜 = 0 := by
+      simp [inner_smul_left, inner_smul_right, h]
+    have hnorm_sq : ‖(u + ψ) - α • (u - ψ)‖ ^ 2 = 4 := by
+      rw [hdecomp]
+      calc
+        ‖(1 - α) • u + (1 + α) • ψ‖ ^ 2 = ‖(1 - α) • u‖ ^ 2 + ‖(1 + α) • ψ‖ ^ 2 := by
+          simpa [pow_two] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
+        _ = ‖1 - α‖ ^ 2 + ‖1 + α‖ ^ 2 := by
+          rw [show ‖(1 - α) • u‖ = ‖1 - α‖ * ‖u‖ from norm_smul _ _,
+            show ‖(1 + α) • ψ‖ = ‖1 + α‖ * ‖ψ‖ from norm_smul _ _, hu, hψ, mul_one, mul_one]
+        _ = 4 := norm_one_sub_sq_add_norm_one_add_sq α hα
+    nlinarith [norm_nonneg ((u + ψ) - α • (u - ψ))]
 
-/-- For any tolerance and initial index, some frame vector in some finite
-interval starting at that initial index has arbitrarily small total squared
-correlation with the frame vectors indexed outside that finite interval. -/
-lemma exists_frame_vector_with_small_correlation_outside_interval
-    (Φ : ℕ → H) (hΦ : has_upper_frame_bound (𝕜 := 𝕜) Φ)
-    (ε : ℝ) (hε : 0 < ε) (N : ℕ) :
-    ∃ k > N, ∃ m > k,
-      (∑' n : {n : ℕ // n ∉ Finset.Icc (N + 1) m}, ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2) < ε := by
-  classical
-  obtain ⟨B, hB, h_summable, h_ltB⟩ := hΦ
-  let V : Submodule 𝕜 H := Submodule.span 𝕜 (Set.range fun i : Fin (N + 1) ↦ Φ i)
-  let : FiniteDimensional 𝕜 V :=
-    FiniteDimensional.span_of_finite 𝕜 (Set.finite_range fun i : Fin (N + 1) ↦ Φ i)
-  let b : OrthonormalBasis (Fin (Module.finrank 𝕜 V)) 𝕜 V := stdOrthonormalBasis 𝕜 V
-  have h_proj_summable :
-      Summable (fun n : ℕ ↦ ‖V.orthogonalProjectionOnto (Φ n)‖ ^ 2) := by
-    have hs : Summable (fun n : ℕ ↦
-        ∑ i : Fin (Module.finrank 𝕜 V), ‖⟪(b i : H), Φ n⟫_𝕜‖ ^ 2) := by
-      apply summable_sum
-      intro i hi
-      exact h_summable (b i : H)
-    convert hs using 1
-    funext n
-    rw [← b.sum_sq_norm_inner_left (V.orthogonalProjectionOnto (Φ n))]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [V.inner_orthogonalProjectionOnto_eq_of_mem_right]
-    rw [← inner_conj_symm, RCLike.norm_conj]
-  have h_proj_tendsto : Filter.Tendsto
-      (fun n : ℕ ↦ ‖V.orthogonalProjectionOnto (Φ n)‖ ^ 2) Filter.atTop (nhds 0) :=
-    h_proj_summable.tendsto_atTop_zero
-  have hsmall_eventually : ∀ᶠ n : ℕ in Filter.atTop,
-      ‖V.orthogonalProjectionOnto (Φ n)‖ ^ 2 < ε / (2 * B) := by
-    exact (tendsto_order.1 h_proj_tendsto).2 _ (div_pos hε (mul_pos (by norm_num) hB))
-  obtain ⟨K, hK⟩ := Filter.eventually_atTop.1 hsmall_eventually
-  let k := max (N + 1) K
-  have hkN : N < k := lt_of_lt_of_le (Nat.lt_succ_self N) (le_max_left _ _)
-  have hkK : K ≤ k := le_max_right _ _
-  have hk_proj : ‖V.orthogonalProjectionOnto (Φ k)‖ ^ 2 < ε / (2 * B) := hK k hkK
-  have hmem (n : ℕ) (hn : n ∈ Finset.range (N + 1)) : Φ n ∈ V := by
-    apply Submodule.subset_span
-    exact ⟨⟨n, Finset.mem_range.mp hn⟩, rfl⟩
-  let a : ℕ → ℝ := fun n ↦ ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2
-  have ha : Summable a := h_summable (Φ k)
-  have hprefix : ∑ n ∈ Finset.range (N + 1), a n < ε / 2 := by
-    have hsum_le : ∑ n ∈ Finset.range (N + 1), a n ≤
-        ∑' n : ℕ, ‖⟪(V.orthogonalProjectionOnto (Φ k) : H), Φ n⟫_𝕜‖ ^ 2 := by
-      calc
-        ∑ n ∈ Finset.range (N + 1), a n =
-            ∑ n ∈ Finset.range (N + 1),
-              ‖⟪(V.orthogonalProjectionOnto (Φ k) : H), Φ n⟫_𝕜‖ ^ 2 := by
-                apply Finset.sum_congr rfl
-                intro n hn
-                simp only [a]
-                rw [← V.inner_orthogonalProjectionOnto_eq_of_mem_right
-                  ⟨Φ n, hmem n hn⟩ (Φ k)]
-                rfl
-        _ ≤ _ := (h_summable (V.orthogonalProjectionOnto (Φ k))).sum_le_tsum _
-          (fun _ _ ↦ sq_nonneg _)
-    calc
-      ∑ n ∈ Finset.range (N + 1), a n ≤ _ := hsum_le
-      _ ≤ B * ‖(V.orthogonalProjectionOnto (Φ k) : H)‖ ^ 2 := h_ltB _
-      _ < B * (ε / (2 * B)) := mul_lt_mul_of_pos_left hk_proj hB
-      _ = ε / 2 := by field_simp [ne_of_gt hB]
-  have htail_tendsto : Filter.Tendsto
-      (fun r : ℕ ↦ ∑' n : {n : ℕ // n ∉ Finset.range r}, a n) Filter.atTop (nhds 0) :=
-    (tendsto_tsum_compl_atTop_zero a).comp Filter.tendsto_finset_range
-  have htail_eventually : ∀ᶠ r : ℕ in Filter.atTop,
-      (∑' n : {n : ℕ // n ∉ Finset.range r}, a n) < ε / 2 := by
-    exact (tendsto_order.1 htail_tendsto).2 _ (half_pos hε)
-  obtain ⟨M, hM⟩ := Filter.eventually_atTop.1 htail_eventually
-  let m := max (k + 1) M
-  have hkm : k < m := lt_of_lt_of_le (Nat.lt_succ_self k) (le_max_left _ _)
-  have hMm : M ≤ m := le_max_right _ _
-  have htail_range : (∑' n : {n : ℕ // n ∉ Finset.range (m + 1)}, a n) < ε / 2 :=
-    hM (m + 1) (hMm.trans (Nat.le_succ m))
-  have htail : (∑' n : {n : ℕ // m < n}, a n) < ε / 2 := by
-    let e : {n : ℕ // m < n} ≃ {n : ℕ // n ∉ Finset.range (m + 1)} :=
-      Equiv.subtypeEquivRight (fun n ↦ by simp)
-    rw [← e.tsum_eq (fun n ↦ a n)] at htail_range
-    exact htail_range
-  refine ⟨k, hkN, m, hkm, ?_⟩
-  rw [tsum_outside_icc_eq a ha (hkN.trans hkm)]
-  linarith
+/-- In an infinite-dimensional Hilbert space, every family with square summable coefficients
+admits vectors at phase distance at least `1` whose magnitude measurements are arbitrarily
+close. -/
+theorem exists_phase_separated_vectors_with_close_measurements {I : Type*}
+    (hH : ¬ FiniteDimensional 𝕜 H) {Φ : I → H}
+    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ f g : H, 1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧ ‖𝓐 hΦ f - 𝓐 hΦ g‖ < δ := by
+  -- A unit vector `u` has small coefficients outside a finite index set `s`; a unit vector `ψ`
+  -- orthogonal to `u` and to `Φ n` for `n ∈ s` then gives the pair `u + ψ`, `u - ψ`.
+  obtain ⟨u, hu, -⟩ := exists_unit_mem_orthogonal_span_of_finite hH Set.finite_empty
+  let a : I → ℝ := fun n ↦ ‖⟪u, Φ n⟫_𝕜‖ ^ 2
+  obtain ⟨s, hs⟩ := ((tendsto_order.1 (tendsto_tsum_compl_atTop_zero a)).2 (δ ^ 2 / 4)
+    (by positivity)).exists
+  obtain ⟨ψ, hψ, hψ_orth⟩ := exists_unit_mem_orthogonal_span_of_finite hH
+    ((s.finite_toSet.image Φ).insert u)
+  have huψ : ⟪u, ψ⟫_𝕜 = 0 := hψ_orth u (Submodule.subset_span (Set.mem_insert _ _))
+  have hψΦ (n : I) (hn : n ∈ s) : ⟪ψ, Φ n⟫_𝕜 = 0 := inner_eq_zero_symm.1 <|
+    hψ_orth _ (Submodule.subset_span (Set.mem_insert_of_mem _ ⟨n, hn, rfl⟩))
+  refine ⟨u + ψ, u - ψ, one_le_phaseDistance_add_sub_of_inner_eq_zero hu hψ huψ, ?_⟩
+  let q : I → ℝ := fun n ↦ (‖⟪u + ψ, Φ n⟫_𝕜‖ - ‖⟪u - ψ, Φ n⟫_𝕜‖) ^ 2
+  have hq : HasSum q (‖𝓐 hΦ (u + ψ) - 𝓐 hΦ (u - ψ)‖ ^ 2) :=
+    hasSum_norm_inner_sub_norm_inner_sq hΦ _ _
+  have hsupp : Function.support q ⊆ ((s : Set I)ᶜ : Set I) := fun n hn hns ↦ hn <| by
+    simp [q, inner_add_left, inner_sub_left, hψΦ n hns]
+  have hterm (n : ((s : Set I)ᶜ : Set I)) : q n ≤ 4 * a n := by
+    simpa only [q, a, inner_add_left, inner_sub_left] using sq_norm_add_sub_norm_sub_le _ _
+  have hle : ‖𝓐 hΦ (u + ψ) - 𝓐 hΦ (u - ψ)‖ ^ 2 ≤ 4 * ∑' n : {n // n ∉ s}, a n :=
+    hasSum_le hterm ((hasSum_subtype_iff_of_support_subset hsupp).2 hq)
+      (((hΦ u).subtype _).hasSum.mul_left 4)
+  nlinarith [norm_nonneg (𝓐 hΦ (u + ψ) - 𝓐 hΦ (u - ψ))]
 
-/-- In an infinite-dimensional Hilbert space, frame magnitude measurements cannot be
-uniformly stable when the frame-vector norms are uniformly bounded below. -/
-theorem exists_phase_separated_vectors_with_close_measurements
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {B c : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
-    (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
-    ∀ δ > 0, ∃ f g : H,
-      1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
-      ‖𝓐 hΦ.summable f - 𝓐 hΦ.summable g‖ < δ := by
-  classical
-  intro δ hδ
-  have hc0 : c ≠ 0 := ne_of_gt hc
-  have hε : 0 < c ^ 2 * δ ^ 2 / 4 := by positivity
-  obtain ⟨k, hk, m, hkm, hsmall⟩ :=
-    exists_frame_vector_with_small_correlation_outside_interval Φ
-      hΦ.has_upper_frame_bound (c ^ 2 * δ ^ 2 / 4) hε 0
-  let S : Set H := Set.range fun n : {n : ℕ // n ∈ Finset.Icc 1 m} ↦ Φ n
-  obtain ⟨ψ, hψ_norm, hψ_orth⟩ :=
-    exists_unit_mem_orthogonal_span_of_finite (s := S) hH (by
-      exact Set.finite_range _)
-  have hk_mem : k ∈ Finset.Icc 1 m := by
-    rw [Finset.mem_Icc]
-    omega
-  have hΦk0 : Φ k ≠ 0 := by
-    intro hk0
-    simpa [hk0] using (hc.trans_le (hΦ_norm k))
-  let u : H := (‖Φ k‖⁻¹ : 𝕜) • Φ k
-  have hu_norm : ‖u‖ = 1 := norm_smul_inv_norm hΦk0
-  have hu_mem : u ∈ Submodule.span 𝕜 S := by
-    apply Submodule.smul_mem
-    apply Submodule.subset_span
-    exact ⟨⟨k, hk_mem⟩, rfl⟩
-  have hu_orth_ψ : ⟪u, ψ⟫_𝕜 = 0 := hψ_orth u hu_mem
-  let f := u + ψ
-  let g := u - ψ
-  refine ⟨f, g, ?_, ?_⟩
-  · apply le_csInf
-    · exact ⟨‖f - g‖, 1, by simp⟩
-    · rintro d ⟨α, hα, rfl⟩
-      have hdecomp : f - α • g = (1 - α) • u + (1 + α) • ψ := by
-        simp only [f, g]
-        module
-      have horth : ⟪(1 - α) • u, (1 + α) • ψ⟫_𝕜 = 0 := by
-        simp [inner_smul_left, inner_smul_right, hu_orth_ψ]
-      have hnorm_sq : ‖f - α • g‖ ^ 2 = 4 := by
-        rw [hdecomp]
-        calc
-          ‖(1 - α) • u + (1 + α) • ψ‖ ^ 2 =
-              ‖(1 - α) • u‖ ^ 2 + ‖(1 + α) • ψ‖ ^ 2 := by
-                simpa [pow_two] using
-                  norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
-          _ = ‖1 - α‖ ^ 2 + ‖1 + α‖ ^ 2 := by
-            rw [show ‖(1 - α) • u‖ = ‖1 - α‖ * ‖u‖ from norm_smul _ _,
-              show ‖(1 + α) • ψ‖ = ‖1 + α‖ * ‖ψ‖ from norm_smul _ _,
-              hu_norm, hψ_norm, mul_one, mul_one]
-          _ = 4 := norm_one_sub_sq_add_norm_one_add_sq α hα
-      nlinarith [norm_nonneg (f - α • g)]
-  · let q : ℕ → ℝ := fun n ↦
-      (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2
-    let x := 𝓐 hΦ.summable f - 𝓐 hΦ.summable g
-    have hq : HasSum q (‖x‖ ^ 2) := hasSum_norm_inner_sub_norm_inner_sq hΦ.summable f g
-    have hq_summable : Summable q := hq.summable
-    have hnorm_sq : ‖x‖ ^ 2 = ∑' n : ℕ, q n := hq.tsum_eq.symm
-    have hψ_inner (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : ⟪ψ, Φ n⟫_𝕜 = 0 := by
-      rw [inner_eq_zero_symm]
-      apply hψ_orth
-      apply Submodule.subset_span
-      exact ⟨⟨n, hn⟩, rfl⟩
-    have hq_zero (n : ℕ) (hn : n ∈ Finset.Icc 1 m) : q n = 0 := by
-      simp only [q, f, g, inner_add_left, inner_sub_left, hψ_inner n hn, add_zero,
-        sub_zero, sub_self]
-      norm_num
-    have hq_subtype :
-        (∑' n : ℕ, q n) = ∑' n : {n : ℕ // n ∉ Finset.Icc 1 m}, q n := by
-      let D : Set ℕ := {n : ℕ | n ∉ Finset.Icc 1 m}
-      calc
-        (∑' n : ℕ, q n) = ∑' n : ℕ, D.indicator q n := by
-          apply tsum_congr
-          intro n
-          by_cases hnD : n ∈ D
-          · simp [Set.indicator, hnD]
-          · have hn : n ∈ Finset.Icc 1 m := by simpa [D] using hnD
-            simp [Set.indicator, hnD, hq_zero n hn]
-        _ = ∑' n : D, q n := (tsum_subtype D q).symm
-    have hterm (n : {n : ℕ // n ∉ Finset.Icc 1 m}) :
-        q n ≤ 4 * ‖Φ k‖⁻¹ ^ 2 * ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2 := by
-      calc
-        q n = (‖⟪u, Φ n⟫_𝕜 + ⟪ψ, Φ n⟫_𝕜‖ -
-            ‖⟪u, Φ n⟫_𝕜 - ⟪ψ, Φ n⟫_𝕜‖) ^ 2 := by
-              simp only [q, f, g, inner_add_left, inner_sub_left]
-        _ ≤ 4 * ‖⟪u, Φ n⟫_𝕜‖ ^ 2 := sq_norm_add_sub_norm_sub_le _ _
-        _ = 4 * ‖Φ k‖⁻¹ ^ 2 * ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2 := by
-          simp [u, inner_smul_left, norm_mul]
-          ring
-    have hcorr_summable : Summable (fun n : {n : ℕ // n ∉ Finset.Icc 1 m} ↦
-        ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2) :=
-      (hΦ.summable (Φ k)).subtype _
-    have hsum_le : (∑' n : ℕ, q n) ≤
-        4 * ‖Φ k‖⁻¹ ^ 2 *
-          ∑' n : {n : ℕ // n ∉ Finset.Icc 1 m}, ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2 := by
-      rw [hq_subtype, ← hcorr_summable.tsum_mul_left (4 * ‖Φ k‖⁻¹ ^ 2)]
-      exact Summable.tsum_le_tsum hterm (hq_summable.subtype _) (hcorr_summable.mul_left _)
-    change ‖x‖ < δ
-    have hk_lower : c ≤ ‖Φ k‖ := hΦ_norm k
-    have hinv_le : ‖Φ k‖⁻¹ ≤ c⁻¹ :=
-      (inv_le_inv₀ (hc.trans_le hk_lower) hc).2 hk_lower
-    have hnorm_sq_lt : ‖x‖ ^ 2 < δ ^ 2 := by
-      rw [hnorm_sq]
-      calc
-        (∑' n : ℕ, q n) ≤ 4 * ‖Φ k‖⁻¹ ^ 2 *
-            ∑' n : {n : ℕ // n ∉ Finset.Icc 1 m}, ‖⟪Φ k, Φ n⟫_𝕜‖ ^ 2 := hsum_le
-        _ < 4 * ‖Φ k‖⁻¹ ^ 2 * (c ^ 2 * δ ^ 2 / 4) := by
-          gcongr
-        _ ≤ 4 * c⁻¹ ^ 2 * (c ^ 2 * δ ^ 2 / 4) := by
-          gcongr
-        _ = δ ^ 2 := by field_simp
-    nlinarith [norm_nonneg x]
-
-/-- In an infinite-dimensional Hilbert space, a frame whose vector norms are uniformly
-bounded below does not have Lipschitz-stable magnitude measurements. -/
+/-- In an infinite-dimensional Hilbert space, no family of vectors has Lipschitz-stable
+magnitude measurements. -/
 theorem not_does_lipschitz_SPR_of_not_finiteDimensional
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {c : ℝ}
-    (hΦ : has_upper_frame_bound (𝕜 := 𝕜) Φ)
-    (hc : 0 < c) (hΦ_norm : ∀ n, c ≤ ‖Φ n‖) :
+    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) :
     ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ := by
-  obtain ⟨B, hB⟩ := hΦ
-  rintro ⟨C, _, h⟩
-  obtain ⟨hC, hstable⟩ := h
+  rintro ⟨C, hΦ, hC, hstable⟩
   obtain ⟨f, g, hphase, hmeasure⟩ :=
-    exists_phase_separated_vectors_with_close_measurements hH Φ hB hc hΦ_norm C⁻¹
-      (inv_pos.mpr hC)
+    exists_phase_separated_vectors_with_close_measurements hH hΦ (inv_pos.mpr hC)
   have hdist : min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ < 1 := calc
-    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
-        C * ‖𝓐 hB.summable f - 𝓐 hB.summable g‖ := hstable f g
+    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ := hstable f g
     _ < C * C⁻¹ := mul_lt_mul_of_pos_left hmeasure hC
     _ = 1 := mul_inv_cancel₀ (ne_of_gt hC)
   exact (not_lt_of_ge hphase) hdist
