@@ -7,7 +7,6 @@ import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import PhaseRetrieval.Analysis.QuasiNormed.SelfAdjoint
 import PhaseRetrieval.Examples.MultiWindowSTFT.FourWindow
-import PhaseRetrieval.Examples.MultiWindowSTFT.ThreeWindow
 import PhaseRetrieval.FrameTheory.Basic
 import PhaseRetrieval.FrameTheory.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
