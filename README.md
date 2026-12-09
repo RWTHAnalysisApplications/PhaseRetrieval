@@ -114,7 +114,7 @@ PhaseRetrieval/
 │                                   modified Weierstrass σ-function, Wronskian
 ├── LinearAlgebra/, MeasureTheory/, Geometry/
 │                                   lattices in the plane, lower density, trilateration
-└── Examples/MultiWindowSTFT/       four-window theorems
+└── Examples/FourWindowSTFT.lean    four-window theorems
 ```
 
 [`PhaseRetrieval.lean`](PhaseRetrieval.lean) imports every module.
