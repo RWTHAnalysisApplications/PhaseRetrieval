@@ -7,11 +7,10 @@ import PhaseRetrieval.TimeFrequency.STFT.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
 /-!
-# The Gaussian window and the Gabor transform
+# The Gaussian window
 
-We define the Gaussian window `φ t = exp (-π ‖t‖²)` and the Gabor transform, the short-time Fourier
-transform with window φ. In finite dimensions, we state integrability of the Gaussian and an
-explicit formula for its Gabor transform.
+We define the Gaussian window `φ t = exp (-π ‖t‖²)`. In finite dimensions, we state integrability
+of the Gaussian and an explicit formula for its short-time Fourier transform with window `φ`.
 -/
 
 open MeasureTheory
@@ -81,10 +80,6 @@ theorem memLp_gaussian (p : ENNReal) : MemLp (gaussian (V := V)) p := by
     ← Complex.ofReal_mul, Complex.ofReal_re]
   ring
 
-/-- The Gabor transform: the short-time Fourier transform with the Gaussian window. -/
-noncomputable abbrev gaborTransform (f : V → ℂ) : V × V → ℂ :=
-  𝓥 gaussian f
-
 private lemma fourier_gaussian_two_pi (ω : V) :
     𝓕 (fun v : V ↦ Complex.exp (-(2 * π) * ‖v‖ ^ 2)) ω =
       (((1 / 2 : ℝ) ^ (Module.finrank ℝ V / 2 : ℝ) * Real.exp (-π / 2 * ‖ω‖ ^ 2) : ℝ) : ℂ) := by
@@ -100,20 +95,20 @@ private lemma fourier_gaussian_two_pi (ω : V) :
     push_cast
     field_simp
 
-/-- The Gabor transform of the Gaussian in closed form: a phase factor times a real Gaussian
-on the time-frequency plane. -/
-theorem gaborTransform_gaussian (z : V × V) :
-    gaborTransform gaussian z =
+/-- The short-time Fourier transform of the Gaussian with the Gaussian as window in closed form:
+a phase factor times a real Gaussian on the time-frequency plane. -/
+theorem stft_gaussian_gaussian (z : V × V) :
+    𝓥 gaussian gaussian z =
       𝐞 (-(⟪z.1, z.2⟫_ℝ / 2)) •
         (((1 / 2 : ℝ) ^ (Module.finrank ℝ V / 2 : ℝ) *
           Real.exp (-π / 2 * (‖z.1‖ ^ 2 + ‖z.2‖ ^ 2)) : ℝ) : ℂ) := by
   have hph : 𝐞 ⟪z.2, -((2⁻¹ : ℝ) • z.1)⟫_ℝ = 𝐞 (-(⟪z.1, z.2⟫_ℝ / 2)) := by
     rw [inner_neg_right, real_inner_smul_right, real_inner_comm]
     ring_nf
-  calc gaborTransform gaussian z
+  calc 𝓥 gaussian gaussian z
       = (Real.exp (-π / 2 * ‖z.1‖ ^ 2) : ℂ) *
           𝓕 (timeShift ((2⁻¹ : ℝ) • z.1) fun v ↦ Complex.exp (-(2 * π) * ‖v‖ ^ 2)) z.2 := by
-        rw [gaborTransform, stft, Real.fourier_eq, ← integral_const_mul]
+        rw [stft, Real.fourier_eq, ← integral_const_mul]
         refine integral_congr_ae <| Filter.Eventually.of_forall fun t ↦ ?_
         simp only [gaussian_mul_conj_gaussian_sub, timeShift_apply, mul_smul_comm]
     _ = _ := by
@@ -123,12 +118,12 @@ theorem gaborTransform_gaussian (z : V × V) :
         rw [mul_add, Real.exp_add]
         ring
 
-/-- The modulus of the Gabor transform of the Gaussian is a Gaussian on the time-frequency
-plane. -/
-theorem norm_gaborTransform_gaussian (z : V × V) :
-    ‖gaborTransform gaussian z‖ =
+/-- The modulus of the short-time Fourier transform of the Gaussian with the Gaussian as window
+is a Gaussian on the time-frequency plane. -/
+theorem norm_stft_gaussian_gaussian (z : V × V) :
+    ‖𝓥 gaussian gaussian z‖ =
       (1 / 2 : ℝ) ^ (Module.finrank ℝ V / 2 : ℝ) * Real.exp (-π / 2 * (‖z.1‖ ^ 2 + ‖z.2‖ ^ 2)) := by
-  rw [gaborTransform_gaussian, Circle.norm_smul, Complex.norm_real,
+  rw [stft_gaussian_gaussian, Circle.norm_smul, Complex.norm_real,
     Real.norm_of_nonneg (by positivity)]
 
 end PhaseRetrieval

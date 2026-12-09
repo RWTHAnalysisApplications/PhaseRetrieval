@@ -185,11 +185,6 @@ private lemma hasDerivAt_bargmann (f : ℝ →₂[volume] ℂ) (z₀ : ℂ) :
 theorem differentiable_bargmann (f : ℝ →₂[volume] ℂ) : Differentiable ℂ (𝓑 f) :=
   fun z ↦ (hasDerivAt_bargmann f z).2.2.differentiableAt
 
-/-- The derivative of the Bargmann transform of a square-integrable function is entire. -/
-theorem differentiable_deriv_bargmann (f : ℝ →₂[volume] ℂ) :
-    Differentiable ℂ (deriv (𝓑 f)) :=
-  fun z ↦ ((differentiable_bargmann f).analyticAt z).deriv.differentiableAt
-
 /-- The Bargmann transform is the short-time Fourier transform with window `h₀` at `(x, -y)`,
 up to the factor `exp (π |z|² / 2 - π i x y)`, where `z = x + i y`. -/
 theorem bargmann_eq_stft_hermite₀ (f : ℝ →₂[volume] ℂ) (z : ℂ) :
@@ -340,8 +335,8 @@ theorem wronskian_bargmann_mem_fockSpace (f h : ℝ →₂[volume] ℂ) :
     (mul_mem_polyanalyticFockSpace Real.pi_pos Real.pi_pos (bargmann_mem_fockSpace h)
       (fockDeriv_bargmann_mem_polyanalyticFockSpace f))
   rw [← hW, ← two_mul] at hmem
-  exact ⟨((differentiable_bargmann f).mul (differentiable_deriv_bargmann h)).sub
-    ((differentiable_deriv_bargmann f).mul (differentiable_bargmann h)), hmem.2⟩
+  exact ⟨((differentiable_bargmann f).mul (differentiable_bargmann h).deriv).sub
+    ((differentiable_bargmann f).deriv.mul (differentiable_bargmann h)), hmem.2⟩
 
 /-- The Bargmann transform is additive on `L²`. -/
 theorem bargmann_add (f g : ℝ →₂[volume] ℂ) : 𝓑 ⇑(f + g) = 𝓑 f + 𝓑 g := by
