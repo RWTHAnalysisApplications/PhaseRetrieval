@@ -306,7 +306,7 @@ private lemma eq_zero_of_lt_lowerDensity_aux {Z : Set ℂ} {α C : ℝ} (hα : 0
   nlinarith [key R hR₁ hR₂]
 
 /-- An entire function of growth `exp (α |z|² / 2)` that vanishes to order at least `k` at every
-point of a set `Z` with `k · D⁻(Z) > α / π` vanishes identically. -/
+point of a set `Z` whose lower density, multiplied by `k`, exceeds `α / π` vanishes identically. -/
 theorem eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity {F : ℂ → ℂ} {α : ℝ}
     (hF : F ∈ entireGaussianGrowth α) {Z : Set ℂ} {k : ℕ}
     (hk : ∀ z ∈ Z, (k : ℕ∞) ≤ analyticOrderAt F z)

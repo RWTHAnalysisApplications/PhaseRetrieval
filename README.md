@@ -1,27 +1,206 @@
 # PhaseRetrieval
 
-This is a library containing mathematical results for the problem of phase retrieval written in Lean and built on Mathlib.
-The Code was partially generated using Codex, especially the proofs where solely implemented by Codex.
+PhaseRetrieval is a [Lean 4](https://lean-lang.org/) library formalizing the mathematics of
+phase retrieval, built on [Mathlib](https://github.com/leanprover-community/mathlib4) and on the
+Banach lattice library [BanLat](https://github.com/davidmunozlahoz/banlat).
 
-## Codex setup inside VS Code
+Phase retrieval asks when a signal `f` is determined, up to a global phase factor, by
+measurements that have lost their phase, such as the magnitudes `|⟪f, φₙ⟫|` of its frame
+coefficients, the modulus `|f|` of a function in a function space, or samples of the spectrogram
+`|V_g f|`. Stable phase retrieval asks in addition whether this recovery is Lipschitz or Hölder
+continuous.
 
-Here we just want to give a very quick setup guide.
+Every statement in the library is checked by Lean. The library contains no custom
+axioms.
 
-1. Install the Codex VS Code extension. The extension can be found [here](vscode:extension/openai.chatgpt)
+## What is formalized
 
-2. Install the Lean4 skills from either [this](https://github.com/cameronfreer/lean4-skills/blob/main/INSTALLATION.md#openai-codex-cli) or [this](https://github.com/leanprover/skills) from the leanprover community. If you install the first option: *I followed the Tier 2 installation process for Codex, which consists of running a procided script that installs the GitHub repo and creates a symlink in `.agents/skills`. Next I added the variables via export to `.zshrc`. Then codex should detect `.agents/skills` and have those skills available.* If you install the second option: *Run `$skill-installer install https://github.com/leanprover/skills/tree/main/skills/*` in the Codex Session. Then codex stores those skills at `.codex/skills`.*
+The library has three settings, each with
+its own namespace and its own predicates `does_PR`, `does_lipschitz_SPR` and `does_holder_SPR`:
 
-3. Install [Lean MCP](https://github.com/oOo0oOo/lean-lsp-mcp) (*I partially followed the setup guide, namely installing uv and ripgrep, although I installed both using homebrew. I added the MCP server using the Codex Extensions Settings UI using the command `uvx` and the arg `lean-lsp-mcp` and gave it the name `lean-lsp`. A quick sanity check with `/mcp` in the Codex chat should show the MCP server after a reload.*)
+| Setting | Measurement | Namespace |
+|---|---|---|
+| Families of vectors in an inner product space | `‖⟪f, Φ n⟫‖` | `PhaseRetrieval.InnerProductMeasurements` |
+| Real vector lattices | `\|f\|` | `PhaseRetrieval.VectorLattices.Real` |
+| Complex vector lattices | `\|f\|_ℂ` | `PhaseRetrieval.VectorLattices.Complex` |
 
-## Claude Code setup in VS Code
+The abstract framework and the supporting analysis are in the namespace `PhaseRetrieval`.
 
-1. Install the Claude Code VS Code extension. The extension can be found [here](vscode:extension/Anthropic.claude-code).
+### Abstract framework
 
-2. Install the Lean4 skills from either [this](https://github.com/cameronfreer/lean4-skills/blob/main/INSTALLATION.md) or [this](https://github.com/leanprover/skills) from the leanprover community. For both you can type `/plugin` into the Claude Code Chat in VS Code and then seletced `Manage plugins` and then add each Marketplace and then install the skills from that Marketplace.
+[`Retrieval/Core`](PhaseRetrieval/Retrieval/Core) defines phase retrieval and its stability for an
+arbitrary measurement map `M : E → R` between real or complex quasi-seminormed spaces:
 
-3. Install [Lean MCP](https://github.com/oOo0oOo/lean-lsp-mcp) (*Same as step 3 for the Codex setup. The server can be installed by typing `/mcp` in Claude Code Chat and then selecting `MCP servers` and adding a server following the same input as for the Codex case.*)
+- `is_phase_retrievable M`: if `M f = M g`, then `f = ω • g` for some scalar with `‖ω‖ = 1`.
+- `phaseDistance f g`, written `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
+- `has_lipschitz_SPR M C`: `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖`.
+- `has_holder_SPR M C γ`:
+  `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`.
 
-The files `STYLE.md` and `AGENTS.md` tell Codex what to do.
-These files (only small adjustements were made) and workflow are borrowed from the BanLat library on GitHub.
-A helpful introduction to the whole setup is given [here](https://davidmunozlahoz.github.io/aymath/The-LLM/#the-llm).
-The Banach Lattice preliminaries for the Phase Retrieval results come from the BanLat library.
+The three settings are instances of this framework, so general facts (stability implies
+uniqueness, passage to closures, transfer along linear maps) are proved once.
+
+Phase retrieval is itself an instance of a more general notion: `is_retrievable r M` says that
+`M x = M y` implies `x ≈ y` for an arbitrary equivalence relation `r : Setoid X`, and
+`is_phase_retrievable` is the case `r = phaseSetoid 𝕜 X`. The library proves nothing at this
+generality yet; it is there so that other ambiguities can be added without a new definition.
+
+### Frames and magnitude measurements
+
+A family `Φ : I → H` in a real or complex inner product space *does phase retrieval* (`does_PR Φ`)
+if the magnitudes `‖⟪f, Φ n⟫‖` determine `f` up to a global phase.
+
+| Result | Lean name |
+|---|---|
+| A family doing phase retrieval has the complement property; over `ℝ` the two are equivalent | `has_complement_property_of_does_PR`, `does_PR_iff_has_complement_property` |
+| In dimension `d`, a finite family doing phase retrieval has at least `2 d - 1` vectors | `two_mul_finrank_sub_one_le_card_of_does_PR` |
+| Over `ℝ`, full-spark families with at least `2 d - 1` vectors do phase retrieval, and such families contain an open dense set of frames doing phase retrieval | `does_PR_of_is_full_spark`, `exists_isOpen_dense_is_frame_and_does_PR` |
+| Four vectors in `ℂ²` do phase retrieval under a non-collinearity condition | `does_PR_of_not_collinear` |
+| Over `ℝ`, the `σ`-strong complement property gives Lipschitz stability with constant `(√σ)⁻¹` | `does_lipschitz_SPR_with_of_has_sigma_strong_complement_property` |
+| In an infinite-dimensional Hilbert space, no family of vectors does Hölder-stable phase retrieval, and in particular none does Lipschitz-stable phase retrieval | `not_does_holder_SPR_of_not_finiteDimensional`, `not_does_lipschitz_SPR_of_not_finiteDimensional` |
+| Hölder stability holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces | `holder_stability_on_approximable_vectors` |
+
+### Vector lattices
+
+A subset of a real or complex vector lattice does phase retrieval if the lattice modulus `|f|`
+determines `f` up to a global phase.
+
+| Result | Lean name |
+|---|---|
+| A real subspace does phase retrieval iff it contains no pair of nonzero disjoint vectors | `does_PR_iff_abs_inf_abs_ne_zero` |
+| A real subspace does `C`-Lipschitz stable phase retrieval iff `1 / C ≤ ‖\|u\| ⊓ \|v\|‖` for all unit vectors `u`, `v` in it | `does_lipschitz_SPR_with_iff_uniform_inf_abs_bound` |
+| A complex subspace doing phase retrieval contains no pair of nonzero disjoint vectors | `modulus_inf_modulus_ne_zero_of_does_PR` |
+| A complex subspace closed under conjugation does phase retrieval iff its dimension is at most one | `does_PR_iff_rank_le_one_of_star_mem` |
+| Over `ℝ`, a family `Φ` does phase retrieval iff the range of its analysis operator does phase retrieval in `ℓ²`; stability transfers with constants rescaled by the frame bounds | `does_PR_iff_does_PR_range_analysisOperator`, `does_lipschitz_SPR_with_of_range_analysisOperator` |
+
+### Time-frequency analysis
+
+| Result | Lean name |
+|---|---|
+| Orthogonality relations for the short-time Fourier transform (STFT): `⟪V_{g₁} f₁, V_{g₂} f₂⟫ = ⟪f₁, f₂⟫ * conj ⟪g₁, g₂⟫` | `inner_stftCLM` |
+| `‖V_g f‖₂ = ‖f‖₂ ‖g‖₂`, and the STFT with a nonzero window is injective | `norm_stftCLM`, `stft_injective` |
+| The Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π` | `eLpNorm_bargmann`, `bargmann_mem_fockSpace` |
+| The Bargmann transform is the STFT with Gaussian window, up to an explicit factor | `bargmann_eq_stft_hermite₀` |
+| A set of lower density greater than `α / π` is a set of uniqueness for `F²_α` | `is_uniqueness_set_fockSpace_of_lt_lowerDensity` |
+| A shifted lattice of covolume at most `π / α` is a set of uniqueness for `F²_α` | `is_uniqueness_set_fockSpace_vadd_zlattice` |
+| A lattice has lower density `1 / covolume` | `lowerDensity_zlattice` |
+
+### Phase retrieval from sampled spectrograms
+
+Sampling `|V_g f|` on a set `S` of the time-frequency plane is phase retrieval with the Gabor
+system `gaborSystem g S`; with several windows it is `multiGaborSystem g S`.
+
+| Result | Lean name |
+|---|---|
+| With a single window, samples on a shifted lattice never determine all signals in `L²(ℝ)` up to a global phase | `not_does_PR_gaborSystem_lattice` |
+| The four windows `h₀` and `βₖ h₀ + h₁`, with `β₁, β₂, β₃` not collinear, do phase retrieval on every shifted lattice of covolume at most `1 / 2` | `does_PR_multiGaborSystem_zlattice_of_not_collinear` |
+| The same holds on every sampling set of lower density greater than `2` | `does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity` |
+| For real-valued signals, the shifted rectangular lattice `(0, b / 4) + aℤ × bℤ` suffices whenever `a b ≤ 1` | `does_PR_on_multiGaborSystem_shifted_rectangular_of_not_collinear` |
+
+Here `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t`.
+
+## Repository layout
+
+```
+PhaseRetrieval/
+├── Retrieval/
+│   ├── Core/                       abstract phase retrieval, phase distance, stability
+│   ├── InnerProductMeasurements/   families of vectors: complement property, full spark,
+│   │                               stability, sampled STFT
+│   └── VectorLattices/             real and complex vector lattices
+├── FrameTheory/                    frame bounds, frames, analysis operator
+├── TimeFrequency/                  time-frequency shifts, STFT, Hermite windows, Bargmann transform
+├── Analysis/                       Fock spaces, polyanalytic functions, sets of uniqueness,
+│                                   modified Weierstrass σ-function, Wronskian
+├── LinearAlgebra/, MeasureTheory/, Geometry/
+│                                   lattices in the plane, lower density, trilateration
+└── Examples/FourWindowSTFT.lean    four-window theorems
+```
+
+[`PhaseRetrieval.lean`](PhaseRetrieval.lean) imports every module.
+
+## Using the library
+
+The Lean toolchain and the Mathlib and BanLat revisions are pinned by the repository. To build:
+
+```bash
+git clone https://github.com/steffencarstensen/PhaseRetrieval.git
+cd PhaseRetrieval
+lake exe cache get
+lake build
+```
+
+To use the library in another project, add it to your `lakefile.toml` and make sure your project
+uses the same Lean toolchain:
+
+```toml
+[[require]]
+name = "PhaseRetrieval"
+git = "https://github.com/steffencarstensen/PhaseRetrieval"
+rev = "main"
+```
+
+API documentation can be generated locally with
+[doc-gen4](https://github.com/leanprover/doc-gen4):
+
+```bash
+cd docbuild
+lake build PhaseRetrieval:docs
+```
+
+This writes a static website to `docbuild/.lake/build/doc`. Its search and navigation do not work
+when `index.html` is opened directly as a file, so serve the folder locally,
+
+```bash
+python3 -m http.server 8000 --directory .lake/build/doc
+```
+
+and open <http://localhost:8000> in a browser.
+
+## Conventions
+
+The library follows the Mathlib naming and style conventions, with the deviations recorded in
+[STYLE.md](STYLE.md). Two of them are visible in every statement:
+
+- Predicates are written in `snake_case` (`does_PR`, `is_frame`, `has_lipschitz_SPR`), and
+  "phase retrieval" and "stable phase retrieval" are abbreviated `PR` and `SPR` in names.
+- The scalar field is an implicit argument that Lean cannot infer, so statements specify it as
+  `does_PR (𝕜 := ℂ) Φ`.
+
+## How the library was developed
+
+Development is human-directed and LLM-assisted. The authors chose the results, definitions and
+theorem statements and reviewed every signature; the proofs were written by LLM coding agents
+(OpenAI Codex and Claude Code) and checked by Lean. The files [AGENTS.md](AGENTS.md) and
+[STYLE.md](STYLE.md) contain the instructions given to the agents. They and the workflow are
+adapted from BanLat; an introduction to this way of working is given
+[here](https://davidmunozlahoz.github.io/aymath/The-LLM/#the-llm).
+
+## References
+
+Lean files in this repository do not cite the literature, so the sources of the formalized
+results are collected here.
+
+- R. Balan, P. Casazza, D. Edidin, *On signal reconstruction without phase*,
+  Appl. Comput. Harmon. Anal. 20 (2006), 345–356.
+- A. S. Bandeira, J. Cahill, D. G. Mixon, A. A. Nelson, *Saving phase: injectivity and stability
+  for phase retrieval*, Appl. Comput. Harmon. Anal. 37 (2014), 106–125.
+- P. G. Casazza, D. Ghoreishi, S. Jose, J. C. Tremain, *Norm retrieval and phase retrieval by
+  projections*. [arXiv:1701.08014](https://arxiv.org/abs/1701.08014)
+- J. Cahill, P. G. Casazza, I. Daubechies, *Phase retrieval in infinite-dimensional Hilbert
+  spaces*, Trans. Amer. Math. Soc. Ser. B 3 (2016), 63–76.
+  [arXiv:1601.06411](https://arxiv.org/abs/1601.06411)
+- D. Freeman, T. Oikhberg, B. Pineau, M. A. Taylor, *Stable phase retrieval in function spaces*,
+  Math. Ann. (2024). [arXiv:2210.05114](https://arxiv.org/abs/2210.05114)
+- K. Gröchenig, *Foundations of Time-Frequency Analysis*, Birkhäuser, 2001.
+- P. Grohs, L. Liehr, *On foundational discretization barriers in STFT phase retrieval*,
+  J. Fourier Anal. Appl. 28 (2022), no. 39. [arXiv:2111.02227](https://arxiv.org/abs/2111.02227)
+- P. Grohs, L. Liehr, M. Rathmair, *Multi-window STFT phase retrieval: lattice uniqueness*,
+  J. Funct. Anal. 288 (2025), no. 110733. [arXiv:2207.10620](https://arxiv.org/abs/2207.10620)
+- A. M. Perelomov, *On the completeness of a system of coherent states*,
+  Theoret. and Math. Phys. 6 (1971), 156–164.
+
+## Authors and license
+
+PhaseRetrieval is developed by Steffen Carstensen and Jesús Illescas-Fiorito. It is released
+under the [Apache 2.0 license](LICENSE).

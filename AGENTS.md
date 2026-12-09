@@ -46,12 +46,12 @@ There are two operating modes:
 - If the proof needs an auxiliary result, introduce it as a `private lemma`
   with its own proof; do not touch public declarations.
 - The file must compile with no style or suggested `warning`.
-- Do not change any of the already signatures.
+- Do not change any existing signatures.
 
 *Workflow within prove mode:*
 
 1. **Plan first.** Before writing any Lean, draft a proof outline (consult the
-   monographs if helpful). Break the argument into steps and identify which
+   literature if helpful). Break the argument into steps and identify which
    steps need a separate lemma.
 2. **Search before writing.**
    When needed, search the codebase and Mathlib (use `lean_local_search`,
@@ -71,7 +71,7 @@ There are two operating modes:
 
 See **[STYLE.md](STYLE.md)** for the full naming conventions, documentation
 standards, and code-style rules.
-The styling rules are explicitely imported below:
+The styling rules are explicitly imported below:
 @STYLE.md
 
 **Never reference monographs or external sources in Lean files.** No named

@@ -8,9 +8,10 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Real
 /-!
 # Full spark and phase retrieval
 
-Full-spark families with sufficiently many vectors do phase retrieval over the real scalar
-field. In finite-dimensional real spaces, families doing phase retrieval contain an open dense
-set of frames.
+Over the real scalar field, a full-spark family with at least `2 d - 1` vectors in a space of
+dimension `d` does phase retrieval. Consequently, when the index set has at least `2 d - 1`
+elements, the families that are frames doing phase retrieval contain an open dense set of
+families.
 -/
 
 namespace PhaseRetrieval.InnerProductMeasurements
@@ -33,8 +34,9 @@ theorem does_PR_of_is_full_spark
   exact does_PR_of_has_complement_property
     (has_complement_property_of_is_full_spark h_full_spark h_card)
 
-/-- In a finite-dimensional real space, families with at least twice the dimension minus one
-vectors contain an open dense set of frames doing phase retrieval. -/
+/-- In a finite-dimensional real space, if the index set has at least twice the dimension minus
+one elements, there is an open dense set of families all of which are frames doing phase
+retrieval. -/
 theorem exists_isOpen_dense_is_frame_and_does_PR
     [InnerProductSpace ℝ H]
     [FiniteDimensional ℝ H] [Fintype I]
@@ -42,8 +44,7 @@ theorem exists_isOpen_dense_is_frame_and_does_PR
     ∃ U : Set (I → H), IsOpen U ∧ Dense U ∧
       ∀ Φ ∈ U, is_frame (𝕜 := ℝ) Φ ∧ does_PR (𝕜 := ℝ) Φ := by
   have h_card' : Module.finrank ℝ H ≤ Fintype.card I := by omega
-  exact ⟨_, isOpen_setOf_is_full_spark_and_is_frame (𝕜 := ℝ) h_card',
-    dense_setOf_is_full_spark_and_is_frame h_card',
-    fun Φ hΦ ↦ ⟨hΦ.2, does_PR_of_is_full_spark hΦ.1 h_card⟩⟩
+  exact ⟨_, isOpen_setOf_is_full_spark (𝕜 := ℝ), dense_setOf_is_full_spark,
+    fun Φ hΦ ↦ ⟨is_frame_of_is_full_spark hΦ h_card', does_PR_of_is_full_spark hΦ h_card⟩⟩
 
 end PhaseRetrieval.InnerProductMeasurements

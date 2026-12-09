@@ -24,6 +24,7 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasureSpace E]
 /-- The lower density of a set `Z` around the origin: the limit inferior, as `r → ∞`, of the
 number of points of `Z` in the closed Euclidean ball of radius `r` divided by the volume of this
 ball. -/
+@[nolint unusedArguments]
 noncomputable def lowerDensity [InnerProductSpace ℝ E] (Z : Set E) : ℝ≥0∞ :=
   -- The inner product space assumption is unused in the body: it ensures that balls are Euclidean,
   -- and rules out e.g. `ℝ × ℝ`, whose sup norm would count points in squares instead of discs.

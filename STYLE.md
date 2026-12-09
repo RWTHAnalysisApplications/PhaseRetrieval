@@ -1,4 +1,4 @@
-# BanLat Style Guide
+# PhaseRetrieval Style Guide
 
 This file collects naming conventions, documentation standards, and code-style
 rules for the PhaseRetrieval library. They follow the upstream

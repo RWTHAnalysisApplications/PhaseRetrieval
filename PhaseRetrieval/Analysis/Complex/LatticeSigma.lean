@@ -10,10 +10,10 @@ import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 # The modified Weierstrass σ-function of a lattice
 
 Every lattice `Γ ⊆ ℂ` of covolume `s` carries an entire function `S` with simple zeros exactly at
-the points of `Γ` whose modulus, weighted by `exp (-π |z|² / (2 s))`, is `Γ`-periodic: the
-Weierstrass σ-function of `Γ`, multiplied by a Gaussian factor `exp (a z²)`. It is determined up to
-a constant factor, grows like `exp (π |z|² / (2 s))`, and away from `Γ` it is at least of this size
-times the distance to `Γ`. It is constructed from the Jacobi theta function.
+the points of `Γ` whose modulus, weighted by `exp (-π |z|² / (2 s))`, is `Γ`-periodic. We call
+such a function a modified Weierstrass σ-function of `Γ` and construct one from the Jacobi theta
+function. Every such function grows at most like `exp (π |z|² / (2 s))`, and away from `Γ` it is
+at least of this size times the distance to `Γ`.
 -/
 
 open Real
@@ -329,9 +329,12 @@ private lemma norm_le_of_periodic {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
 
 /-- `S` is a modified Weierstrass σ-function of the lattice `Γ`: an entire function with simple
 zeros exactly at the points of `Γ` whose modulus, weighted by `exp (-π |z|² / (2 s))` with `s` the
-covolume of `Γ`, is `Γ`-periodic. Such a function is unique up to a constant factor. -/
+covolume of `Γ`, is `Γ`-periodic. -/
+@[nolint unusedArguments]
 def is_modified_sigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ]
     (S : ℂ → ℂ) : Prop :=
+  -- The lattice assumption is unused in the body: it ensures that the covolume of `Γ` is
+  -- meaningful.
   Differentiable ℂ S ∧ (∀ z, S z = 0 ↔ z ∈ Γ) ∧ (∀ γ ∈ Γ, analyticOrderAt S γ = 1) ∧
     ∀ γ ∈ Γ, ∀ z, ‖S (z + γ)‖ * Real.exp (-π / (2 * ZLattice.covolume Γ) * ‖z + γ‖ ^ 2) =
       ‖S z‖ * Real.exp (-π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2)

@@ -6,11 +6,12 @@ Authors: Jesús Illescas-Fiorito
 import PhaseRetrieval.Retrieval.Core.OrthogonalReduction
 
 /-!
-# Comparison of Lipschitz and Hölder stability
+# Equivalence of Hölder and Lipschitz stability
 
-A reduction to separated pairs transfers any Hölder stable phase retrieval (SPR)
-estimate over a concrete pair `f` and `g` to a to Lipschitz-SPR one, with an
-explicit recovery constant.
+This file proves that Hölder stable phase retrieval (SPR) implies Lipschitz-SPR
+on subspaces `F` for measurements `M` satisfying:
+* `∀ ω : 𝕜, ‖ω‖ = 1 → ∀ f ∈ F, M (ωf) = M f`.
+* `∀ f, g ∈ F, ∀ 0 ≤ r ≤ 1 / 2, ‖M(f-r(f + g))-M(g-r(f + g))‖ ≤ ‖M f - M g‖`.
 -/
 
 namespace PhaseRetrieval

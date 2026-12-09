@@ -6,8 +6,7 @@ import PhaseRetrieval.Analysis.Complex.Wronskian
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import PhaseRetrieval.Analysis.QuasiNormed.SelfAdjoint
-import PhaseRetrieval.Examples.MultiWindowSTFT.FourWindow
-import PhaseRetrieval.Examples.MultiWindowSTFT.ThreeWindow
+import PhaseRetrieval.Examples.FourWindowSTFT
 import PhaseRetrieval.Examples.VectorLattices.Ellp
 import PhaseRetrieval.FrameTheory.Basic
 import PhaseRetrieval.FrameTheory.FiniteDimensional
