@@ -203,4 +203,4 @@ results are collected here.
 ## Authors and license
 
 PhaseRetrieval is developed by Steffen Carstensen and Jesús Illescas-Fiorito. It is released
-under the [Apache 2.0 license](LICENSE).
+under the [Apache 2.0 license](LICENSE). Citation metadata is in [CITATION.cff](CITATION.cff).
