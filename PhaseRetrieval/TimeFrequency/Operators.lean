@@ -246,7 +246,7 @@ private lemma memLp_chirp (c : ℝ) {f : V → ℂ} {p : ENNReal} (hf : MemLp f 
     exact (not_lt_top_iff.mp hmf).trans (not_lt_top_iff.mp hf).symm
 
 /-- The integral is invariant under translation. -/
-@[simp] theorem integral_timeShift (x : V) (f : V → ℂ) :
+theorem integral_timeShift (x : V) (f : V → ℂ) :
     ∫ t, timeShift x f t = ∫ t, f t :=
   integral_sub_right_eq_self f x
 
