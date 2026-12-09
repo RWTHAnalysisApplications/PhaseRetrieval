@@ -8,9 +8,9 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 /-!
 # Stability of phase retrieval in infinite dimensions
 
-In an infinite-dimensional Hilbert space, no family of vectors has Lipschitz-stable magnitude
-measurements. Hölder stability still holds on vectors that are approximated sufficiently fast
-by finite-dimensional subspaces.
+In an infinite-dimensional Hilbert space, no family of vectors has Lipschitz-stable or
+Hölder-stable magnitude measurements. Hölder stability still holds on vectors that are
+approximated sufficiently fast by finite-dimensional subspaces.
 -/
 
 open scoped InnerProductSpace
@@ -76,13 +76,20 @@ private lemma one_le_phaseDistance_add_sub_of_inner_eq_zero {u ψ : H}
         _ = 4 := norm_one_sub_sq_add_norm_one_add_sq α hα
     nlinarith [norm_nonneg ((u + ψ) - α • (u - ψ))]
 
+private lemma norm_add_add_norm_sub_le_four {u ψ : H} (hu : ‖u‖ = 1) (hψ : ‖ψ‖ = 1) :
+    ‖u + ψ‖ + ‖u - ψ‖ ≤ 4 :=
+  calc ‖u + ψ‖ + ‖u - ψ‖ ≤ (‖u‖ + ‖ψ‖) + (‖u‖ + ‖ψ‖) :=
+        add_le_add (norm_add_le _ _) (norm_sub_le _ _)
+    _ = 4 := by rw [hu, hψ]; norm_num
+
 /-- In an infinite-dimensional Hilbert space, every family with square summable coefficients
-admits vectors at phase distance at least `1` whose magnitude measurements are arbitrarily
-close. -/
+admits vectors `f` and `g` with `‖f‖ + ‖g‖ ≤ 4` at phase distance at least `1` whose magnitude
+measurements are arbitrarily close. -/
 theorem exists_phase_separated_vectors_with_close_measurements {I : Type*}
     (hH : ¬ FiniteDimensional 𝕜 H) {Φ : I → H}
     (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ f g : H, 1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧ ‖𝓐 hΦ f - 𝓐 hΦ g‖ < δ := by
+    ∃ f g : H, ‖f‖ + ‖g‖ ≤ 4 ∧ 1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
+      ‖𝓐 hΦ f - 𝓐 hΦ g‖ < δ := by
   -- A unit vector `u` has small coefficients outside a finite index set `s`; a unit vector `ψ`
   -- orthogonal to `u` and to `Φ n` for `n ∈ s` then gives the pair `u + ψ`, `u - ψ`.
   obtain ⟨u, hu, -⟩ := exists_unit_mem_orthogonal_span_of_finite hH Set.finite_empty
@@ -94,7 +101,8 @@ theorem exists_phase_separated_vectors_with_close_measurements {I : Type*}
   have huψ : ⟪u, ψ⟫_𝕜 = 0 := hψ_orth u (Submodule.subset_span (Set.mem_insert _ _))
   have hψΦ (n : I) (hn : n ∈ s) : ⟪ψ, Φ n⟫_𝕜 = 0 := inner_eq_zero_symm.1 <|
     hψ_orth _ (Submodule.subset_span (Set.mem_insert_of_mem _ ⟨n, hn, rfl⟩))
-  refine ⟨u + ψ, u - ψ, one_le_phaseDistance_add_sub_of_inner_eq_zero hu hψ huψ, ?_⟩
+  refine ⟨u + ψ, u - ψ, norm_add_add_norm_sub_le_four hu hψ,
+    one_le_phaseDistance_add_sub_of_inner_eq_zero hu hψ huψ, ?_⟩
   let q : I → ℝ := fun n ↦ (‖⟪u + ψ, Φ n⟫_𝕜‖ - ‖⟪u - ψ, Φ n⟫_𝕜‖) ^ 2
   have hq : HasSum q (‖𝓐 hΦ (u + ψ) - 𝓐 hΦ (u - ψ)‖ ^ 2) :=
     hasSum_norm_inner_sub_norm_inner_sq hΦ _ _
@@ -107,19 +115,39 @@ theorem exists_phase_separated_vectors_with_close_measurements {I : Type*}
       (((hΦ u).subtype _).hasSum.mul_left 4)
   nlinarith [norm_nonneg (𝓐 hΦ (u + ψ) - 𝓐 hΦ (u - ψ))]
 
+private lemma exists_pos_forall_mul_rpow_mul_rpow_lt_one {C γ : ℝ} (hC : 0 < C) (hγ : 0 < γ)
+    (hγ₁ : γ ≤ 1) :
+    ∃ δ > 0, ∀ x s : ℝ, 0 ≤ x → x < δ → 0 ≤ s → s ≤ 4 → C * x ^ γ * s ^ (1 - γ) < 1 := by
+  have hK : 0 < C * (4 : ℝ) ^ (1 - γ) := by positivity
+  refine ⟨(C * (4 : ℝ) ^ (1 - γ))⁻¹ ^ (1 / γ), by positivity, fun x s hx hxδ hs hs₄ ↦ ?_⟩
+  have hxγ : x ^ γ < (C * (4 : ℝ) ^ (1 - γ))⁻¹ := by
+    have h := Real.rpow_lt_rpow hx hxδ hγ
+    rwa [← Real.rpow_mul (inv_nonneg.mpr hK.le), one_div, inv_mul_cancel₀ hγ.ne',
+      Real.rpow_one] at h
+  calc C * x ^ γ * s ^ (1 - γ) ≤ C * x ^ γ * 4 ^ (1 - γ) := by gcongr
+    _ = C * 4 ^ (1 - γ) * x ^ γ := by ring
+    _ < C * 4 ^ (1 - γ) * (C * 4 ^ (1 - γ))⁻¹ := mul_lt_mul_of_pos_left hxγ hK
+    _ = 1 := mul_inv_cancel₀ hK.ne'
+
+/-- In an infinite-dimensional Hilbert space, no family of vectors has Hölder-stable magnitude
+measurements. -/
+theorem not_does_holder_SPR_of_not_finiteDimensional {I : Type*}
+    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : I → H) :
+    ¬ does_holder_SPR (𝕜 := 𝕜) Φ := by
+  rintro ⟨C, γ, hΦ, hC, hγ, hγ₁, hstable⟩
+  obtain ⟨δ, hδ, hlt⟩ := exists_pos_forall_mul_rpow_mul_rpow_lt_one hC hγ hγ₁
+  obtain ⟨f, g, hnorm, hphase, hmeasure⟩ :=
+    exists_phase_separated_vectors_with_close_measurements hH hΦ hδ
+  exact (not_lt_of_ge hphase) <| (hstable f g).trans_lt <|
+    hlt _ _ (norm_nonneg _) hmeasure (by positivity) hnorm
+
 /-- In an infinite-dimensional Hilbert space, no family of vectors has Lipschitz-stable
 magnitude measurements. -/
-theorem not_does_lipschitz_SPR_of_not_finiteDimensional
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) :
-    ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ := by
-  rintro ⟨C, hΦ, hC, hstable⟩
-  obtain ⟨f, g, hphase, hmeasure⟩ :=
-    exists_phase_separated_vectors_with_close_measurements hH hΦ (inv_pos.mpr hC)
-  have hdist : min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ < 1 := calc
-    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ := hstable f g
-    _ < C * C⁻¹ := mul_lt_mul_of_pos_left hmeasure hC
-    _ = 1 := mul_inv_cancel₀ (ne_of_gt hC)
-  exact (not_lt_of_ge hphase) hdist
+theorem not_does_lipschitz_SPR_of_not_finiteDimensional {I : Type*}
+    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : I → H) :
+    ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ :=
+  fun ⟨C, h⟩ ↦ not_does_holder_SPR_of_not_finiteDimensional hH Φ
+    ⟨C ^ (1 : ℝ), 1, does_holder_SPR_with_of_does_lipschitz_SPR_with one_pos le_rfl h⟩
 
 private lemma tendsto_growth_times_negative_rpow
     (G : ℕ → ℝ) (hG_mono : Monotone G)
@@ -306,8 +334,8 @@ private lemma holder_bound_of_discrete_estimates
         nlinarith [Real.rpow_nonneg hGN_pos.le (γ - 1)]
       _ = C * S ^ (1 / γ) * d ^ ((γ - 1) / γ) := by rw [hx_mul, mul_assoc]
 
-private lemma phaseDistance_le_projection_estimate
-    (Φ : ℕ → H) {B G₀ : ℝ}
+private lemma phaseDistance_le_projection_estimate {I : Type*}
+    (Φ : I → H) {B G₀ : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (W : Submodule 𝕜 H) [FiniteDimensional 𝕜 W]
     (hstable : has_lipschitz_SPR_on (𝕜 := 𝕜) (𝓐 hΦ.summable) G₀ (W : Set H))
@@ -360,8 +388,8 @@ private lemma phaseDistance_le_projection_estimate
   dsimp [pf, pg] at hphase hlocal hscaled ⊢
   nlinarith
 
-private lemma phaseDistance_le_shifted_discrete_estimate
-    (Φ : ℕ → H) {B : ℝ}
+private lemma phaseDistance_le_shifted_discrete_estimate {I : Type*}
+    (Φ : I → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
     (G : ℕ → ℝ)
@@ -394,8 +422,8 @@ private lemma phaseDistance_le_shifted_discrete_estimate
 
 /-- Vectors that are approximated sufficiently rapidly by finite-dimensional subspaces
 satisfy a Hölder stability estimate for magnitude measurements. -/
-theorem holder_stability_on_approximable_vectors
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) {B : ℝ}
+theorem holder_stability_on_approximable_vectors {I : Type*}
+    (Φ : I → H) {B : ℝ}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
     (G : ℕ → ℝ) (hG_mono : Monotone G)
@@ -406,8 +434,6 @@ theorem holder_stability_on_approximable_vectors
       ‖f - (V m).orthogonalProjectionOnto f‖ ≤
         G (m + 1) ^ (-γ) * R * ‖f‖}
     does_gamma_holder_SPR_on_with (𝕜 := 𝕜) Φ ((γ - 1) / γ) 𝓑 := by
-  by_cases hfd : FiniteDimensional 𝕜 H
-  · exact (hH hfd).elim
   dsimp only
   let G' : ℕ → ℝ := fun m ↦ G (m + 1)
   have hG'_mono : Monotone G' := fun _ _ hmn ↦ hG_mono (Nat.add_le_add_right hmn 1)

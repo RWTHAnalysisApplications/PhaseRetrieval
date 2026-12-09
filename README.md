@@ -57,7 +57,7 @@ if the magnitudes `‖⟪f, Φ n⟫‖` determine `f` up to a global phase.
 | Over `ℝ`, full-spark families with at least `2 d - 1` vectors do phase retrieval, and such families contain an open dense set of frames doing phase retrieval | `does_PR_of_is_full_spark`, `exists_isOpen_dense_is_frame_and_does_PR` |
 | Four vectors in `ℂ²` do phase retrieval under a non-collinearity condition | `does_PR_of_not_collinear` |
 | Over `ℝ`, the `σ`-strong complement property gives Lipschitz stability with constant `(√σ)⁻¹` | `does_lipschitz_SPR_with_of_has_sigma_strong_complement_property` |
-| In an infinite-dimensional Hilbert space, no sequence of vectors does Lipschitz-stable phase retrieval | `not_does_lipschitz_SPR_of_not_finiteDimensional` |
+| In an infinite-dimensional Hilbert space, no family of vectors does Hölder-stable phase retrieval, and in particular none does Lipschitz-stable phase retrieval | `not_does_holder_SPR_of_not_finiteDimensional`, `not_does_lipschitz_SPR_of_not_finiteDimensional` |
 | Hölder stability holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces | `holder_stability_on_approximable_vectors` |
 
 ### Vector lattices
@@ -93,7 +93,7 @@ system `gaborSystem g S`; with several windows it is `multiGaborSystem g S`.
 | Result | Lean name |
 |---|---|
 | With a single window, samples on a shifted lattice never determine all signals in `L²(ℝ)` up to a global phase | `not_does_PR_gaborSystem_lattice` |
-| The four windows `h₀` and `βₖ h₀ + h₁`, with `β₁, β₂, β₃` not collinear, do phase retrieval on every lattice of covolume at most `1 / 2` | `does_PR_multiGaborSystem_zlattice_of_not_collinear` |
+| The four windows `h₀` and `βₖ h₀ + h₁`, with `β₁, β₂, β₃` not collinear, do phase retrieval on every shifted lattice of covolume at most `1 / 2` | `does_PR_multiGaborSystem_zlattice_of_not_collinear` |
 | The same holds on every sampling set of lower density greater than `2` | `does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity` |
 | For real-valued signals, the shifted rectangular lattice `(0, b / 4) + aℤ × bℤ` suffices whenever `a b ≤ 1` | `does_PR_on_multiGaborSystem_shifted_rectangular_of_not_collinear` |
 

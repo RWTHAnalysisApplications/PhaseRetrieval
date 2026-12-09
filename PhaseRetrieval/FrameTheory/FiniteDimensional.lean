@@ -11,8 +11,8 @@ import PhaseRetrieval.LinearAlgebra.Topology
 
 In a finite-dimensional inner product space, a finite family is a frame if and only if it spans
 the space. This file also defines full-spark families and shows that they span the space on
-every set of indices containing at least as many elements as the dimension. Full-spark frames
-form an open dense set when the family has at least as many vectors as the dimension.
+every set of indices containing at least as many elements as the dimension. Full-spark families
+form an open dense set.
 -/
 
 open scoped InnerProductSpace
@@ -104,31 +104,31 @@ theorem is_frame_of_is_full_spark
   simpa only [Finset.coe_univ, Set.image_univ] using
     h_full_spark.span_image_eq_top Finset.univ h_card
 
-private lemma setOf_is_full_spark_and_is_frame_eq [Fintype I]
-    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
-    {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} =
+omit [FiniteDimensional 𝕜 H] in
+private lemma setOf_is_full_spark_eq :
+    {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} =
       ⋂₀ ((fun S : Finset I ↦ {Φ : I → H | LinearIndependent 𝕜 (fun n : S ↦ Φ n)}) ''
         {S | S.card ≤ Module.finrank 𝕜 H}) := by
   ext Φ
   simp only [Set.sInter_image, Set.mem_iInter, Set.mem_ofPred_eq]
-  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, is_frame_of_is_full_spark h h_card⟩⟩
+  rfl
 
-/-- Full-spark frames with at least as many vectors as the dimension form an open set. -/
-theorem isOpen_setOf_is_full_spark_and_is_frame
-    [Fintype I]
-    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
-    IsOpen {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} := by
-  rw [setOf_is_full_spark_and_is_frame_eq h_card]
+-- Finite dimensionality is not needed for the proof, as `Module.finrank` is zero otherwise. It is
+-- kept to make explicit that full spark is a notion for finite-dimensional spaces.
+set_option linter.unusedSectionVars false in
+/-- Full-spark families form an open set. -/
+@[nolint unusedArguments]
+theorem isOpen_setOf_is_full_spark [Finite I] :
+    IsOpen {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} := by
+  rw [setOf_is_full_spark_eq]
   refine ((Set.toFinite _).image _).isOpen_sInter ?_
   rintro _ ⟨S, -, rfl⟩
   exact isOpen_setOf_linearIndependent_restrict S
 
-/-- Full-spark frames with at least as many vectors as the dimension form a dense set. -/
-theorem dense_setOf_is_full_spark_and_is_frame
-    [Fintype I]
-    (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
-    Dense {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ ∧ is_frame (𝕜 := 𝕜) Φ} := by
-  rw [setOf_is_full_spark_and_is_frame_eq h_card]
+/-- Full-spark families form a dense set. -/
+theorem dense_setOf_is_full_spark [Finite I] :
+    Dense {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} := by
+  rw [setOf_is_full_spark_eq]
   refine ((Set.toFinite _).image _).dense_sInter ?_ ?_
   · rintro _ ⟨S, -, rfl⟩
     exact isOpen_setOf_linearIndependent_restrict S

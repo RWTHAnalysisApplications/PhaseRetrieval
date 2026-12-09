@@ -8,8 +8,8 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
 /-!
 # Stable phase retrieval in real Hilbert spaces
 
-Over the real scalar field, the `σ`-strong complement property of a family with square summable
-coefficients implies Lipschitz stable phase retrieval (SPR) with constant `(√σ)⁻¹`.
+Over the real scalar field, the `σ`-strong complement property of a family implies Lipschitz
+stable phase retrieval (SPR) with constant `(√σ)⁻¹`.
 -/
 
 open scoped InnerProductSpace
@@ -62,12 +62,28 @@ private lemma sqrt_mul_le_of_mul_sq_le {σ d x D : ℝ} (hσ : 0 ≤ σ) (hd : d
     _ ≤ Real.sqrt (D ^ 2) := Real.sqrt_le_sqrt h
     _ = D := Real.sqrt_sq hD
 
-/-- A family with square summable coefficients and the `σ`-strong complement property does
-`(√σ)⁻¹`-Lipschitz-SPR over the real scalar field. -/
+private lemma has_square_summable_coefficients_of_has_sigma_strong_complement_property
+    {Φ : I → H} {σ : ℝ} (h : has_sigma_strong_complement_property (𝕜 := ℝ) σ Φ) :
+    has_square_summable_coefficients (𝕜 := ℝ) Φ := by
+  intro f
+  rcases h Set.univ with ⟨hΦ, -⟩ | ⟨-, hσ⟩
+  · obtain ⟨B, hB⟩ := hΦ.has_upper_frame_bound
+    exact ((Equiv.Set.univ I).symm.summable_iff
+      (f := fun n : (Set.univ : Set I) ↦ ‖⟪f, Φ n⟫_ℝ‖ ^ 2)).mpr (hB.summable f)
+  · -- The complement of `Set.univ` is empty, so the lower frame bound forces `f = 0`.
+    have : IsEmpty ((Set.univᶜ : Set I)) := Set.isEmpty_coe_sort.mpr Set.compl_univ
+    have hf := hσ.le f
+    rw [tsum_empty] at hf
+    have hf' : f = 0 := norm_eq_zero.mp <| (pow_eq_zero_iff two_ne_zero).mp <|
+      (nonpos_of_mul_nonpos_right hf hσ.pos).antisymm (sq_nonneg _)
+    simp [hf']
+
+/-- A family with the `σ`-strong complement property does `(√σ)⁻¹`-Lipschitz-SPR over the real
+scalar field. -/
 theorem does_lipschitz_SPR_with_of_has_sigma_strong_complement_property {Φ : I → H} {σ : ℝ}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ)
     (h : has_sigma_strong_complement_property (𝕜 := ℝ) σ Φ) :
     does_lipschitz_SPR_with (𝕜 := ℝ) Φ (Real.sqrt σ)⁻¹ := by
+  have hΦ := has_square_summable_coefficients_of_has_sigma_strong_complement_property h
   have hσ : 0 < σ := (h ∅).elim (fun h ↦ h.2.pos) fun h ↦ h.2.pos
   have hσ' : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
   refine ⟨hΦ, inv_pos.2 hσ', fun f g ↦ ?_⟩

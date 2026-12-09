@@ -44,8 +44,7 @@ theorem exists_isOpen_dense_is_frame_and_does_PR
     ∃ U : Set (I → H), IsOpen U ∧ Dense U ∧
       ∀ Φ ∈ U, is_frame (𝕜 := ℝ) Φ ∧ does_PR (𝕜 := ℝ) Φ := by
   have h_card' : Module.finrank ℝ H ≤ Fintype.card I := by omega
-  exact ⟨_, isOpen_setOf_is_full_spark_and_is_frame (𝕜 := ℝ) h_card',
-    dense_setOf_is_full_spark_and_is_frame h_card',
-    fun Φ hΦ ↦ ⟨hΦ.2, does_PR_of_is_full_spark hΦ.1 h_card⟩⟩
+  exact ⟨_, isOpen_setOf_is_full_spark (𝕜 := ℝ), dense_setOf_is_full_spark,
+    fun Φ hΦ ↦ ⟨is_frame_of_is_full_spark hΦ h_card', does_PR_of_is_full_spark hΦ h_card⟩⟩
 
 end PhaseRetrieval.InnerProductMeasurements

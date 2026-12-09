@@ -147,12 +147,13 @@ theorem does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
   simpa using hS
 
 /-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
-phase retrieval on every lattice of covolume at most `1 / 2`. -/
+phase retrieval on every shifted lattice of covolume at most `1 / 2`. -/
 theorem does_PR_multiGaborSystem_hermiteCombination_zlattice {ι : Type*}
     {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (hcovol : ZLattice.covolume Λ ≤ 1 / 2) :
-    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i)) Λ) := by
+    (hcovol : ZLattice.covolume Λ ≤ 1 / 2) (z₀ : ℝ × ℝ) :
+    does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination (P i))
+      (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
   -- The lattice of points `x - i ω` with `(x, ω) ∈ Λ`.
   set e : ℂ ≃L[ℝ] ℝ × ℝ := Complex.equivRealProdCLM.trans
     ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.neg ℝ))
@@ -160,22 +161,28 @@ theorem does_PR_multiGaborSystem_hermiteCombination_zlattice {ι : Type*}
   have he : MeasurePreserving e :=
     ((MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)).comp
       Complex.volume_preserving_equiv_real_prod
-  have hset : (0 : ℂ) +ᵥ (Γ : Set ℂ) = {z : ℂ | (z.re, -z.im) ∈ Λ} := by
-    rw [zero_vadd, ZLattice.coe_comap]
+  have hset : e.symm z₀ +ᵥ (Γ : Set ℂ) = {z : ℂ | (z.re, -z.im) ∈ z₀ +ᵥ (Λ : Set (ℝ × ℝ))} := by
+    ext z
+    rw [Set.mem_vadd_set_iff_neg_vadd_mem, ZLattice.coe_comap, Set.mem_ofPred_eq,
+      Set.mem_vadd_set_iff_neg_vadd_mem]
+    change e (-e.symm z₀ + z) ∈ (Λ : Set (ℝ × ℝ)) ↔ _
+    rw [map_add, map_neg, e.apply_symm_apply]
     rfl
   refine does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set hP
-    (hset ▸ is_uniqueness_set_fockSpace_vadd_zlattice (by positivity) Γ ?_ 0)
+    (hset ▸ is_uniqueness_set_fockSpace_vadd_zlattice (by positivity) Γ ?_ (e.symm z₀))
   rwa [ZLattice.covolume_comap Λ volume volume he, show π / (2 * π) = 1 / 2 by field_simp]
 
-/-- The four windows `h₀` and `βₖ h₀ + h₁`, `k = 1, 2, 3`, do phase retrieval on every lattice of
-covolume at most `1 / 2` if the points `β₁, β₂, β₃` of the complex plane are not collinear. -/
+/-- The four windows `h₀` and `βₖ h₀ + h₁`, `k = 1, 2, 3`, do phase retrieval on every shifted
+lattice of covolume at most `1 / 2` if the points `β₁, β₂, β₃` of the complex plane are not
+collinear. -/
 theorem does_PR_multiGaborSystem_zlattice_of_not_collinear {β : Fin 3 → ℂ}
     (hβ : ¬Collinear ℝ (Set.range β)) (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ]
-    [IsZLattice ℝ Λ] (hcovol : ZLattice.covolume Λ ≤ 1 / 2) :
+    [IsZLattice ℝ Λ] (hcovol : ZLattice.covolume Λ ≤ 1 / 2) (z₀ : ℝ × ℝ) :
     does_PR (𝕜 := ℂ) (multiGaborSystem (fun i ↦ hermiteCombination
-      ((Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) i)) Λ) :=
+      ((Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) i))
+      (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) :=
   does_PR_multiGaborSystem_hermiteCombination_zlattice
-    (does_PR_cons_iff_not_collinear.mpr hβ) Λ hcovol
+    (does_PR_cons_iff_not_collinear.mpr hβ) Λ hcovol z₀
 
 /-- A set together with its reflection `(x, ω) ↦ (x, -ω)` gives the same points `x + i ω` and
 `x - i ω`. -/
