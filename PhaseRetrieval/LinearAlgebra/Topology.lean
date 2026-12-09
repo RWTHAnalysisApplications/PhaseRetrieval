@@ -19,6 +19,9 @@ namespace PhaseRetrieval
 variable {𝕜 H I : Type*}
 variable [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
+-- Finite dimensionality is not needed for the proof, as `Module.finrank` is zero otherwise. It is
+-- kept here and below to make explicit that the statements concern finite-dimensional spaces.
+@[nolint unusedArguments]
 private lemma dense_compl_span_of_linearIndependent [FiniteDimensional 𝕜 H]
     {n : ℕ} {v : Fin n → H} (hv : LinearIndependent 𝕜 v)
     (h_dim : n < Module.finrank 𝕜 H) :

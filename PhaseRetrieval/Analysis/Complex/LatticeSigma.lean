@@ -330,8 +330,11 @@ private lemma norm_le_of_periodic {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
 /-- `S` is a modified Weierstrass σ-function of the lattice `Γ`: an entire function with simple
 zeros exactly at the points of `Γ` whose modulus, weighted by `exp (-π |z|² / (2 s))` with `s` the
 covolume of `Γ`, is `Γ`-periodic. -/
+@[nolint unusedArguments]
 def is_modified_sigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ]
     (S : ℂ → ℂ) : Prop :=
+  -- The lattice assumption is unused in the body: it ensures that the covolume of `Γ` is
+  -- meaningful.
   Differentiable ℂ S ∧ (∀ z, S z = 0 ↔ z ∈ Γ) ∧ (∀ γ ∈ Γ, analyticOrderAt S γ = 1) ∧
     ∀ γ ∈ Γ, ∀ z, ‖S (z + γ)‖ * Real.exp (-π / (2 * ZLattice.covolume Γ) * ‖z + γ‖ ^ 2) =
       ‖S z‖ * Real.exp (-π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2)
