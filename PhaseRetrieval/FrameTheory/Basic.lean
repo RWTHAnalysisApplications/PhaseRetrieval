@@ -113,9 +113,9 @@ theorem is_lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator {A : ℝ} {�
     ← Real.sqrt_mul hA.pos.le]
   exact Real.sqrt_le_sqrt ((hA.le f).trans_eq (norm_analysisOperator_sq_eq_tsum hΦ f).symm)
 
--- Note: We explicitly need to state the summability of the frame coefficients
---       in the definition of an upper frame bound, because Lean doesnt automatically
---       infer it from the inequality.
+-- Note: The summability of the frame coefficients is part of the definition, because `∑'` is
+--       zero for families that are not summable, so the inequality alone would also hold when
+--       the sum diverges.
 /-- `B` is an upper frame bound for a family of vectors. -/
 def is_upper_frame_bound (B : ℝ) (Φ : I → H) : Prop :=
   0 < B ∧

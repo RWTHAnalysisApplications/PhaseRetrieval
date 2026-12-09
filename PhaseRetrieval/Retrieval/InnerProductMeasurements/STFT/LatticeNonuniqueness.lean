@@ -7,10 +7,11 @@ import PhaseRetrieval.LinearAlgebra.ZLattice.ParallelLines
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.STFT.Basic
 
 /-!
-# Lattice sampling never yields STFT phase retrieval
+# Lattice sampling with a single window never yields STFT phase retrieval
 
-For every window `g ∈ L²(ℝ)`, spectrogram samples on a shifted lattice in the time-frequency
-plane do not determine all square-integrable signals up to a global phase. The counterexamples
+For every single window `g ∈ L²(ℝ)`, spectrogram samples on a shifted lattice in the
+time-frequency plane do not determine all square-integrable signals up to a global phase; with
+several windows, lattice sampling can suffice. The counterexamples
 are first built for samples on equally spaced horizontal lines, from the reflected window and
 its translate; a chirp then transfers them to an arbitrary shifted lattice, which lies on sheared
 lines of this kind.

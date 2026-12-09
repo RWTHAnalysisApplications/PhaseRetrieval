@@ -59,8 +59,8 @@ theorem dense_setOf_linearIndependent
   intro i
   simpa only [Function.comp_apply, Equiv.symm_apply_apply] using h_dist (Fintype.equivFin I i)
 
-/-- Finite subsets of linearly independent families are dense when their cardinality does
-not exceed the dimension of the space. -/
+/-- For a finite set `S` of indices with at most as many elements as the dimension of the
+space, the families that are linearly independent on `S` are dense. -/
 theorem dense_setOf_linearIndependent_restrict [FiniteDimensional 𝕜 H]
     (S : Finset I) (hS : S.card ≤ Module.finrank 𝕜 H) :
     Dense {Φ : I → H | LinearIndependent 𝕜 (fun n : S ↦ Φ n)} := by
@@ -78,7 +78,8 @@ theorem dense_setOf_linearIndependent_restrict [FiniteDimensional 𝕜 H]
   intro w hw
   simpa [e] using hw
 
-/-- Finite subsets of linearly independent families are open. -/
+/-- For a finite set `S` of indices, the families that are linearly independent on `S` form an
+open set. -/
 theorem isOpen_setOf_linearIndependent_restrict (S : Finset I) :
     IsOpen {Φ : I → H | LinearIndependent 𝕜 (fun n : S ↦ Φ n)} :=
   (isOpen_setOfPred_linearIndependent (ι := S)).preimage
