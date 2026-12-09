@@ -13,6 +13,9 @@ The scope `QuasiNormedSelfAdjoint` equips `selfAdjoint Z` with the restriction o
 ambient norm and its quasi-seminorm laws.
 -/
 
+-- *To do:* Remove this file and its containing folder once the corresponding BanLat PRs are merged
+-- and PhaseRetrieval updates its BanLat dependency.
+
 namespace QuasiNormedSelfAdjoint
 
 variable {Z : Type*} [AddCommGroup Z] [StarAddMonoid Z] [Norm Z]

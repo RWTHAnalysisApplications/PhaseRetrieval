@@ -8,6 +8,7 @@ import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
 import PhaseRetrieval.Analysis.QuasiNormed.SelfAdjoint
 import PhaseRetrieval.Examples.MultiWindowSTFT.FourWindow
 import PhaseRetrieval.Examples.MultiWindowSTFT.ThreeWindow
+import PhaseRetrieval.Examples.VectorLattices.Ellp
 import PhaseRetrieval.FrameTheory.Basic
 import PhaseRetrieval.FrameTheory.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
@@ -18,6 +19,7 @@ import PhaseRetrieval.LinearAlgebra.ZLattice.Rectangular
 import PhaseRetrieval.MeasureTheory.Density
 import PhaseRetrieval.MeasureTheory.LpSeminorm
 import PhaseRetrieval.Retrieval.Core.Basic
+import PhaseRetrieval.Retrieval.Core.OrthogonalReduction
 import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import PhaseRetrieval.Retrieval.Core.Stability
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic

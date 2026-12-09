@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen, Jesús Illescas-Fiorito
 -/
 import PhaseRetrieval.Retrieval.Core.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.RCLike.Lemmas
 import BanLat.QuasiNormed.Topology
 
@@ -44,11 +45,11 @@ noncomputable def phaseDistance [IsQuasiSeminorm E] (f g : E) : ℝ :=
 
 end QuasiSeminorm
 
-/-- For every pair `f g : E`, a scalar of norm one realizes the infimum defining
+/-- For every pair `f g : E`, a scalar of modulus one realizes the infimum defining
 `phaseDistance (𝕜 := 𝕜) f g`. -/
 class IsPhaseDistanceAttained (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E] : Prop where
-  /-- A scalar `α` of norm one minimizes `‖f - α • g‖` for the given vectors `f` and `g`. -/
+  /-- A scalar `α` of modulus one minimizes `‖f - α • g‖` for the given vectors `f` and `g`. -/
   exists_eq_norm_sub_smul (f g : E) :
     ∃ α : 𝕜, ‖α‖ = 1 ∧ phaseDistance (𝕜 := 𝕜) f g = ‖f - α • g‖
 
@@ -225,8 +226,8 @@ theorem phaseDistance_comm [NormSMulClass 𝕜 E] (f g : E) :
         rw [smul_sub, smul_inv_smul₀ hα0, IsQuasiSeminorm.norm_sub_rev]
   exact le_antisymm (hle f g) (hle g f)
 
-/-- Phase distance between scalar multiples of one vector is bounded by the difference
-of the scalar norms times the vector norm. -/
+/-- Phase distance between scalar multiples of one vector is bounded by the absolute difference
+of the scalar moduli times the vector norm. -/
 theorem phaseDistance_smul_le [NormSMulClass 𝕜 E] (a b : 𝕜) (u : E) :
     inf_{‖ω : 𝕜‖ = 1} ‖a • u - ω • (b • u)‖ ≤ |‖a‖ - ‖b‖| * ‖u‖ := by
   have hab : ∃ τ : 𝕜, ‖τ‖ = 1 ∧ ‖a - τ * b‖ = |‖a‖ - ‖b‖| := by
@@ -255,15 +256,15 @@ section LinearMap
 variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E]
 variable {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Norm F] [IsQuasiSeminorm F]
 
-/-- A linear map `T` with `a * ‖x‖ ≤ ‖T x‖` and `a ≥ 0` shrinks phase distance by at most the
+/-- A linear map `T` with `a * ‖x‖ ≤ ‖T x‖` and `a > 0` shrinks phase distance by at most the
 factor `a`. -/
-theorem mul_phaseDistance_le_phaseDistance_map {T : E →ₗ[𝕜] F} {a : ℝ} (ha : 0 ≤ a)
+theorem mul_phaseDistance_le_phaseDistance_map {T : E →ₗ[𝕜] F} {a : ℝ} (ha : 0 < a)
     (hT : ∀ x : E, a * ‖x‖ ≤ ‖T x‖) (f g : E) :
     a * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ := by
   refine le_csInf ⟨_, 1, norm_one, rfl⟩ ?_
   rintro d ⟨α, hα, rfl⟩
   rw [← map_smul, ← map_sub]
-  exact (mul_le_mul_of_nonneg_left (phaseDistance_le_norm_sub_smul f g hα) ha).trans (hT _)
+  exact (mul_le_mul_of_nonneg_left (phaseDistance_le_norm_sub_smul f g hα) ha.le).trans (hT _)
 
 /-- A linear map `T` with `‖T x‖ ≤ b * ‖x‖` and `b > 0` enlarges phase distance by at most the
 factor `b`. -/
@@ -276,6 +277,26 @@ theorem phaseDistance_map_le_mul {T : E →ₗ[𝕜] F} {b : ℝ} (hb : 0 < b)
   rw [div_le_iff₀' hb]
   exact (phaseDistance_le_norm_sub_smul _ _ hα).trans
     (by rw [← map_smul, ← map_sub]; exact hT _)
+
+/-- A linear map `T` with `a * ‖x‖ ≤ ‖T x‖ ≤ b * ‖x‖` and `a, b > 0` satisfies the same
+two-sided bounds for phase distance. -/
+theorem mul_phaseDistance_le_phaseDistance_map_le_mul {T : E →ₗ[𝕜] F} {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
+    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (f g : E) :
+    a * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ∧
+      inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
+  exact ⟨mul_phaseDistance_le_phaseDistance_map ha hTa f g,
+    phaseDistance_map_le_mul hb hTb f g⟩
+
+/-- A linear map `T` with `‖T x‖ = ‖x‖` preserves phase distance. -/
+theorem phaseDistance_map_eq_of_norm_map {T : E →ₗ[𝕜] F}
+    (hT : ∀ x : E, ‖T x‖ = ‖x‖) (f g : E) :
+    inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ = inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
+  have hTa (x : E) : 1 * ‖x‖ ≤ ‖T x‖ := by simpa only [one_mul] using (hT x).ge
+  have hTb (x : E) : ‖T x‖ ≤ 1 * ‖x‖ := by simpa only [one_mul] using (hT x).le
+  simpa only [one_mul] using
+    le_antisymm (phaseDistance_map_le_mul zero_lt_one hTb f g)
+      (mul_phaseDistance_le_phaseDistance_map zero_lt_one hTa f g)
 
 end LinearMap
 
@@ -402,5 +423,28 @@ theorem continuous_phaseDistance :
         (continuous_norm : Continuous (fun x : E ↦ ‖x‖)))
 
 end Normed
+
+section InnerProduct
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+
+/-- For orthogonal vectors `f`, `g`, every scalar `ω` of modulus one satisfies
+`‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
+theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : inner 𝕜 f g = 0)
+    {ω : 𝕜} (hω : ‖ω‖ = 1) : ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
+  rw [← Real.sqrt_sq (norm_nonneg (f - ω • g))]
+  simp only [norm_sub_sq (𝕜 := 𝕜), inner_smul_right, hfg, mul_zero,
+    map_zero, sub_zero, norm_smul, hω, one_mul]
+
+/-- The phase distance between orthogonal vectors in a real or complex inner product space
+is `Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
+theorem phaseDistance_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : inner 𝕜 f g = 0) :
+    min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
+  apply IsLeast.csInf_eq
+  exact ⟨⟨1, norm_one,
+    (norm_sub_smul_eq_sqrt_of_inner_eq_zero hfg (ω := 1) norm_one).symm⟩,
+    fun d ⟨ω, hω, hd⟩ ↦ (hd.trans (norm_sub_smul_eq_sqrt_of_inner_eq_zero hfg hω)).ge⟩
+
+end InnerProduct
 
 end PhaseRetrieval

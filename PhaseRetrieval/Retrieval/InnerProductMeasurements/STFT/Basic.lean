@@ -12,7 +12,6 @@ import PhaseRetrieval.TimeFrequency.STFT.L2
 Sampling the spectrogram `|V_g f|` on a set `S` of the time-frequency plane is phase retrieval
 with the Gabor system `(π(z) g)_{z ∈ S}` in `L²`. We define this family, so that the existing
 notion `does_PR` applies, and characterize it by equality of spectrogram samples.
-notion `does_PR` applies, and characterize it by equality of spectrogram samples.
 -/
 
 open MeasureTheory
@@ -64,15 +63,6 @@ theorem does_PR_multiGaborSystem_iff_norm_stft {ι : Type*}
     rw [norm_inner_symm, multiGaborSystem, ← stft_eq_inner]
   simp only [does_PR_iff_pointwise, key, Prod.forall, Subtype.forall]
 
-private lemma phase_equivalent_linearIsometryEquiv_iff
-    (e : (V →₂[volume] ℂ) ≃ₗᵢ[ℂ] (V →₂[volume] ℂ)) {f h : V →₂[volume] ℂ} :
-    phase_equivalent (𝕜 := ℂ) (e f) (e h) ↔ phase_equivalent (𝕜 := ℂ) f h := by
-  constructor
-  · rintro ⟨α, hα, heq⟩
-    exact ⟨α, hα, e.injective (by rw [heq, map_smul])⟩
-  · rintro ⟨α, hα, rfl⟩
-    exact ⟨α, hα, map_smul e α h⟩
-
 /-- Phase retrieval with a Gabor system is invariant under shears: multiplying the window by the
 chirp `c` and shearing the sampling set by `(x, ω) ↦ (x, ω - c x)` gives equivalent problems. -/
 theorem does_PR_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂[volume] ℂ)
@@ -86,12 +76,13 @@ theorem does_PR_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂[volume] ℂ)
   simp only [does_PR_gaborSystem_iff_norm_stft, Set.forall_mem_image]
   constructor
   · intro H f h hfh
-    rw [← phase_equivalent_linearIsometryEquiv_iff (chirpₗᵢ c)]
-    exact H _ _ fun z hz ↦ by rw [key, key]; exact hfh hz
+    rw [← phase_equivalent_map_iff (chirpₗᵢ c).toLinearEquiv.toLinearMap
+      (chirpₗᵢ c).injective f h]
+    exact H ((chirpₗᵢ c) f) ((chirpₗᵢ c) h) fun z hz ↦ by rw [key, key]; exact hfh hz
   · intro H f h hfh
-    rw [← (chirpₗᵢ c).apply_symm_apply f, ← (chirpₗᵢ c).apply_symm_apply h,
-      phase_equivalent_linearIsometryEquiv_iff]
-    refine H _ _ fun z hz ↦ ?_
+    refine (phase_equivalent_map_iff (chirpₗᵢ c).symm.toLinearEquiv.toLinearMap
+      (chirpₗᵢ c).symm.injective f h).mp
+      (H ((chirpₗᵢ c).symm f) ((chirpₗᵢ c).symm h) fun z hz ↦ ?_)
     rw [← key, ← key, LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]
     exact hfh z hz
 
