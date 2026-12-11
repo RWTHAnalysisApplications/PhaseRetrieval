@@ -426,11 +426,13 @@ end Normed
 
 section InnerProduct
 
+open scoped InnerProductSpace
+
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
 /-- For orthogonal vectors `f`, `g`, every scalar `ω` of modulus one satisfies
 `‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
-theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : inner 𝕜 f g = 0)
+theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : ⟪f, g⟫_𝕜 = 0)
     {ω : 𝕜} (hω : ‖ω‖ = 1) : ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg (f - ω • g))]
   simp only [norm_sub_sq (𝕜 := 𝕜), inner_smul_right, hfg, mul_zero,
@@ -438,7 +440,7 @@ theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : inner 𝕜 f g =
 
 /-- The phase distance between orthogonal vectors in a real or complex inner product space
 is `Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
-theorem phaseDistance_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : inner 𝕜 f g = 0) :
+theorem phaseDistance_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : ⟪f, g⟫_𝕜 = 0) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
   apply IsLeast.csInf_eq
   exact ⟨⟨1, norm_one,

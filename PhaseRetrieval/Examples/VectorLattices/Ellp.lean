@@ -3,9 +3,7 @@ Copyright (c) 2026 Jesús Illescas-Fiorito. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jesús Illescas-Fiorito
 -/
-import BanLat.Examples.Ellp.Sum
-import PhaseRetrieval.Retrieval.InnerProductMeasurements.Stability.Basic
-import PhaseRetrieval.Retrieval.VectorLattices.Real.DisjointVectors
+import PhaseRetrieval.Retrieval.InnerProductMeasurements.VectorLattice
 
 /-!
 # Failure of SPR in infinite-dimensional subspaces of ℓᵖ
@@ -13,8 +11,8 @@ import PhaseRetrieval.Retrieval.VectorLattices.Real.DisjointVectors
 For `1 ≤ p < ∞`, no infinite-dimensional linear subspace of real or complex `ℓᵖ`
 does Lipschitz stable phase retrieval (SPR) for coordinatewise modulus measurements.
 
-Countable families of measurement vectors also fail Lipschitz-SPR in every
-infinite-dimensional real or complex inner product space.
+An example transfers frame SPR to the analysis range in `ℓ²`, showing that countable
+real frames in infinite-dimensional inner product spaces cannot do Lipschitz-SPR.
 -/
 
 open scoped ENNReal lp
@@ -175,66 +173,37 @@ end PhaseRetrieval.VectorLattices.Real
 
 namespace PhaseRetrieval.InnerProductMeasurements
 
-variable {𝕜 H : Type*} [RCLike 𝕜]
-variable [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-private lemma exists_unit_annihilating_initial_measurements
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) (u : H) (N : ℕ) :
-    ∃ v : H, ‖v‖ = 1 ∧ inner 𝕜 u v = 0 ∧ ∀ n < N, inner 𝕜 (Φ n) v = 0 := by
-  let T : H →ₗ[𝕜] (𝕜 × (Fin N → 𝕜)) :=
-    (innerSL 𝕜 u).toLinearMap.prod
-      (LinearMap.pi fun i ↦ (innerSL 𝕜 (Φ i)).toLinearMap)
-  have hker : LinearMap.ker T ≠ ⊥ := fun h ↦
-    hH (FiniteDimensional.of_injective T (LinearMap.ker_eq_bot.mp h))
-  obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp hker
-  have hzero : T ((‖v‖⁻¹ : 𝕜) • v) = 0 := by
-    rw [map_smul, LinearMap.mem_ker.mp hv, smul_zero]
-  exact ⟨(‖v‖⁻¹ : 𝕜) • v, norm_smul_inv_norm hv0, congrArg Prod.fst hzero,
-    fun n hn ↦ congrFun (congrArg Prod.snd hzero) ⟨n, hn⟩⟩
+/-!
+Our next example illustrates how the bridge between frame measurements and vector lattice
+measurements in `Retrieval/InnerProductMeasurements/VectorLattice` transfers the failure
+of Lipschitz-SPR for lattice absolute-value measurements `M x = |x|` on
+infinite-dimensional subspaces of real `ℓ²` to countable real frames in infinite-dimensional
+inner product spaces.
+-/
 
-private lemma phaseDistance_add_sub_of_unit_orthogonal
-    {u v : H} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : inner 𝕜 u v = 0) :
-    PhaseRetrieval.phaseDistance (𝕜 := 𝕜) (u + v) (u - v) = 2 := by
-  have hfg : inner 𝕜 (u + v) (u - v) = 0 := by
-    simp [inner_add_left, inner_sub_right, inner_self_eq_norm_sq_to_K, hu, hv, huv,
-      inner_eq_zero_symm.mpr huv]
-  rw [PhaseRetrieval.phaseDistance_eq_sqrt_of_inner_eq_zero hfg]
-  norm_num [norm_add_sq (𝕜 := 𝕜) u v, norm_sub_sq (𝕜 := 𝕜) u v, hu, hv, huv]
-
-private lemma exists_unit_pair_with_close_measurements
-    (hH : ¬ FiniteDimensional 𝕜 H) {Φ : ℕ → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ u v : H, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ inner 𝕜 u v = 0 ∧
-      ‖magnitudeAnalysisOperator hΦ (u + v) - magnitudeAnalysisOperator hΦ (u - v)‖ < ε := by
-  obtain ⟨u, hu, _, _⟩ := exists_unit_annihilating_initial_measurements hH Φ 0 0
-  let T := analysisOperator hΦ
-  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp
-    (lp.hasSum_single (by norm_num : (2 : ENNReal) ≠ ∞) (T u)).tendsto_sum_nat
-    (ε / 2) (half_pos hε)
-  obtain ⟨v, hv, huv, hzero⟩ := exists_unit_annihilating_initial_measurements hH Φ u N
-  refine ⟨u, v, hu, hv, huv, ?_⟩
-  have htail : ‖T u - ∑ i ∈ Finset.range N, lp.single 2 i (T u i)‖ < ε / 2 := by
-    simpa only [dist_eq_norm, norm_sub_rev] using hN N le_rfl
-  have hoverlap := VectorLattices.Ellp.norm_inf_le_norm_sub_sum_single (T u) (T v) N hzero
-  have hmeasure : ‖magnitudeAnalysisOperator hΦ (u + v) -
-      magnitudeAnalysisOperator hΦ (u - v)‖ ≤ 2 * ‖lp.toNorm (T u) ⊓ lp.toNorm (T v)‖ := by
-    simpa only [magnitudeAnalysisOperator, map_add, map_sub] using
-      VectorLattices.Ellp.norm_toNorm_add_sub_toNorm_sub_le (T u) (T v)
-  linarith
-
-/-- In an infinite-dimensional real or complex inner product space, no countable
-family of measurement vectors does Lipschitz-SPR. -/
-theorem not_SPR_of_infiniteDimensional
-    (hH : ¬ FiniteDimensional 𝕜 H) (Φ : ℕ → H) :
-    ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ := by
-  rintro ⟨C, hΦ, hC, hstable⟩
-  obtain ⟨u, v, hu, hv, huv, hclose⟩ :=
-    exists_unit_pair_with_close_measurements hH hΦ C⁻¹ (inv_pos.mpr hC)
-  have hb := hstable (u + v) (u - v)
-  rw [phaseDistance_add_sub_of_unit_orthogonal hu hv huv] at hb
-  have hsmall : C * ‖magnitudeAnalysisOperator hΦ (u + v) -
-      magnitudeAnalysisOperator hΦ (u - v)‖ < 1 := by
-    simpa only [mul_inv_cancel₀ hC.ne'] using mul_lt_mul_of_pos_left hclose hC
-  linarith
+example (hH : ¬ FiniteDimensional ℝ H) {Φ : ℕ → H} {A B : ℝ}
+    (hΦ : is_frame_with_bounds (𝕜 := ℝ) A B Φ) :
+    ¬ does_lipschitz_SPR (𝕜 := ℝ) Φ := by
+  -- The analysis operator embeds the space into an infinite-dimensional subspace of ℓ².
+  let T := analysisOperator hΦ.upper_frame_bound.summable
+  have hT : Function.Injective T := by
+    refine (LinearMap.ker_eq_bot).mp ((LinearMap.ker_eq_bot').mpr fun f hf ↦ ?_)
+    have hb : Real.sqrt A * ‖f‖ ≤ ‖T f‖ :=
+      hΦ.lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator _ f
+    simpa [hf, mul_nonpos_iff, (Real.sqrt_pos.mpr hΦ.lower_frame_bound.pos).not_ge]
+      using hb
+  have hF : ¬ FiniteDimensional ℝ T.range := fun _ ↦
+    hH (FiniteDimensional.of_injective T.rangeRestrict
+      (T.injective_rangeRestrict_iff.mpr hT))
+  -- Frame SPR transfers to lattice SPR on the analysis range.
+  rintro ⟨C, hC⟩
+  have hRange := range_analysisOperator_does_lipschitz_SPR_with
+    hΦ.upper_frame_bound hC
+  -- The ℓᵖ obstruction at p = 2 rules out this lattice SPR.
+  refine VectorLattices.Real.not_does_lipschitz_SPR_ellp_of_not_finiteDimensional
+    (by norm_num) T.range hF ⟨C * Real.sqrt B, ?_⟩
+  simpa only [LinearMap.coe_range] using hRange
 
 end PhaseRetrieval.InnerProductMeasurements

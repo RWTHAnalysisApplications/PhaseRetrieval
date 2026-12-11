@@ -11,7 +11,8 @@ import PhaseRetrieval.Analysis.NormedSpace.EuclideanRenorming
 
 This file introduces pair replacements `(f, g) → (f₀, g₀)` that control phase distance,
 that is, satisfy `inf_{‖ω‖ = 1} ‖f - ω • g‖ ≤ A * inf_{‖ω‖ = 1} ‖f₀ - ω • g₀‖`, without
-increasing measurement discrepancy, that is, `‖M f₀ - M g₀‖ ≤ ‖M f - M g‖`.
+the increasing measurement discrepancy `‖M f - M g‖` , that is, satisfying that
+`‖M f₀ - M g₀‖ ≤ ‖M f - M g‖`.
 
 This allows stable phase retrieval (SPR) estimates to be tested on suitably separated pairs.
 
@@ -25,6 +26,8 @@ including Banach and quasi-Banach spaces, where almost-orthogonal pairs replace 
   which is `√2` for normed spaces.
 -/
 
+
+open scoped InnerProductSpace
 
 namespace PhaseRetrieval
 
@@ -40,13 +43,13 @@ variable [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 /-- Given `f, g ∈ H` and a unimodular scalar `ω` such that `⟪f, ω • g⟫` is real
 and nonnegative, the phase distance between `f` and `g` equals `‖f - ω • g‖`. -/
 private lemma phaseDistance_eq_norm_sub_of_aligned_phase (f g : H) (ω : 𝕜)
-    (hω : ‖ω‖ = 1) (hinner : inner 𝕜 f (ω • g) = (‖inner 𝕜 f g‖ : 𝕜)) :
+    (hω : ‖ω‖ = 1) (hinner : ⟪f, ω • g⟫_𝕜 = (‖⟪f, g⟫_𝕜‖ : 𝕜)) :
     min_{‖α : 𝕜‖ = 1} ‖f - α • g‖ = ‖f - ω • g‖ := by
   apply le_antisymm (phaseDistance_le_norm_sub_smul f g hω)
   obtain ⟨α, hα, hd⟩ := exists_phaseDistance_eq_norm_sub_smul (𝕜 := 𝕜) f g
-  have hre : RCLike.re (inner 𝕜 f (α • g)) ≤ ‖inner 𝕜 f g‖ := by
+  have hre : RCLike.re ⟪f, α • g⟫_𝕜 ≤ ‖⟪f, g⟫_𝕜‖ := by
     simpa only [inner_smul_right, norm_mul, hα, one_mul] using
-      RCLike.re_le_norm (inner 𝕜 f (α • g))
+      RCLike.re_le_norm ⟪f, α • g⟫_𝕜
   rw [hd, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)]
   simp only [norm_sub_sq (𝕜 := 𝕜), norm_smul, hω, hα, one_mul, hinner, RCLike.ofReal_re]
   linarith
@@ -55,9 +58,9 @@ private lemma phaseDistance_eq_norm_sub_of_aligned_phase (f g : H) (ω : 𝕜)
 exists `0 ≤ r ≤ 1 / 2` such that `f - r(f + g)` and `g - r(f + g)` are orthogonal
 and the phase distance between them equals `‖f - g‖`. -/
 private lemma exists_orthogonal_mixing_of_inner_im_eq_zero (f g : H)
-    (hfg : ‖f - g‖ ≤ ‖f + g‖) (him : RCLike.im (inner 𝕜 f g) = 0) :
+    (hfg : ‖f - g‖ ≤ ‖f + g‖) (him : RCLike.im ⟪f, g⟫_𝕜 = 0) :
     ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 / 2 ∧
-      inner 𝕜 (f - (r : 𝕜) • (f + g)) (g - (r : 𝕜) • (f + g)) = 0 ∧
+      ⟪f - (r : 𝕜) • (f + g), g - (r : 𝕜) • (f + g)⟫_𝕜 = 0 ∧
       min_{‖ω : 𝕜‖ = 1}
         ‖(f - (r : 𝕜) • (f + g)) - ω • (g - (r : 𝕜) • (f + g))‖ = ‖f - g‖ := by
   by_cases hs : f + g = 0
@@ -81,13 +84,13 @@ private lemma exists_orthogonal_mixing_of_inner_im_eq_zero (f g : H)
         ‖(f - (r : 𝕜) • (f + g)) - (g - (r : 𝕜) • (f + g))‖ := by
       simpa only [hadd, hsub, norm_smul, RCLike.norm_ofReal, abs_of_nonneg ht_nonneg] using
         div_mul_cancel₀ ‖f - g‖ hspos.ne'
-    have him_symm : RCLike.im (inner 𝕜 g f) = 0 := by
+    have him_symm : RCLike.im ⟪g, f⟫_𝕜 = 0 := by
       rw [inner_im_symm, him, neg_zero]
     have him_mix : RCLike.im
-        (inner 𝕜 (f - (r : 𝕜) • (f + g)) (g - (r : 𝕜) • (f + g))) = 0 := by
+        ⟪f - (r : 𝕜) • (f + g), g - (r : 𝕜) • (f + g)⟫_𝕜 = 0 := by
       simp [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
         inner_add_left, inner_add_right, RCLike.mul_im, him, him_symm]
-    have huv : inner 𝕜 (f - (r : 𝕜) • (f + g)) (g - (r : 𝕜) • (f + g)) = 0 := by
+    have huv : ⟪f - (r : 𝕜) • (f + g), g - (r : 𝕜) • (f + g)⟫_𝕜 = 0 := by
       apply RCLike.ext
       · simp only [map_zero]
         nlinarith [norm_add_sq (𝕜 := 𝕜) (f - (r : 𝕜) • (f + g))
@@ -105,12 +108,12 @@ and `ωg - r(f + ωg)` in their span are orthogonal and have the same phase dist
 the original pair. -/
 private lemma exists_orthogonal_mixing (f g : H) :
     ∃ ω : 𝕜, ‖ω‖ = 1 ∧ ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 / 2 ∧
-      inner 𝕜 (f - (r : 𝕜) • (f + ω • g)) (ω • g - (r : 𝕜) • (f + ω • g)) = 0 ∧
+      ⟪f - (r : 𝕜) • (f + ω • g), ω • g - (r : 𝕜) • (f + ω • g)⟫_𝕜 = 0 ∧
       min_{‖α : 𝕜‖ = 1}
         ‖(f - (r : 𝕜) • (f + ω • g)) - α • (ω • g - (r : 𝕜) • (f + ω • g))‖ =
         min_{‖α : 𝕜‖ = 1} ‖f - α • g‖ := by
-  obtain ⟨ω, hω, hinner⟩ := RCLike.exists_norm_eq_mul_self (inner 𝕜 f g)
-  have halign : inner 𝕜 f (ω • g) = (‖inner 𝕜 f g‖ : 𝕜) := by
+  obtain ⟨ω, hω, hinner⟩ := RCLike.exists_norm_eq_mul_self ⟪f, g⟫_𝕜
+  have halign : ⟪f, ω • g⟫_𝕜 = (‖⟪f, g⟫_𝕜‖ : 𝕜) := by
     rw [inner_smul_right, ← hinner]
   have hfg : ‖f - ω • g‖ ≤ ‖f + ω • g‖ := by
     rw [← phaseDistance_eq_norm_sub_of_aligned_phase f g ω hω halign]
@@ -136,7 +139,7 @@ theorem exists_orthogonal_pair
     {f g : H} (hf : f ∈ F) (hg : g ∈ F) :
     ∃ u ∈ Submodule.span 𝕜 ({f, g} : Set H),
       ∃ v ∈ Submodule.span 𝕜 ({f, g} : Set H),
-        inner 𝕜 u v = 0 ∧
+        ⟪u, v⟫_𝕜 = 0 ∧
         min_{‖ω : 𝕜‖ = 1} ‖u - ω • v‖ = min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
         ‖M u - M v‖ ≤ ‖M f - M g‖ := by
   obtain ⟨ω, hω, r, hr_nonneg, hr_le_half, huv, hd⟩ := exists_orthogonal_mixing (𝕜 := 𝕜) f g
@@ -158,7 +161,7 @@ product space can be tested over orthogonal pairs. -/
 theorem has_lipschitz_SPR_on_iff_orthogonal
     (C : ℝ) :
     has_lipschitz_SPR_on (𝕜 := 𝕜) M C (F : Set H) ↔
-      0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, inner 𝕜 f g = 0 →
+      0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, ⟪f, g⟫_𝕜 = 0 →
         min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ := by
   constructor
   · exact fun h ↦ ⟨h.1, fun f hf g hg _ ↦ h.2 f hf g hg⟩
@@ -194,7 +197,7 @@ between the `e u` and `e v` is at least `Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2)`.
 private lemma sqrt_norm_sq_add_le_phaseDistance_of_orthogonal
     (S : Submodule 𝕜 E) (e : S ≃ₗ[𝕜] H)
     (he : ∀ x : S, ‖(x : E)‖ ≤ ‖e x‖)
-    (u v : S) (huv : inner 𝕜 (e u) (e v) = 0) :
+    (u v : S) (huv : ⟪e u, e v⟫_𝕜 = 0) :
     Real.sqrt (‖(u : E)‖ ^ 2 + ‖(v : E)‖ ^ 2) ≤
       min_{‖ω : 𝕜‖ = 1} ‖e u - ω • e v‖ := by
   exact (Real.sqrt_le_sqrt (add_le_add
@@ -214,7 +217,7 @@ that preserve the phase distance between the images and do not increase the
 measurement discrepancy. -/
 private lemma exists_orthogonal_images
     (S : Submodule 𝕜 E) (hSF : S ≤ F) (e : S ≃ₗ[𝕜] H) (f g : S) :
-    ∃ u v : S, inner 𝕜 (e u) (e v) = 0 ∧
+    ∃ u v : S, ⟪e u, e v⟫_𝕜 = 0 ∧
       min_{‖ω : 𝕜‖ = 1} ‖e u - ω • e v‖ =
         min_{‖ω : 𝕜‖ = 1} ‖e f - ω • e g‖ ∧
       ‖M (u : E) - M (v : E)‖ ≤ ‖M (f : E) - M (g : E)‖ := by
@@ -240,7 +243,7 @@ theorem exists_orthogonal_pair_of_linearEquiv
     (he : ∀ x : Submodule.span 𝕜 ({f, g} : Set E),
       ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : E)‖) :
     ∃ u v : Submodule.span 𝕜 ({f, g} : Set E),
-      inner 𝕜 (e u) (e v) = 0 ∧
+      ⟪e u, e v⟫_𝕜 = 0 ∧
       inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
         D * inf_{‖ω : 𝕜‖ = 1} ‖(u : E) - ω • (v : E)‖ ∧
       (1 / D) * Real.sqrt (‖(u : E)‖ ^ 2 + ‖(v : E)‖ ^ 2) ≤
@@ -309,7 +312,7 @@ theorem exists_separated_pair_of_not_linearIndependent
 
 end QuasiNormed
 
-section Real
+section QuasiNormedReal
 
 /-!
 ### Recovery from almost-orthogonal pairs: real case
@@ -413,9 +416,9 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_real
   exact hd.trans_le ((horth u hu v hv hsep).trans
     (mul_le_mul_of_nonneg_left hM hC.le))
 
-end Real
+end QuasiNormedReal
 
-section Complex
+section QuasiNormedComplex
 
 /-!
 ### Recovery from almost-orthogonal pairs: complex case
@@ -430,57 +433,37 @@ variable (hM_phase : ∀ ω : ℂ, ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = 
       ‖M (f - (r : ℂ) • (f + g)) - M (g - (r : ℂ) • (f + g))‖ ≤ ‖M f - M g‖)
 
 include hM_phase hM_mix in
-private lemma exists_almost_orthogonal_pair_complex_of_linearIndependent
+/-- Under phase invariance and simultaneous mixing that does not increase measurement discrepancy,
+uniform Euclidean comparison with distortion `D` gives separated replacements in `F`
+with phase distance controlled by `D` and no greater measurement discrepancy. -/
+lemma exists_almost_orthogonal_pair_complex
     {D : ℝ} (hD : 1 ≤ D)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
       ∃ e : Submodule.span ℂ ({f, g} : Set E) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
         ∀ x : Submodule.span ℂ ({f, g} : Set E),
           ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : E)‖)
-    {f g : E} (hf : f ∈ F) (hg : g ∈ F)
-    (hfg : LinearIndependent ℂ ![f, g]) :
+    {f g : E} (hf : f ∈ F) (hg : g ∈ F) :
     ∃ u ∈ F, ∃ v ∈ F,
       inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤
         D * inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ∧
       (1 / D) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ∧
       ‖M u - M v‖ ≤ ‖M f - M g‖ := by
-  obtain ⟨e, he⟩ := hCompare f hf g hg hfg
-  obtain ⟨u, v, _, hd, hsep, hM⟩ :=
-    exists_orthogonal_pair_of_linearEquiv F M hM_phase hM_mix hf hg e D hD he
   have hspan : Submodule.span ℂ ({f, g} : Set E) ≤ F :=
     Submodule.span_le.mpr (Set.pair_subset_iff.mpr ⟨hf, hg⟩)
-  exact ⟨(u : E), hspan u.property, (v : E), hspan v.property, hd, hsep, hM⟩
+  by_cases hfg : LinearIndependent ℂ ![f, g]
+  · obtain ⟨e, he⟩ := hCompare f hf g hg hfg
+    obtain ⟨u, v, _, hd, hsep, hM⟩ :=
+      exists_orthogonal_pair_of_linearEquiv F M hM_phase hM_mix hf hg e D hD he
+    exact ⟨(u : E), hspan u.property, (v : E), hspan v.property, hd, hsep, hM⟩
+  · obtain ⟨u, hu, v, hv, hd, hsep, hM⟩ :=
+      exists_separated_pair_of_not_linearIndependent F M hM_phase hM_mix hD hf hg hfg
+    exact ⟨u, hspan hu, v, hspan hv, hd, hsep, hM⟩
 
-variable [Module ℝ R] [NormSMulClass ℝ R]
-variable (hM_smul : ∀ (c : ℂ) (f : E), M (c • f) = ‖c‖ • M f)
-
-include hM_smul in
-private lemma phaseDistance_le_of_not_linearIndependent
-    {C : ℝ} (hC : 0 < C) (hM_lower : ∀ f ∈ F, ‖f‖ ≤ C * ‖M f‖)
-    {f g : E} (hf : f ∈ F) (hg : g ∈ F) (hfg : ¬ LinearIndependent ℂ ![f, g]) :
-    inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ := by
-  let S := Submodule.span ℂ ({f, g} : Set E)
-  have hrank : Module.rank ℂ S ≤ 1 := by
-    apply (rank_submodule_le_one_iff' S).mpr
-    by_cases hg0 : g = 0
-    · exact ⟨f, Submodule.span_le.mpr (by simp [hg0, Set.pair_subset_iff])⟩
-    · obtain ⟨c, rfl⟩ : ∃ c : ℂ, c • g = f := by
-        simpa [linearIndependent_fin2, hg0] using hfg
-      exact ⟨g, Submodule.span_le.mpr
-        (Set.pair_subset_iff.mpr ⟨Submodule.smul_mem _ c (Submodule.mem_span_singleton_self g),
-          Submodule.mem_span_singleton_self g⟩)⟩
-  have hSF : S ≤ F := Submodule.span_le.mpr (Set.pair_subset_iff.mpr ⟨hf, hg⟩)
-  have h := has_lipschitz_SPR_on_of_rank_le_one_of_mul_norm_le M hM_smul
-    (one_div_pos.mpr hC) S (fun x hx ↦ by
-      simpa only [one_div, inv_mul_eq_div] using
-        (div_le_iff₀' hC).mpr (hM_lower x (hSF hx))) hrank
-  simpa only [one_div, inv_inv] using
-    h.2 f (Submodule.subset_span (by simp)) g (Submodule.subset_span (by simp))
-
-include hM_smul hM_mix in
-/-- For measurements that scale by scalar moduli, uniform Euclidean comparison with
-distortion `D` extends a Lipschitz-SPR estimate on separated pairs to the whole complex
-subspace, multiplying the recovery constant by `D`. -/
+include hM_phase hM_mix in
+/-- For phase-invariant measurements whose discrepancy does not increase under simultaneous mixing,
+uniform Euclidean comparison with distortion `D` extends Lipschitz-SPR from separated pairs
+to the whole complex subspace, multiplying the recovery constant by `D`. -/
 theorem has_lipschitz_SPR_on_of_almost_orthogonal_complex
     {D C : ℝ} (hD : 1 ≤ D) (hC : 0 < C)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
@@ -492,38 +475,22 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_complex
         inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
     has_lipschitz_SPR_on (𝕜 := ℂ) M (D * C) (F : Set E) := by
-  have hMzero : M 0 = 0 := by simpa only [zero_smul, norm_zero] using hM_smul 0 0
-  have hM_lower (f : E) (hf : f ∈ F) : ‖f‖ ≤ C * ‖M f‖ := by
-    simpa only [phaseDistance_zero_right, hMzero, sub_zero] using
-      horth f hf 0 F.zero_mem (by
-        rw [one_div, inv_mul_le_iff₀ (zero_lt_one.trans_le hD)]
-        simpa only [IsQuasiSeminorm.norm_zero, zero_pow two_ne_zero, add_zero,
-          Real.sqrt_sq_eq_abs, abs_of_nonneg (IsQuasiSeminorm.norm_nonneg f),
-          phaseDistance_zero_right] using
-          le_mul_of_one_le_left (IsQuasiSeminorm.norm_nonneg f) hD)
   refine ⟨mul_pos (zero_lt_one.trans_le hD) hC, fun f hf g hg ↦ ?_⟩
-  by_cases hi : LinearIndependent ℂ ![f, g]
-  · obtain ⟨u, hu, v, hv, hd, hsep, hM⟩ :=
-      exists_almost_orthogonal_pair_complex_of_linearIndependent F M
-        (fun ω hω f _ ↦ by rw [hM_smul, hω, one_smul]) hM_mix hD hCompare hf hg hi
-    exact hd.trans (by
-      simpa only [mul_assoc] using
-        mul_le_mul_of_nonneg_left
-          ((horth u hu v hv hsep).trans (mul_le_mul_of_nonneg_left hM hC.le))
-          (zero_le_one.trans hD))
-  · have h := phaseDistance_le_of_not_linearIndependent F M hM_smul hC hM_lower hf hg hi
-    exact h.trans (by
-      simpa only [mul_assoc] using
-        le_mul_of_one_le_left ((phaseDistance_nonneg f g).trans h) hD)
+  obtain ⟨u, hu, v, hv, hd, hsep, hM⟩ :=
+    exists_almost_orthogonal_pair_complex F M hM_phase hM_mix hD hCompare hf hg
+  rw [mul_assoc]
+  exact hd.trans (mul_le_mul_of_nonneg_left
+    ((horth u hu v hv hsep).trans (mul_le_mul_of_nonneg_left hM hC.le))
+    (zero_le_one.trans hD))
 
-end Complex
+end QuasiNormedComplex
 
 section Normed
 
 /-!
 ## Normed spaces
 
-Here we use `exists_euclidean_equiv_with_pointwise_norm_bounds` to equip the span of an
+Here we use `exists_euclidean_equiv_span_pair_of_linearIndependent` to equip the span of an
 independent pair with a Euclidean norm satisfying `‖x‖ ≤ ‖e x‖ ≤ √2 * ‖x‖`.
 
 ### Pair replacements
@@ -550,20 +517,9 @@ private lemma exists_separated_pair_of_linearIndependent
         (1 / Real.sqrt 2) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
           inf_{‖ω : 𝕜‖ = 1} ‖u - ω • v‖ ∧
         ‖M u - M v‖ ≤ ‖M f - M g‖ := by
-  let S := Submodule.span 𝕜 ({f, g} : Set E)
-  have hdim : Module.finrank 𝕜 S = 2 := by
-    change Module.finrank 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) = 2
-    rw [← Matrix.range_cons_cons_empty f g ![]]
-    exact finrank_span_eq_card hfg
-  let : FiniteDimensional 𝕜 S := FiniteDimensional.of_finrank_pos (by omega)
-  obtain ⟨e, he⟩ := exists_euclidean_equiv_with_pointwise_norm_bounds (𝕜 := 𝕜) hdim
-  have hbounds (x : S) : ‖(x : E)‖ ≤ ‖e x‖ ∧
-      ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖ := by
-    refine ⟨(he x).2, ?_⟩
-    exact (div_le_iff₀' (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))).mp
-      (by simpa only [one_div, inv_mul_eq_div, Submodule.norm_coe] using (he x).1)
+  obtain ⟨e, hbounds⟩ := exists_euclidean_equiv_span_pair_of_linearIndependent hfg
   obtain ⟨u, v, _, hdist, hsize, hM⟩ :=
-    exists_orthogonal_pair_of_linearEquiv F M hM_phase hM_mix hf hg e.toLinearEquiv
+    exists_orthogonal_pair_of_linearEquiv F M hM_phase hM_mix hf hg e
       (Real.sqrt 2) (by norm_num) hbounds
   exact ⟨(u : E), u.property, (v : E), v.property, hdist, hsize, hM⟩
 
@@ -622,15 +578,16 @@ section NormedComplex
 -/
 
 variable {E R : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-variable [AddCommGroup R] [Norm R] [Module ℝ R] [NormSMulClass ℝ R]
+variable [AddCommGroup R] [Norm R]
 variable (F : Submodule ℂ E) (M : E → R)
-variable (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
+variable (hM_phase : ∀ ω : ℂ, ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = M f)
+    (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - (r : ℂ) • (f + g)) - M (g - (r : ℂ) • (f + g))‖ ≤ ‖M f - M g‖)
-variable (hM_smul : ∀ (c : ℂ) (f : E), M (c • f) = ‖c‖ • M f)
 
-include hM_smul hM_mix in
-/-- A Lipschitz-SPR estimate on pairs separated by `(1 / √2) * √(‖u‖ ^ 2 + ‖v‖ ^ 2)`
-extends to the whole complex normed subspace with the recovery constant multiplied by `√2`. -/
+include hM_phase hM_mix in
+/-- For phase-invariant measurements whose discrepancy does not increase under simultaneous mixing,
+a Lipschitz-SPR estimate on pairs separated by `(1 / √2) * √(‖u‖ ^ 2 + ‖v‖ ^ 2)` extends
+to the whole complex normed subspace with the recovery constant multiplied by `√2`. -/
 theorem has_lipschitz_SPR_on_of_almost_orthogonal_normed_complex
     {C : ℝ} (hC : 0 < C)
     (horth : ∀ u ∈ F, ∀ v ∈ F,
@@ -638,19 +595,10 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_normed_complex
         inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
     has_lipschitz_SPR_on (𝕜 := ℂ) M (Real.sqrt 2 * C) (F : Set E) := by
-  apply has_lipschitz_SPR_on_of_almost_orthogonal_complex F M hM_mix hM_smul
+  apply has_lipschitz_SPR_on_of_almost_orthogonal_complex F M hM_phase hM_mix
     (by norm_num : (1 : ℝ) ≤ Real.sqrt 2) hC ?_ horth
   intro f _ g _ hfg
-  have hdim : Module.finrank ℂ (Submodule.span ℂ ({f, g} : Set E)) = 2 := by
-    rw [← Matrix.range_cons_cons_empty f g ![]]
-    exact finrank_span_eq_card hfg
-  let : FiniteDimensional ℂ (Submodule.span ℂ ({f, g} : Set E)) :=
-    FiniteDimensional.of_finrank_pos (by omega)
-  obtain ⟨e, he⟩ := exists_complex_euclidean_equiv_norm_bounds hdim
-  refine ⟨e.toLinearEquiv, fun x ↦ ⟨(he x).2, ?_⟩⟩
-  change ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖
-  exact (div_le_iff₀' (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))).mp
-    (by simpa only [one_div, inv_mul_eq_div, Submodule.norm_coe] using (he x).1)
+  exact exists_euclidean_equiv_span_pair_of_linearIndependent hfg
 
 end NormedComplex
 

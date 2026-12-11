@@ -132,7 +132,7 @@ theorem is_phase_retrievable_on_of_rank_le_one
 
 end OneDimensional
 
-section LinearMaps
+section PhaseEquivalence
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable [AddCommMonoid X] [Module 𝕜 X]
@@ -156,12 +156,12 @@ theorem phase_equivalent_map_iff (T : X →ₗ[𝕜] Y)
     exact ⟨α, hα, hT (hfg.trans (map_smul T α g).symm)⟩
   · exact phase_equivalent_map T
 
-end LinearMaps
+end PhaseEquivalence
 
 section Transfer
 
-variable {𝕜 : Type w} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
-variable {Z : Type*} [AddCommGroup Z] [Module 𝕜 Z]
+variable {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X] [Module 𝕜 X]
+variable {Z : Type*} [AddCommMonoid Z] [Module 𝕜 Z]
 
 /-- For an injective linear map `T`, the measurement `N ∘ T` does phase retrieval on `𝒞`
 exactly when `N` does phase retrieval on `T '' 𝒞`. -/

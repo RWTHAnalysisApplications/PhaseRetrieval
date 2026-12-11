@@ -21,7 +21,7 @@ import PhaseRetrieval.Retrieval.Core.Basic
 import PhaseRetrieval.Retrieval.Core.OrthogonalReduction
 import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import PhaseRetrieval.Retrieval.Core.Stability
-import PhaseRetrieval.Retrieval.Core.StabilityEquivalences
+import PhaseRetrieval.Retrieval.Core.HolderImpliesLipschitz
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Real

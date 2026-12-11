@@ -15,6 +15,8 @@ distortion at most `√2`, realized by a continuous linear equivalence to Euclid
 
 open Module Real
 
+open scoped InnerProductSpace
+
 namespace PhaseRetrieval
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -83,7 +85,7 @@ private lemma norm_comp_conjugate_diagonal_le_one
       _ ≤ 1 := by nlinarith [norm_nonneg f, norm_nonneg C₀]
   have hq₀ : R * ‖q 0‖ ≤ 1 := by
     calc
-      R * ‖q 0‖ = ‖inner 𝕜 q (((R : ℝ) : 𝕜) • e₁)‖ := by
+      R * ‖q 0‖ = ‖⟪q, ((R : ℝ) : 𝕜) • e₁⟫_𝕜‖ := by
         rw [inner_smul_right, norm_mul, RCLike.norm_ofReal, abs_of_pos hR_pos]
         simp only [e₁, EuclideanSpace.inner_single_right, one_mul, RCLike.norm_conj]
       _ = ‖f (C₀ (((R : ℝ) : 𝕜) • e₁))‖ := by
@@ -95,10 +97,10 @@ private lemma norm_comp_conjugate_diagonal_le_one
   have hD₀q := hdiag q hq hq₀
   calc
     ‖C₀ (D₀ x)‖ = ‖f (C₀ (D₀ x))‖ := by rw [hfy]; simp
-    _ = ‖inner 𝕜 q (D₀ x)‖ := by
+    _ = ‖⟪q, D₀ x⟫_𝕜‖ := by
       rw [InnerProductSpace.toDual_symm_apply]
       rfl
-    _ = ‖inner 𝕜 (D₀ q) x‖ := by
+    _ = ‖⟪D₀ q, x⟫_𝕜‖ := by
       congr 1
       simp [D₀, d, PiLp.inner_apply, Matrix.ofLp_toEuclideanCLM,
         Matrix.mulVec_diagonal, Fin.sum_univ_two, mul_comm]
@@ -365,6 +367,24 @@ theorem exists_euclidean_equiv_with_pointwise_norm_bounds
         (e.symm : EuclideanSpace 𝕜 (Fin 2) →L[𝕜] E).le_opNorm (e x)
       _ ≤ 1 * ‖e x‖ := mul_le_mul_of_nonneg_right hesymm (norm_nonneg _)
       _ = ‖e x‖ := one_mul _
+
+/-- The span of two linearly independent vectors admits a Euclidean equivalence
+satisfying `‖x‖ ≤ ‖e x‖ ≤ √2 * ‖x‖`. -/
+theorem exists_euclidean_equiv_span_pair_of_linearIndependent
+    {f g : E} (hfg : LinearIndependent 𝕜 ![f, g]) :
+    ∃ e : Submodule.span 𝕜 ({f, g} : Set E) ≃ₗ[𝕜] EuclideanSpace 𝕜 (Fin 2),
+      ∀ x : Submodule.span 𝕜 ({f, g} : Set E),
+        ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖ := by
+  have hdim : Module.finrank 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) = 2 := by
+    rw [← Matrix.range_cons_cons_empty f g ![]]
+    exact finrank_span_eq_card hfg
+  let : FiniteDimensional 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) :=
+    FiniteDimensional.of_finrank_pos (by omega)
+  obtain ⟨e, he⟩ := exists_euclidean_equiv_with_pointwise_norm_bounds hdim
+  refine ⟨e.toLinearEquiv, fun x ↦ ⟨(he x).2, ?_⟩⟩
+  change ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖
+  exact (div_le_iff₀' (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))).mp
+    (by simpa only [one_div, inv_mul_eq_div, Submodule.norm_coe] using (he x).1)
 
 /-- The normalized real form of the two-dimensional Euclidean renorming. -/
 theorem exists_real_euclidean_equiv_norm_bounds
