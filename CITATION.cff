@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it using the metadata below."
+type: software
+title: "PhaseRetrieval"
+abstract: "A Lean 4 library formalizing the mathematics of phase retrieval."
+authors:
+  - given-names: Steffen
+    family-names: Carstensen
+  - given-names: Jesús
+    family-names: Illescas-Fiorito
+repository-code: "https://github.com/steffencarstensen/PhaseRetrieval"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - Lean 4
+  - formalization
+  - phase retrieval
+  - frame theory
+  - time-frequency analysis
+  - vector lattices
