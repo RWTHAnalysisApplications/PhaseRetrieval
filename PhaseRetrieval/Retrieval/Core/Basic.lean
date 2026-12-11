@@ -132,10 +132,36 @@ theorem is_phase_retrievable_on_of_rank_le_one
 
 end OneDimensional
 
+section PhaseEquivalence
+
+variable {𝕜 : Type*} [RCLike 𝕜]
+variable [AddCommMonoid X] [Module 𝕜 X]
+variable [AddCommMonoid Y] [Module 𝕜 Y]
+
+/-- Being phase equivalent is preserved under linear maps. -/
+theorem phase_equivalent_map (T : X →ₗ[𝕜] Y) {f g : X}
+    (h : phase_equivalent (𝕜 := 𝕜) f g) :
+    phase_equivalent (𝕜 := 𝕜) (T f) (T g) := by
+  obtain ⟨α, hα, rfl⟩ := h
+  exact ⟨α, hα, map_smul T α g⟩
+
+/-- Two vectors are phase equivalent if and only if their images under
+an injective linear map are phase equivalent. -/
+theorem phase_equivalent_map_iff (T : X →ₗ[𝕜] Y)
+    (hT : Function.Injective T) (f g : X) :
+    phase_equivalent (𝕜 := 𝕜) (T f) (T g) ↔
+      phase_equivalent (𝕜 := 𝕜) f g := by
+  constructor
+  · rintro ⟨α, hα, hfg⟩
+    exact ⟨α, hα, hT (hfg.trans (map_smul T α g).symm)⟩
+  · exact phase_equivalent_map T
+
+end PhaseEquivalence
+
 section Transfer
 
-variable {𝕜 : Type w} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
-variable {Z : Type*} [AddCommGroup Z] [Module 𝕜 Z]
+variable {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X] [Module 𝕜 X]
+variable {Z : Type*} [AddCommMonoid Z] [Module 𝕜 Z]
 
 /-- For an injective linear map `T`, the measurement `N ∘ T` does phase retrieval on `𝒞`
 exactly when `N` does phase retrieval on `T '' 𝒞`. -/
@@ -144,11 +170,10 @@ theorem is_phase_retrievable_on_comp_iff {T : X →ₗ[𝕜] Z} (hT : Function.I
     is_phase_retrievable_on (𝕜 := 𝕜) (N ∘ T) 𝒞 ↔ is_phase_retrievable_on (𝕜 := 𝕜) N (T '' 𝒞) := by
   constructor
   · rintro h _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩ hfg
-    obtain ⟨α, hα, rfl⟩ := h hf hg hfg
-    exact ⟨α, hα, map_smul T α g⟩
+    exact phase_equivalent_map T (h hf hg hfg)
   · intro h f hf g hg hfg
-    obtain ⟨α, hα, hTfg⟩ := h ⟨f, hf, rfl⟩ ⟨g, hg, rfl⟩ hfg
-    exact ⟨α, hα, hT (by rwa [map_smul])⟩
+    exact (phase_equivalent_map_iff T hT f g).mp
+      (h ⟨f, hf, rfl⟩ ⟨g, hg, rfl⟩ hfg)
 
 /-- For an injective linear map `T`, the measurement `N ∘ T` does phase retrieval exactly when
 `N` does phase retrieval on the range of `T`. -/

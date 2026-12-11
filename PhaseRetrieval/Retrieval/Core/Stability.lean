@@ -17,8 +17,9 @@ This file defines the usual notions of stable phase retrieval (SPR) for a measur
 It establishes that:
 * SPR extends to closures for continuous measurement maps when the quasi-seminorms
 are continuous in their induced topologies; in normed spaces, continuity of `M` suffices.
-* In normed spaces, Lipschitz-SPR with constant `C` implies Hölder-SPR with
-constant `C ^ γ` for every `0 < γ ≤ 1`. If `‖M f‖ ≤ ‖f‖`, the same constant `C` can be used.
+* Lipschitz-SPR with constant `C` implies Hölder-SPR with constant `C ^ γ * K ^ (1 - γ)`
+for every `0 < γ ≤ 1`, where `K` is a quasi-triangle constant of the domain.
+In normed spaces, take `K = 1`; if `‖M f‖ ≤ ‖f‖`, the same constant `C` can be used.
 * A Lipschitz measurement map invariant under unimodular scalars has an upper
 phase-Lipschitz bound `‖M f - M g‖ ≤ C * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
 * SPR transfers along linear maps with lower and upper norm bounds, with explicitly rescaled
@@ -148,6 +149,25 @@ private lemma le_rpow_mul_rpow {d a b γ : ℝ} (hd : 0 ≤ d) (ha : d ≤ a)
       (Real.rpow_le_rpow hd hb (sub_nonneg.mpr hγ₁))
       (Real.rpow_nonneg hd _) (Real.rpow_nonneg (hd.trans ha) _)
 
+/-- Lipschitz-SPR with constant `C` implies Hölder-SPR with constant
+`C ^ γ * K ^ (1 - γ)` when the domain has quasi-triangle constant `K`. -/
+theorem has_holder_SPR_on_of_has_lipschitz_SPR_on_quasiSeminorm
+    [IsQuasiSeminorm R]
+    {M : E → R} {C K γ : ℝ} {s : Set E}
+    (hK : IsQuasiTriangleConstant E K)
+    (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
+    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    has_holder_SPR_on (𝕜 := 𝕜) M
+      (C ^ γ * K ^ (1 - γ)) γ s := by
+  refine ⟨mul_pos (Real.rpow_pos_of_pos h.1 _) (Real.rpow_pos_of_pos hK.pos _),
+    hγ, hγ₁, fun f hf g hg ↦ ?_⟩
+  simpa only [Real.mul_rpow h.1.le (IsQuasiSeminorm.norm_nonneg _),
+    Real.mul_rpow hK.nonneg
+      (add_nonneg (IsQuasiSeminorm.norm_nonneg _) (IsQuasiSeminorm.norm_nonneg _)),
+    mul_assoc, mul_comm, mul_left_comm] using
+    le_rpow_mul_rpow (phaseDistance_nonneg (𝕜 := 𝕜) f g) (h.2 f hf g hg)
+      ((phaseDistance_le_norm_sub (𝕜 := 𝕜) f g).trans (hK.norm_sub_le f g)) hγ.le hγ₁
+
 end QuasiSeminorm
 
 section QuasiNormDomain
@@ -192,10 +212,10 @@ theorem has_holder_SPR_on_of_has_lipschitz_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
     (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
     has_holder_SPR_on (𝕜 := 𝕜) M (C ^ γ) γ s := by
-  refine ⟨Real.rpow_pos_of_pos h.1 γ, hγ, hγ₁, fun f hf g hg ↦ ?_⟩
-  simpa only [Real.mul_rpow h.1.le (norm_nonneg _)] using
-    le_rpow_mul_rpow (phaseDistance_nonneg (𝕜 := 𝕜) f g) (h.2 f hf g hg)
-      ((phaseDistance_le_norm_sub (𝕜 := 𝕜) f g).trans (norm_sub_le f g)) hγ.le hγ₁
+  simpa only [Real.one_rpow, mul_one] using
+    has_holder_SPR_on_of_has_lipschitz_SPR_on_quasiSeminorm
+      (K := 1) ⟨le_rfl, fun f g ↦ by simpa only [one_mul] using norm_add_le f g⟩
+      hγ hγ₁ h
 
 /-- For a measurement map satisfying `‖M f‖ ≤ ‖f‖`, Lipschitz-SPR implies Hölder-SPR
 with the same constant for every exponent `0 < γ ≤ 1`. -/
@@ -217,20 +237,38 @@ section QuasiSeminormRank
 variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E]
 variable [AddCommGroup R] [Norm R]
 
-/-- A measurement map that scales by scalar norms and preserves norms gives Lipschitz-SPR
+/-- Let `F` be a subspace of dimension at most one in a real or complex quasi-seminormed space.
+A measurement map that scales by scalar moduli and satisfies `a * ‖f‖ ≤ ‖M f‖` on `F`
+for some `a > 0` does Lipschitz-SPR on `F` with constant `1 / a`. -/
+theorem has_lipschitz_SPR_on_of_rank_le_one_of_mul_norm_le
+    [NormSMulClass 𝕜 E] [Module ℝ R] [NormSMulClass ℝ R]
+    (M : E → R) (hM_smul : ∀ (c : 𝕜) (f : E), M (c • f) = ‖c‖ • M f)
+    {a : ℝ} (ha : 0 < a) (F : Submodule 𝕜 E)
+    (hM_lower : ∀ f ∈ F, a * ‖f‖ ≤ ‖M f‖) (hF : Module.rank 𝕜 F ≤ 1) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) M (1 / a) (F : Set E) := by
+  obtain ⟨u, huF, hu⟩ := (rank_submodule_le_one_iff F).mp hF
+  refine ⟨one_div_pos.mpr ha, fun f hf g hg ↦ ?_⟩
+  obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hu hf)
+  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hu hg)
+  calc
+    _ ≤ |‖b‖ - ‖c‖| * ‖u‖ := phaseDistance_smul_le b c u
+    _ ≤ |‖b‖ - ‖c‖| * (‖M u‖ / a) :=
+      mul_le_mul_of_nonneg_left ((le_div_iff₀' ha).mpr (hM_lower u huF)) (abs_nonneg _)
+    _ = _ := by
+      rw [hM_smul, hM_smul, ← sub_smul, norm_smul, Real.norm_eq_abs]
+      ring
+
+/-- A measurement map that scales by scalar moduli and preserves norms gives Lipschitz-SPR
 with constant one on every subspace of dimension at most one over `ℝ` or `ℂ`. -/
 theorem has_lipschitz_SPR_on_of_rank_le_one
     [NormSMulClass 𝕜 E] [Module ℝ R] [NormSMulClass ℝ R]
-    (M : E → R) (hM_smul : ∀ (a : 𝕜) (f : E), M (a • f) = ‖a‖ • M f)
+    (M : E → R) (hM_smul : ∀ (c : 𝕜) (f : E), M (c • f) = ‖c‖ • M f)
     (hM_norm : ∀ f : E, ‖M f‖ = ‖f‖)
     (F : Submodule 𝕜 E) (hF : Module.rank 𝕜 F ≤ 1) :
     has_lipschitz_SPR_on (𝕜 := 𝕜) M 1 (F : Set E) := by
-  obtain ⟨u, _, hu⟩ := (rank_submodule_le_one_iff F).mp hF
-  refine ⟨zero_lt_one, fun f hf g hg ↦ ?_⟩
-  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (hu hf)
-  obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hu hg)
-  simpa only [one_mul, hM_smul, ← sub_smul, norm_smul, Real.norm_eq_abs, hM_norm]
-    using phaseDistance_smul_le a b u
+  simpa only [div_one] using
+    has_lipschitz_SPR_on_of_rank_le_one_of_mul_norm_le M hM_smul zero_lt_one F
+      (fun f _ ↦ by rw [one_mul, hM_norm]) hF
 
 end QuasiSeminormRank
 
@@ -379,7 +417,7 @@ theorem has_lipschitz_SPR_on_comp {T : E →ₗ[𝕜] F} {N : F → R} {a C : �
     has_lipschitz_SPR_on (𝕜 := 𝕜) (N ∘ T) (C / a) s := by
   refine ⟨div_pos h.1 ha, fun f hf g hg ↦ ?_⟩
   rw [div_mul_eq_mul_div, le_div_iff₀' ha]
-  exact (mul_phaseDistance_le_phaseDistance_map ha.le hT f g).trans
+  exact (mul_phaseDistance_le_phaseDistance_map ha hT f g).trans
     (h.2 _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩)
 
 /-- If `‖T x‖ ≤ b * ‖x‖` with `b > 0` and `N ∘ T` does `C`-Lipschitz-SPR on `s`, then `N` does
@@ -394,6 +432,38 @@ theorem has_lipschitz_SPR_on_image {T : E →ₗ[𝕜] F} {N : F → R} {b C : �
     _ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := phaseDistance_map_le_mul hb hT f g
     _ ≤ b * (C * ‖N (T f) - N (T g)‖) := mul_le_mul_of_nonneg_left (h.2 f hf g hg) hb.le
     _ = C * b * ‖N (T f) - N (T g)‖ := by ring
+
+/-- Two-sided positive norm bounds make existence of a Lipschitz-SPR constant
+equivalent on a signal set and its image. -/
+theorem exists_has_lipschitz_SPR_on_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b)
+    (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
+    (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
+    (M : F → R) (s : Set E) :
+    (∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) (M ∘ T) C s) ↔
+      ∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) M C (T '' s) := by
+  exact ⟨fun ⟨C, h⟩ ↦ ⟨_, has_lipschitz_SPR_on_image (T := T) hb hT_upper h⟩,
+    fun ⟨C, h⟩ ↦ ⟨_, has_lipschitz_SPR_on_comp (T := T) ha hT_lower h⟩⟩
+
+/-- Two-sided positive norm bounds identify existence of Lipschitz-SPR through a
+linear map with existence of Lipschitz-SPR on its range. -/
+theorem exists_has_lipschitz_SPR_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b)
+    (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
+    (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
+    (M : F → R) :
+    (∃ C : ℝ, has_lipschitz_SPR (𝕜 := 𝕜) (M ∘ T) C) ↔
+      ∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) M C (LinearMap.range T : Set F) := by
+  simpa only [has_lipschitz_SPR_on_univ_iff, Set.image_univ, LinearMap.coe_range] using
+    exists_has_lipschitz_SPR_on_comp_iff T ha hb hT_lower hT_upper M Set.univ
+
+/-- Norm-preserving linear maps preserve Lipschitz-SPR with the same constant. -/
+theorem has_lipschitz_SPR_on_comp_iff_of_norm_map (T : E →ₗ[𝕜] F)
+    (hT : ∀ f : E, ‖T f‖ = ‖f‖) (M : F → R) (C : ℝ) (s : Set E) :
+    has_lipschitz_SPR_on (𝕜 := 𝕜) (M ∘ T) C s ↔
+      has_lipschitz_SPR_on (𝕜 := 𝕜) M C (T '' s) := by
+  simp only [has_lipschitz_SPR_on, Set.forall_mem_image,
+    phaseDistance_map_eq_of_norm_map hT, Function.comp_apply]
 
 /-- If `a * ‖x‖ ≤ ‖T x‖ ≤ b * ‖x‖` with `a, b > 0` and `N` does `(C, γ)`-Hölder-SPR on `T '' s`,
 then `N ∘ T` does `(C * b ^ (1 - γ) / a, γ)`-Hölder-SPR on `s`. -/
@@ -410,7 +480,7 @@ theorem has_holder_SPR_on_comp [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F
       (add_nonneg (IsQuasiSeminorm.norm_nonneg _) (IsQuasiSeminorm.norm_nonneg _))
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀' ha]
   calc
-    _ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ := mul_phaseDistance_le_phaseDistance_map ha.le hTa f g
+    _ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ := mul_phaseDistance_le_phaseDistance_map ha hTa f g
     _ ≤ C * ‖N (T f) - N (T g)‖ ^ γ * (‖T f‖ + ‖T g‖) ^ (1 - γ) :=
       h.2.2.2 _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩
     _ ≤ C * ‖N (T f) - N (T g)‖ ^ γ * (b ^ (1 - γ) * (‖f‖ + ‖g‖) ^ (1 - γ)) :=
@@ -444,6 +514,50 @@ theorem has_holder_SPR_on_image [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : 
       gcongr
       exact mul_nonneg h.1.le (Real.rpow_nonneg (IsQuasiSeminorm.norm_nonneg _) _)
     _ = _ := by ring
+
+variable [IsQuasiSeminorm R]
+
+/-- Two-sided positive norm bounds make existence of a Hölder-SPR constant
+equivalent on a signal set and its image, with the same exponent. -/
+theorem exists_has_holder_SPR_on_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b)
+    (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
+    (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
+    (M : F → R) (γ : ℝ) (s : Set E) :
+    (∃ C : ℝ, has_holder_SPR_on (𝕜 := 𝕜) (M ∘ T) C γ s) ↔
+      ∃ C : ℝ, has_holder_SPR_on (𝕜 := 𝕜) M C γ (T '' s) := by
+  exact ⟨fun ⟨C, h⟩ ↦ ⟨_, has_holder_SPR_on_image (T := T) ha hb hT_lower hT_upper h⟩,
+    fun ⟨C, h⟩ ↦ ⟨_, has_holder_SPR_on_comp (T := T) ha hb hT_lower hT_upper h⟩⟩
+
+/-- Two-sided positive norm bounds identify existence of Hölder-SPR through a
+linear map with existence of Hölder-SPR on its range, with the same exponent. -/
+theorem exists_has_holder_SPR_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b)
+    (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
+    (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
+    (M : F → R) (γ : ℝ) :
+    (∃ C : ℝ, has_holder_SPR (𝕜 := 𝕜) (M ∘ T) C γ) ↔
+      ∃ C : ℝ,
+        has_holder_SPR_on (𝕜 := 𝕜) M C γ (LinearMap.range T : Set F) := by
+  simpa only [has_holder_SPR_on_univ_iff, Set.image_univ, LinearMap.coe_range] using
+    exists_has_holder_SPR_on_comp_iff T ha hb hT_lower hT_upper M γ Set.univ
+
+/-- Norm-preserving linear maps preserve Hölder-SPR with the same constant and exponent. -/
+theorem has_holder_SPR_on_comp_iff_of_norm_map (T : E →ₗ[𝕜] F)
+    (hT : ∀ f : E, ‖T f‖ = ‖f‖)
+    (M : F → R) (C γ : ℝ) (s : Set E) :
+    has_holder_SPR_on (𝕜 := 𝕜) (M ∘ T) C γ s ↔
+      has_holder_SPR_on (𝕜 := 𝕜) M C γ (T '' s) := by
+  have hT_lower : ∀ f : E, 1 * ‖f‖ ≤ ‖T f‖ :=
+    fun f ↦ le_of_eq ((one_mul _).trans (hT f).symm)
+  have hT_upper : ∀ f : E, ‖T f‖ ≤ 1 * ‖f‖ :=
+    fun f ↦ le_of_eq ((hT f).trans (one_mul _).symm)
+  exact ⟨fun h ↦ by
+    simpa only [mul_one, Real.one_rpow, div_one] using
+      has_holder_SPR_on_image (T := T) zero_lt_one zero_lt_one hT_lower hT_upper h,
+    fun h ↦ by
+      simpa only [Real.one_rpow, mul_one, div_one] using
+        has_holder_SPR_on_comp (T := T) zero_lt_one zero_lt_one hT_lower hT_upper h⟩
 
 end QuasiSeminormTransfer
 

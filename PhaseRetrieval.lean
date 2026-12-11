@@ -5,8 +5,10 @@ import PhaseRetrieval.Analysis.Complex.UniquenessSets
 import PhaseRetrieval.Analysis.Complex.Wronskian
 import PhaseRetrieval.Analysis.Fourier.LpSpace
 import PhaseRetrieval.Analysis.InnerProductSpace.PiL2
+import PhaseRetrieval.Analysis.NormedSpace.EuclideanRenorming
 import PhaseRetrieval.Analysis.QuasiNormed.SelfAdjoint
 import PhaseRetrieval.Examples.FourWindowSTFT
+import PhaseRetrieval.Examples.VectorLattices.Ellp
 import PhaseRetrieval.FrameTheory.Basic
 import PhaseRetrieval.FrameTheory.FiniteDimensional
 import PhaseRetrieval.Geometry.Euclidean.Trilateration
@@ -17,8 +19,10 @@ import PhaseRetrieval.LinearAlgebra.ZLattice.Rectangular
 import PhaseRetrieval.MeasureTheory.Density
 import PhaseRetrieval.MeasureTheory.LpSeminorm
 import PhaseRetrieval.Retrieval.Core.Basic
+import PhaseRetrieval.Retrieval.Core.OrthogonalReduction
 import PhaseRetrieval.Retrieval.Core.PhaseDistance
 import PhaseRetrieval.Retrieval.Core.Stability
+import PhaseRetrieval.Retrieval.Core.HolderImpliesLipschitz
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Basic
 import PhaseRetrieval.Retrieval.InnerProductMeasurements.ComplementProperty.Real
