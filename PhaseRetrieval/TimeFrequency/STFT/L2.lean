@@ -11,9 +11,10 @@ import PhaseRetrieval.TimeFrequency.STFT.Basic
 # The short-time Fourier transform on `L²`
 
 Time-frequency shifts act on `L²` as linear isometries, and the short-time Fourier transform
-is the inner product `V_g f (z) = ⟪π(z) g, f⟫`. For a square-integrable window, it defines a bounded
-linear operator `L²(V) → L²(V × V)` with `‖V_g f‖₂ = ‖f‖₂ ‖g‖₂`. A nonzero window gives an
-injective transform.
+is the inner product `V_g f z = ⟪π(z) g, f⟫`, where `π(z)` is the time-frequency shift by `z` and
+the inner product is conjugate-linear in its first argument. For a square-integrable window, it
+defines a bounded linear operator `L²(V) → L²(V × V)` with `‖V_g f‖₂ = ‖f‖₂ ‖g‖₂`. A nonzero
+window gives an injective transform.
 -/
 
 open MeasureTheory

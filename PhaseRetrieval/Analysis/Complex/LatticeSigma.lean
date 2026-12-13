@@ -515,8 +515,9 @@ private lemma exists_local_lower_bound {Γ : Submodule ℤ ℂ} [DiscreteTopolog
           exact min_le_left _ _
       _ ≤ Q z := by rw [mul_one]; exact (hball z hz).le
 
-/-- Away from `Γ`, a modified σ-function of `Γ` is at least of size
-`dist (z, Γ) · exp (π |z|² / (2 s))`. -/
+/-- A modified σ-function `S` of `Γ` satisfies
+`c * min 1 (dist z Γ) * exp (π |z|² / (2 s)) ≤ |S z|` for some `c > 0` and all `z`, where `s` is
+the covolume of `Γ`. -/
 theorem le_norm_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
     {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) :
     ∃ c > 0, ∀ z, c * min 1 (Metric.infDist z Γ) *

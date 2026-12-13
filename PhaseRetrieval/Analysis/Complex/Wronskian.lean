@@ -9,9 +9,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 # The Wronskian of entire functions
 
 The Wronskian of two functions `F, G : ℂ → ℂ` is `F G' - F' G`. Two entire functions with
-vanishing Wronskian are proportional: near a point where `F` does not vanish, the quotient
-`G / F` has vanishing derivative, and the identity theorem extends the proportionality to the
-whole plane.
+vanishing Wronskian are proportional.
 -/
 
 namespace PhaseRetrieval

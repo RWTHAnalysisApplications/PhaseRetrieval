@@ -30,7 +30,7 @@ def is_lower_frame_bound (A : ℝ) (Φ : I → H) : Prop :=
   ∀ f : H,
     A * ‖f‖ ^ 2 ≤ ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2
 
-/-- The lower bound of a frame is positive. -/
+/-- A lower frame bound is positive. -/
 theorem is_lower_frame_bound.pos {A : ℝ} {Φ : I → H}
     (hΦ : is_lower_frame_bound (𝕜 := 𝕜) A Φ) :
     0 < A :=
@@ -68,8 +68,8 @@ theorem has_lower_frame_bound.topologicalClosure_span_eq_top [CompleteSpace H]
 /-- A specified lower frame bound witnesses that the family has a lower frame bound. -/
 theorem is_lower_frame_bound.has_lower_frame_bound {B : ℝ} {Φ : I → H}
     (hΦ : is_lower_frame_bound (𝕜 := 𝕜) B Φ) :
-    has_lower_frame_bound (𝕜 := 𝕜) Φ := by
-  exact ⟨B, hΦ⟩
+    has_lower_frame_bound (𝕜 := 𝕜) Φ :=
+  ⟨B, hΦ⟩
 
 /-- Every vector has square-summable analysis coefficients. -/
 def has_square_summable_coefficients (Φ : I → H) : Prop :=
@@ -123,7 +123,7 @@ def is_upper_frame_bound (B : ℝ) (Φ : I → H) : Prop :=
   ∀ f : H,
     ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 ≤ B * ‖f‖ ^ 2
 
-/-- The upper bound of a frame is positive. -/
+/-- An upper frame bound is positive. -/
 theorem is_upper_frame_bound.pos {B : ℝ} {Φ : I → H}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
     0 < B :=
@@ -156,8 +156,8 @@ def has_upper_frame_bound (Φ : I → H) : Prop :=
 /-- A specified upper frame bound witnesses that the family has an upper frame bound. -/
 theorem is_upper_frame_bound.has_upper_frame_bound {B : ℝ} {Φ : I → H}
     (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
-    has_upper_frame_bound (𝕜 := 𝕜) Φ := by
-  exact ⟨B, hΦ⟩
+    has_upper_frame_bound (𝕜 := 𝕜) Φ :=
+  ⟨B, hΦ⟩
 
 /-- A family with an upper frame bound has square-summable analysis coefficients. -/
 theorem has_upper_frame_bound.summable {Φ : I → H}
@@ -166,7 +166,7 @@ theorem has_upper_frame_bound.summable {Φ : I → H}
   obtain ⟨B, hB⟩ := hΦ
   exact hB.2.1
 
-/-- A family of vectors satisfies the frame inequalities with bounds `A` and `B`. -/
+/-- A family of vectors satisfies the frame inequalities with bounds `A` and `B`, where `A ≤ B`. -/
 def is_frame_with_bounds (A B : ℝ) (Φ : I → H) : Prop :=
   A ≤ B ∧
   is_lower_frame_bound (𝕜 := 𝕜) A Φ ∧
@@ -217,8 +217,8 @@ theorem is_frame.has_upper_frame_bound {Φ : I → H}
 /-- The vectors of a frame densely span the Hilbert space. -/
 theorem is_frame.topologicalClosure_span_eq_top [CompleteSpace H] {Φ : I → H}
     (hΦ : is_frame (𝕜 := 𝕜) Φ) :
-    Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ := by
-  exact hΦ.has_lower_frame_bound.topologicalClosure_span_eq_top
+    Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ :=
+  hΦ.has_lower_frame_bound.topologicalClosure_span_eq_top
 
 /-- A family is a tight frame if it has equal lower and upper frame bounds. -/
 def is_tight_frame (Φ : I → H) : Prop :=

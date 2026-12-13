@@ -9,10 +9,9 @@ import PhaseRetrieval.TimeFrequency.STFT.Gaussian
 # The first two Hermite windows
 
 The windows `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t` on the real line. The window `h₀`
-is the `L²`-normalized Gaussian; `h₁` has `L²`-norm `√π`, so it is `√π` times the
-`L²`-normalized first Hermite function. With this normalization, the short-time Fourier
-transforms with windows `h₀` and `h₁` correspond to a function in the Fock space `F²_π` and its
-translation-invariant derivative.
+is the `L²`-normalized Gaussian, while `h₁` is not normalized. With this choice, the short-time
+Fourier transforms with windows `h₀` and `h₁` correspond to a function in the Fock space `F²_π`
+and its translation-invariant derivative.
 -/
 
 open MeasureTheory
@@ -24,7 +23,7 @@ namespace PhaseRetrieval
 noncomputable def hermite₀ (t : ℝ) : ℂ :=
   (((2 : ℝ) ^ (1 / 4 : ℝ) : ℝ) : ℂ) * gaussian t
 
-/-- The first Hermite window `h₁ t = 2π t h₀ t`. -/
+/-- The first Hermite window `h₁ t = 2π t h₀ t`, which is not `L²`-normalized. -/
 noncomputable def hermite₁ (t : ℝ) : ℂ :=
   2 * π * t * hermite₀ t
 
@@ -94,7 +93,7 @@ noncomputable def hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) : ℝ →�
   p 0 • (memLp_hermite₀ 2).toLp hermite₀ + p 1 • (memLp_hermite₁ 2).toLp hermite₁
 
 /-- The short-time Fourier transform with window `λ h₀ + μ h₁` is
-`conj(λ) V_{h₀} f + conj(μ) V_{h₁} f`: it is conjugate-linear in the window, so only the
+`conj λ * V_{h₀} f + conj μ * V_{h₁} f`: it is conjugate-linear in the window, so only the
 coefficients are conjugated. -/
 theorem stft_hermiteCombination (p : EuclideanSpace ℂ (Fin 2)) (f : ℝ →₂[volume] ℂ)
     (w : ℝ × ℝ) :

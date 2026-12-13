@@ -23,7 +23,6 @@ variable [InnerProductSpace ℝ H]
 variable [CompleteSpace H]
 variable {I : Type*}
 
-
 -- Note: This Lemma also works for the complex case. It is only restricted to the real case,
 --       since it is only needed for the real case.
 omit [CompleteSpace H] in

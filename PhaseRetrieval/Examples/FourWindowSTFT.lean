@@ -116,7 +116,7 @@ private lemma phase_equivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ}
   refine ⟨c⁻¹, by rw [norm_inv, hc₁, inv_one], ?_⟩
   rw [hhf, smul_smul, inv_mul_cancel₀ hc₀, one_smul]
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every sampling set `S ⊆ ℝ²` whose points `x - i ω` form a set of uniqueness
 for `F²_{2π}`. -/
 theorem does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
@@ -130,7 +130,7 @@ theorem does_PR_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
   refine phase_equivalent_of_bargmann_eq_mul hS fun z hz ↦ ?_
   simpa using exists_bargmann_eq_mul hP fun i ↦ hfh i _ hz
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every sampling set `S ⊆ ℝ²` of lower density greater than `2`, where `ℝ²` is
 identified with `ℂ`. -/
 theorem does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
@@ -146,7 +146,7 @@ theorem does_PR_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
   rw [hset, lowerDensity_image_conj, mul_div_cancel_right₀ _ Real.pi_ne_zero]
   simpa using hS
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on every shifted lattice of covolume at most `1 / 2`. -/
 theorem does_PR_multiGaborSystem_hermiteCombination_zlattice {ι : Type*}
     {P : ι → EuclideanSpace ℂ (Fin 2)} (hP : does_PR (𝕜 := ℂ) P)
@@ -195,7 +195,7 @@ private lemma setOf_mem_union_reflection (S : Set (ℝ × ℝ)) :
   ext z
   simp [or_comm]
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on every `S ⊆ ℝ²` whose union with its reflection
 `(x, ω) ↦ (x, -ω)` forms, as points `x - i ω`, a set of uniqueness for `F²_{2π}`. -/
 theorem does_PR_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
@@ -229,7 +229,7 @@ theorem does_PR_on_multiGaborSystem_hermiteCombination_of_is_uniqueness_set
   · rw [← Complex.conj_conj z, deriv_bargmann_conj_of_im_eq_zero hf,
       deriv_bargmann_conj_of_im_eq_zero hh, h₁, map_mul]
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on every `S ⊆ ℝ²` whose union with its reflection
 `(x, ω) ↦ (x, -ω)` has lower density greater than `2`, where `ℝ²` is identified with `ℂ`. -/
 theorem does_PR_on_multiGaborSystem_hermiteCombination_of_lt_lowerDensity
@@ -289,7 +289,7 @@ private lemma is_uniqueness_set_image_shifted_rectangular {a b : ℝ} (ha : 0 < 
   rw [hcov, show π / (2 * π) = 1 / 2 by field_simp]
   linarith
 
-/-- If the vectors `p i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
+/-- If the vectors `P i = (λᵢ, μᵢ) ∈ ℂ²` do phase retrieval, then the windows `λᵢ h₀ + μᵢ h₁` do
 phase retrieval on real-valued signals on the shifted lattice `(0, b / 4) + aℤ × bℤ` if
 `a b ≤ 1`. -/
 theorem does_PR_on_multiGaborSystem_hermiteCombination_shifted_rectangular

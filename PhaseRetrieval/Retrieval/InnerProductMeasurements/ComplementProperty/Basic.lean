@@ -26,7 +26,6 @@ variable [InnerProductSpace 𝕜 H]
 variable [CompleteSpace H]
 variable {I : Type*}
 
-
 /-- A family has the complement property if every subset or its complement densely spans the
 space. -/
 def has_complement_property (Φ : I → H) : Prop :=

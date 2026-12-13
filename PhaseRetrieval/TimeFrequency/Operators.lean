@@ -45,12 +45,12 @@ noncomputable def chirp (c : ℝ) (f : V → ℂ) : V → ℂ :=
 /-! ### Algebraic rules -/
 
 omit [InnerProductSpace ℝ V] in
-/-- Helper theorem for unpacking time-shifts. -/
+/-- The time shift `T_x f` at `t` is `f (t - x)`. -/
 @[simp] theorem timeShift_apply (x : V) (f : V → ℂ) (t : V) :
     timeShift x f t = f (t - x) :=
   rfl
 
-/-- Helper theorem for unpacking modulations. -/
+/-- The modulation `M_ω f` at `t` is `exp (2πi ⟪t, ω⟫) * f t`. -/
 @[simp] theorem modulation_apply (ω : V) (f : V → ℂ) (t : V) :
     modulation ω f t = 𝐞 ⟪t, ω⟫_ℝ • f t :=
   rfl
@@ -118,7 +118,7 @@ theorem norm_timeFrequencyShift_apply (z : V × V) (f : V → ℂ) (t : V) :
 /-! ### Reflection and chirps -/
 
 omit [InnerProductSpace ℝ V] in
-/-- Helper theorem for unpacking reflections. -/
+/-- The reflection of `f` at `t` is `f (-t)`. -/
 @[simp] theorem reflection_apply (f : V → ℂ) (t : V) :
     reflection f t = f (-t) :=
   rfl
@@ -129,7 +129,7 @@ omit [InnerProductSpace ℝ V] in
   funext fun t ↦ by simp
 
 omit [InnerProductSpace ℝ V] in
-/-- Helper theorem for unpacking chirp multiplications. -/
+/-- Chirp multiplication with parameter `c` multiplies `f t` by `exp (πi c ‖t‖²)`. -/
 @[simp] theorem chirp_apply (c : ℝ) (f : V → ℂ) (t : V) :
     chirp c f t = 𝐞 (c * ‖t‖ ^ 2 / 2) • f t :=
   rfl
@@ -160,8 +160,8 @@ omit [InnerProductSpace ℝ V] in
 omit [InnerProductSpace ℝ V] in
 /-- Chirp multiplication does not change the pointwise modulus. -/
 theorem norm_chirp_apply (c : ℝ) (f : V → ℂ) (t : V) :
-    ‖chirp c f t‖ = ‖f t‖ :=
-  by simp
+    ‖chirp c f t‖ = ‖f t‖ := by
+  simp
 
 /-! ### Integrability and `Lᵖ`-norms -/
 
@@ -254,20 +254,11 @@ theorem integral_timeShift (x : V) (f : V → ℂ) :
 
 /-- The Fourier transform turns translation into modulation. -/
 theorem fourier_timeShift (x : V) (f : V → ℂ) :
-    𝓕 (timeShift x f) = modulation (-x) (𝓕 f) :=
-  funext fun w ↦ by
-    simp only [Real.fourier_eq, modulation_apply, timeShift_apply]
-    calc ∫ v, 𝐞 (-⟪v, w⟫_ℝ) • f (v - x)
-        = ∫ v, 𝐞 (-⟪v - x + x, w⟫_ℝ) • f (v - x) := by simp
-      _ = ∫ v, 𝐞 (-⟪v + x, w⟫_ℝ) • f v :=
-        integral_sub_right_eq_self (fun v ↦ 𝐞 (-⟪v + x, w⟫_ℝ) • f v) x
-      _ = 𝐞 ⟪w, -x⟫_ℝ • ∫ v, 𝐞 (-⟪v, w⟫_ℝ) • f v := by
-        simp only [Circle.smul_def, smul_eq_mul, ← integral_const_mul]
-        refine integral_congr_ae <| Filter.Eventually.of_forall fun v ↦ ?_
-        dsimp only
-        rw [inner_add_left, neg_add, AddChar.map_add_eq_mul, inner_neg_right, real_inner_comm x w]
-        push_cast
-        ring
+    𝓕 (timeShift x f) = modulation (-x) (𝓕 f) := by
+  have h := VectorFourier.fourierIntegral_comp_add_right 𝐞 volume (innerₗ V) f (-x)
+  funext w
+  simpa [timeShift, modulation, sub_eq_add_neg, real_inner_comm, Real.fourier_eq,
+    VectorFourier.fourierIntegral, Function.comp_def] using congrFun h w
 
 /-- The Fourier transform turns modulation into translation. -/
 theorem fourier_modulation (ω : V) (f : V → ℂ) :

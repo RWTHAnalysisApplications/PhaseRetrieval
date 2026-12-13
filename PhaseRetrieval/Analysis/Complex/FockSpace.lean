@@ -16,7 +16,8 @@ import Mathlib.Analysis.Complex.Liouville
 The Fock space `F²_α` consists of the entire functions that are square integrable against the
 Gaussian measure `(α / π) exp (-α |z|²) dz` on `ℂ`. Point evaluations are bounded,
 `|F z| ≤ ‖F‖ exp (α |z|² / 2)`, so `F²_α` lies in the class of entire functions of Gaussian growth
-`α`, and every set of lower density greater than `α / π` is a set of uniqueness for `F²_α`.
+`α`, and every set of lower density greater than `α / π` is a set of uniqueness for `F²_α`, as is
+every shifted lattice of covolume at most `π / α`.
 The polyanalytic Fock space `𝒫ⁿ_α` consists of the square integrable polyanalytic functions of
 order `n`, and `𝒫¹_α = F²_α`.
 -/
@@ -26,7 +27,8 @@ open scoped ENNReal ComplexConjugate Pointwise
 
 namespace PhaseRetrieval
 
-/-- The Gaussian measure `(α / π) exp (-α |z|²) dz` on `ℂ`. -/
+/-- The Gaussian measure `(α / π) exp (-α |z|²) dz` on `ℂ`. It is intended for `α > 0`; for
+`α ≤ 0` it is the zero measure. -/
 noncomputable def fockMeasure (α : ℝ) : Measure ℂ :=
   volume.withDensity fun z ↦ ENNReal.ofReal (α / π * Real.exp (-α * ‖z‖ ^ 2))
 
@@ -118,7 +120,8 @@ private lemma fockWeight_mul_norm_sq (α : ℝ) (z w : ℂ) :
     Complex.conj_im, Complex.add_re, Complex.add_im]
   ring
 
-/-- The weighted translation `F ↦ F (· + z) exp (-α z̄ · - α |z|² / 2)` preserves the Fock norm. -/
+/-- The weighted translation `F ↦ F (· + z) exp (-α * conj z * · - α |z|² / 2)` preserves the
+Fock norm. -/
 private lemma lintegral_enorm_sq_shift {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (hF : Differentiable ℂ F)
     (z : ℂ) :
     ∫⁻ w, ‖F (w + z) * Complex.exp (-(α * conj z * w) - ((α / 2 * ‖z‖ ^ 2 : ℝ) : ℂ))‖ₑ ^ 2
@@ -367,7 +370,7 @@ noncomputable def polyanalyticFockSpace (n : ℕ) (α : ℝ) : Submodule ℂ (�
 theorem polyanalyticFockSpace_one (α : ℝ) : polyanalyticFockSpace 1 α = fockSpace α :=
   Submodule.ext fun _ ↦ and_congr_left' is_polyanalytic_one_iff
 
-/-- Raising the order or the weight enlarges the polyanalytic Fock space. -/
+/-- Raising the order `n` or the parameter `α` enlarges the polyanalytic Fock space. -/
 theorem polyanalyticFockSpace_mono {n m : ℕ} {α β : ℝ} (hnm : n ≤ m) (hα : 0 < α)
     (hαβ : α ≤ β) : polyanalyticFockSpace n α ≤ polyanalyticFockSpace m β := by
   have hβ : 0 < β := hα.trans_le hαβ

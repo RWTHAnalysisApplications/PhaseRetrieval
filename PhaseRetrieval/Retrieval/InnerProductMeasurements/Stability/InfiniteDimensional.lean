@@ -195,8 +195,7 @@ private lemma tendsto_growth_times_negative_rpow
 private lemma discrete_estimates_force_zero
     (G : ℕ → ℝ) (hG_mono : Monotone G)
     (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
-    {a R γ S D : ℝ} (ha : 0 < a) (_hR : 0 < R) (hγ : 1 < γ)
-    (_hS : 0 ≤ S) (hD : 0 ≤ D)
+    {a R γ S D : ℝ} (ha : 0 < a) (hγ : 1 < γ) (hD : 0 ≤ D)
     (hest : ∀ m,
       D ≤ (1 + G m * a) * (G (m + 1) ^ (-γ) * R * S)) :
     D = 0 := by
@@ -212,8 +211,7 @@ private lemma discrete_estimates_force_zero
   exact le_antisymm (ge_of_tendsto' hlim hest') hD
 
 private lemma exists_index_with_adjacent_bounds
-    (G : ℕ → ℝ) (_hG_mono : Monotone G)
-    (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
+    (G : ℕ → ℝ) (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
     {N : ℕ} {x : ℝ} (hNx : G N < x) :
     ∃ m ≥ N, G m < x ∧ x ≤ G (m + 1) := by
   obtain ⟨n, hnN, hxn⟩ :=
@@ -256,7 +254,7 @@ private lemma holder_bound_of_discrete_estimates
   by_cases hd0 : d = 0
   · subst d
     have hD0 : D = 0 :=
-      discrete_estimates_force_zero G hG_mono hG_tendsto ha hR hγ hS hD
+      discrete_estimates_force_zero G hG_mono hG_tendsto ha hγ hD
         (by simpa using hest)
     rw [hD0]
     positivity
@@ -312,7 +310,7 @@ private lemma holder_bound_of_discrete_estimates
       _ = C * S ^ (1 / γ) * d ^ ((γ - 1) / γ) := by rw [hx_mul, mul_assoc]
   · have hNx : G N < x := lt_of_not_ge hxN
     obtain ⟨m, hmN, hGm, hxnext⟩ :=
-      exists_index_with_adjacent_bounds G hG_mono hG_tendsto hNx
+      exists_index_with_adjacent_bounds G hG_tendsto hNx
     have hGm_nonneg : 0 ≤ G m :=
       zero_le_one.trans (hGN.trans (hG_mono hmN))
     have hnext_pos : 0 < G (m + 1) := hx_pos.trans_le hxnext

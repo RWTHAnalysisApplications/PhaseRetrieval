@@ -9,8 +9,9 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 # The Gaussian window
 
-We define the Gaussian window `φ t = exp (-π ‖t‖²)`. In finite dimensions, we state integrability
-of the Gaussian and an explicit formula for its short-time Fourier transform with window `φ`.
+We define the Gaussian window `φ t = exp (-π ‖t‖²)`. In finite dimensions, we show that it lies
+in every `Lᵖ` space and give an explicit formula for its short-time Fourier transform with
+window `φ`.
 -/
 
 open MeasureTheory

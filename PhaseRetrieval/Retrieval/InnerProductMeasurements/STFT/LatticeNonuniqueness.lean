@@ -111,14 +111,9 @@ theorem not_does_PR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
     exact false_of_window_eq_zero H
   have hh : reflectionₗᵢ g ≠ 0 := by
     rwa [← norm_ne_zero_iff, LinearIsometry.norm_map, norm_ne_zero_iff]
-  have hmod (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) :
-      𝓥 g (timeFrequencyShiftₗᵢ (0, ω₀) F) z = 𝓥 g F (z.1, z.2 - ω₀) := by
-    rw [stft_timeFrequencyShiftₗᵢ, show z - ((0 : ℝ), ω₀) = (z.1, z.2 - ω₀) from
-      Prod.ext (sub_zero _) rfl]
-    simp
   refine not_phase_equivalent_add_sub hh hs.ne' ω₀ (H _ _ fun z hz ↦ ?_)
   obtain ⟨k, hk⟩ := hS z hz
-  rw [hmod, hmod, hk, add_sub_cancel_left]
+  rw [stft_timeFrequencyShiftₗᵢ_zero, stft_timeFrequencyShiftₗᵢ_zero, hk, add_sub_cancel_left]
   exact norm_stft_add_eq_norm_stft_sub g hs.ne' z.1 k
 
 /-- Spectrogram samples on a shifted lattice never determine square-integrable signals up to a

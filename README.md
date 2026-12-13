@@ -40,6 +40,19 @@ arbitrary measurement map `M : E → R` between real or complex quasi-seminormed
 The three settings are instances of this framework, so general facts (stability implies
 uniqueness, passage to closures, transfer along linear maps) are proved once.
 
+Two reductions are proved for measurements that ignore global phases, `M (ω • f) = M f` for
+`‖ω‖ = 1`, and whose discrepancy `‖M f - M g‖` does not increase when the pair `(f, g)` is
+replaced by `(f - r • (f + g), g - r • (f + g))` with `0 ≤ r ≤ 1 / 2`. The magnitude measurements
+of a family of vectors and the modulus in a vector lattice with a solid norm are of this kind.
+
+| Result | Lean name |
+|---|---|
+| Orthogonal reduction: on a subspace of an inner product space, `C`-Lipschitz stability holds as soon as it holds for orthogonal pairs | `has_lipschitz_SPR_on_iff_orthogonal` |
+| On a subspace of a normed space, it is enough to test pairs with phase distance at least `(1 / √2) * √(‖u‖² + ‖v‖²)`; the constant is kept over `ℝ` and multiplied by `√2` over `ℂ` | `has_lipschitz_SPR_on_of_almost_orthogonal_normed_real`, `has_lipschitz_SPR_on_of_almost_orthogonal_normed_complex` |
+| On a subspace of a normed space, `(C, γ)`-Hölder stability implies Lipschitz stability with constant `√2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)` | `has_lipschitz_SPR_on_of_has_holder_SPR_on_normed` |
+| On a subspace of a real quasi-normed space, Hölder stability with a fixed exponent is equivalent to Lipschitz stability | `exists_has_holder_SPR_on_iff_exists_has_lipschitz_SPR_on_quasiNormed_real` |
+| Every two-dimensional real or complex normed space is isomorphic to Euclidean space with distortion at most `√2` | `exists_euclidean_equiv_with_pointwise_norm_bounds` |
+
 Phase retrieval is itself an instance of a more general notion: `is_retrievable r M` says that
 `M x = M y` implies `x ≈ y` for an arbitrary equivalence relation `r : Setoid X`, and
 `is_phase_retrievable` is the case `r = phaseSetoid 𝕜 X`. The library proves nothing at this
@@ -57,6 +70,8 @@ if the magnitudes `‖⟪f, Φ n⟫‖` determine `f` up to a global phase.
 | Over `ℝ`, full-spark families with at least `2 d - 1` vectors do phase retrieval, and such families contain an open dense set of frames doing phase retrieval | `does_PR_of_is_full_spark`, `exists_isOpen_dense_is_frame_and_does_PR` |
 | Four vectors in `ℂ²` do phase retrieval under a non-collinearity condition | `does_PR_of_not_collinear` |
 | Over `ℝ`, the `σ`-strong complement property gives Lipschitz stability with constant `(√σ)⁻¹` | `does_lipschitz_SPR_with_of_has_sigma_strong_complement_property` |
+| `C`-Lipschitz stability can be tested on orthogonal pairs `f`, `g`, whose phase distance is `√(‖f‖² + ‖g‖²)` | `does_lipschitz_SPR_with_iff_orthogonal` |
+| Hölder-stable phase retrieval is equivalent to Lipschitz-stable phase retrieval, on the whole space and on every subspace | `does_holder_SPR_iff_does_lipschitz_SPR`, `does_holder_SPR_on_iff_does_lipschitz_SPR_on` |
 | In an infinite-dimensional Hilbert space, no family of vectors does Hölder-stable phase retrieval, and in particular none does Lipschitz-stable phase retrieval | `not_does_holder_SPR_of_not_finiteDimensional`, `not_does_lipschitz_SPR_of_not_finiteDimensional` |
 | Hölder stability holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces | `holder_stability_on_approximable_vectors` |
 
@@ -69,9 +84,16 @@ determines `f` up to a global phase.
 |---|---|
 | A real subspace does phase retrieval iff it contains no pair of nonzero disjoint vectors | `does_PR_iff_abs_inf_abs_ne_zero` |
 | A real subspace does `C`-Lipschitz stable phase retrieval iff `1 / C ≤ ‖\|u\| ⊓ \|v\|‖` for all unit vectors `u`, `v` in it | `does_lipschitz_SPR_with_iff_uniform_inf_abs_bound` |
+| On a subspace of a real normed vector lattice, `C`-Lipschitz stability can be tested on pairs with phase distance at least `(1 / √2) * √(‖f‖² + ‖g‖²)`, and in `L²(μ)` on orthogonal pairs | `Real.does_lipschitz_SPR_with_iff_almost_orthogonal`, `Real.does_lipschitz_SPR_with_iff_orthogonal` |
+| On a subspace of a real quasi-normed vector lattice, Hölder stability is equivalent to Lipschitz stability | `Real.does_holder_SPR_iff_does_lipschitz_SPR` |
+| For `1 ≤ p < ∞`, no infinite-dimensional subspace of real or complex `ℓᵖ(ℕ)` does Lipschitz-stable phase retrieval for the coordinatewise modulus | `Real.not_does_lipschitz_SPR_ellp_of_not_finiteDimensional`, `Ellp.not_exists_has_lipschitz_SPR_on_toNorm_of_not_finiteDimensional` |
 | A complex subspace doing phase retrieval contains no pair of nonzero disjoint vectors | `modulus_inf_modulus_ne_zero_of_does_PR` |
 | A complex subspace closed under conjugation does phase retrieval iff its dimension is at most one | `does_PR_iff_rank_le_one_of_star_mem` |
+| On a subspace of a uniformly complete complex normed vector lattice whose norm is solid on the self-adjoint part, Hölder stability is equivalent to Lipschitz stability | `Complex.does_holder_SPR_iff_does_lipschitz_SPR` |
 | Over `ℝ`, a family `Φ` does phase retrieval iff the range of its analysis operator does phase retrieval in `ℓ²`; stability transfers with constants rescaled by the frame bounds | `does_PR_iff_does_PR_range_analysisOperator`, `does_lipschitz_SPR_with_of_range_analysisOperator` |
+
+Names written with a prefix `Real.`, `Complex.` or `Ellp.` live in the corresponding
+sub-namespace of `PhaseRetrieval.VectorLattices`; the same short name can occur in several of them.
 
 ### Time-frequency analysis
 
@@ -104,17 +126,19 @@ Here `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t`.
 ```
 PhaseRetrieval/
 ├── Retrieval/
-│   ├── Core/                       abstract phase retrieval, phase distance, stability
+│   ├── Core/                       abstract phase retrieval, phase distance, stability,
+│   │                               orthogonal reduction, Hölder implies Lipschitz
 │   ├── InnerProductMeasurements/   families of vectors: complement property, full spark,
 │   │                               stability, sampled STFT
 │   └── VectorLattices/             real and complex vector lattices
 ├── FrameTheory/                    frame bounds, frames, analysis operator
 ├── TimeFrequency/                  time-frequency shifts, STFT, Hermite windows, Bargmann transform
 ├── Analysis/                       Fock spaces, polyanalytic functions, sets of uniqueness,
-│                                   modified Weierstrass σ-function, Wronskian
+│                                   modified Weierstrass σ-function, Wronskian, Euclidean
+│                                   renorming of two-dimensional spaces
 ├── LinearAlgebra/, MeasureTheory/, Geometry/
 │                                   lattices in the plane, lower density, trilateration
-└── Examples/FourWindowSTFT.lean    four-window theorems
+└── Examples/                       four-window STFT theorems, failure of stability in `ℓᵖ`
 ```
 
 [`PhaseRetrieval.lean`](PhaseRetrieval.lean) imports every module.
