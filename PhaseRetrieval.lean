@@ -38,9 +38,13 @@ import PhaseRetrieval.Retrieval.InnerProductMeasurements.VectorLattice
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.Conjugation
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.HolderImpliesLipschitz
+import PhaseRetrieval.Retrieval.VectorLattices.Complex.OrthogonalReduction
 import PhaseRetrieval.Retrieval.VectorLattices.Complex.Stability
 import PhaseRetrieval.Retrieval.VectorLattices.Real.Basic
 import PhaseRetrieval.Retrieval.VectorLattices.Real.DisjointVectors
+import PhaseRetrieval.Retrieval.VectorLattices.Real.HolderImpliesLipschitz
+import PhaseRetrieval.Retrieval.VectorLattices.Real.OrthogonalReduction
 import PhaseRetrieval.Retrieval.VectorLattices.Real.Stability
 import PhaseRetrieval.TimeFrequency.Operators
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
