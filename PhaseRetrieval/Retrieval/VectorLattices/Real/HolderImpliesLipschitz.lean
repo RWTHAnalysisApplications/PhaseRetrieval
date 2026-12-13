@@ -71,9 +71,10 @@ theorem does_lipschitz_SPR_with_of_does_holder_SPR_with
     (h : does_holder_SPR_with C γ (F : Set E)) :
     does_lipschitz_SPR_with
       (C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set E) := by
-  simpa only [mul_one] using
-    does_lipschitz_SPR_with_of_does_holder_SPR_with_quasiNormed F
-      (K := 1) ⟨le_rfl, fun f g ↦ by simpa only [one_mul] using norm_add_le f g⟩ h
+  exact PhaseRetrieval.has_lipschitz_SPR_on_of_has_holder_SPR_on_normed_real
+    F (fun f : E ↦ |f|)
+    (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
+    (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half) h
 
 end NormedVectorLattice
 
