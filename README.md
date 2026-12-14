@@ -221,6 +221,8 @@ adapted from BanLat; an introduction to this way of working is given
 Lean files in this repository do not cite the literature, so the sources of the formalized
 results are collected here.
 
+- W. Alharbi, S. Alshabhi, D. Freeman, D. Ghoreishi, *Locality and stability for phase
+  retrieval*. [arXiv:2210.03886](https://arxiv.org/abs/2210.03886)
 - R. Balan, P. Casazza, D. Edidin, *On signal reconstruction without phase*,
   Appl. Comput. Harmon. Anal. 20 (2006), 345–356.
 - A. S. Bandeira, J. Cahill, D. G. Mixon, A. A. Nelson, *Saving phase: injectivity and stability
