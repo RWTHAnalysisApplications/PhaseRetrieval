@@ -25,7 +25,10 @@ variable [InnerProductSpace 𝕜 H]
 variable {I : Type*}
 
 variable (𝕜) in
-/-- `A` is a lower frame bound for a family of vectors. -/
+/-- `A` is a lower frame bound for a family of vectors. An infinite sum is zero by convention
+when the family is not summable, so the inequality forces the coefficients `‖⟪f, Φ n⟫‖ ^ 2` to be
+summable for every `f`: a family whose coefficient sums diverge has no lower frame bound in this
+sense. -/
 def IsLowerFrameBound (A : ℝ) (Φ : I → H) : Prop :=
   0 < A ∧
   ∀ f : H,

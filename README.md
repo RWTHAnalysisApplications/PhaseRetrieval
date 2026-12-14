@@ -170,8 +170,13 @@ uses the same Lean toolchain:
 [[require]]
 name = "PhaseRetrieval"
 git = "https://github.com/steffencarstensen/PhaseRetrieval"
-rev = "main"
+rev = "v0.1.0"
 ```
+
+Releases are tagged `vMAJOR.MINOR.PATCH`; the current release is `v0.1.0`, built with Lean and
+Mathlib `v4.35.0`. Tags named after a Lean version, such as `v4.35.0`, are created automatically
+whenever the toolchain is updated and mark the first commit on that toolchain; use `main` for the
+latest development state.
 
 API documentation can be generated locally with
 [doc-gen4](https://github.com/leanprover/doc-gen4):

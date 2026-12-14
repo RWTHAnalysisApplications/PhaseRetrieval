@@ -27,11 +27,9 @@ with a few library-specific additions noted inline.
 “stable phase retrieval” as `SPR`, preserving uppercase everywhere, also inside
 `lowerCamelCase` and `snake_case` names. For example: `DoesPR`, `HasHolderSPROn`, and
 `isPhaseRetrievableOn_of_hasHolderSPROn`. Keep “phase retrievable” spelled
-out as `PhaseRetrievable`. Use the full mathematical phrases in documentation, with this
-exception: in each file, introduce “phase retrieval (PR)” and “stable phase retrieval (SPR)”
-at the first occurrence of each notion in the documentation, unless already introduced earlier
-in that file's documentation. Use `PR` and `SPR` thereafter. These abbreviations may be used
-independently: introduce each one only if it is used in the file.
+out as `PhaseRetrievable`. In documentation, the full phrases and the abbreviations `PR` and
+`SPR` may both be used. The abbreviations are explained once in the README and need not be
+introduced again in each file.
 
 File names use `UpperCamelCase` (e.g. `Basic.lean`, `PhaseRetrieval.lean`).
 
