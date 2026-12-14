@@ -49,6 +49,7 @@ import PhaseRetrieval.Retrieval.VectorLattices.Real.HolderImpliesLipschitz
 import PhaseRetrieval.Retrieval.VectorLattices.Real.OrthogonalReduction
 import PhaseRetrieval.Retrieval.VectorLattices.Real.Stability
 import PhaseRetrieval.TimeFrequency.Operators
+import PhaseRetrieval.TimeFrequency.STFT.AmbiguityFunction
 import PhaseRetrieval.TimeFrequency.STFT.Bargmann
 import PhaseRetrieval.TimeFrequency.STFT.Basic
 import PhaseRetrieval.TimeFrequency.STFT.Gaussian

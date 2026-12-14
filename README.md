@@ -101,6 +101,9 @@ sub-namespace of `PhaseRetrieval.VectorLattices`; the same short name can occur 
 |---|---|
 | Orthogonality relations for the short-time Fourier transform (STFT): `⟪V_{g₁} f₁, V_{g₂} f₂⟫ = ⟪f₁, f₂⟫ * conj ⟪g₁, g₂⟫` | `inner_stftCLM` |
 | `‖V_g f‖₂ = ‖f‖₂ ‖g‖₂`, and the STFT with a nonzero window is injective | `norm_stftCLM`, `stft_injective` |
+| The cross-ambiguity function `A (f, g) (x, ω) = ∫ f (t + x / 2) * conj (g (t - x / 2)) * exp (-2πi ⟪t, ω⟫) dt` is the STFT up to a phase: `A (f, g) (x, ω) = exp (πi ⟪x, ω⟫) * V_g f (x, ω)` | `crossAmbiguityFunction_eq_smul_stft` |
+| The Fourier transform of `V_{g₁} f₁ * conj (V_{g₂} f₂)` at `(ω, -x)` is `A (f₁, f₂) (x, ω) * conj (A (g₁, g₂) (x, ω))`; in particular the Fourier transform of the spectrogram `\|V_g f\|²` is `A f * conj (A g)` (ambiguity function relation) | `integral_fourierChar_smul_stft_mul_conj_stft`, `integral_fourierChar_smul_norm_stft_sq` |
+| The ambiguity function `A f = A (f, f)` determines `f ∈ L²` up to a global phase | `ambiguityFunction_eq_iff_exists_smul` |
 | The Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π` | `eLpNorm_bargmann`, `bargmann_mem_fockSpace` |
 | The Bargmann transform is the STFT with Gaussian window, up to an explicit factor | `bargmann_eq_stft_hermite₀` |
 | A set of lower density greater than `α / π` is a set of uniqueness for `F²_α` | `is_uniqueness_set_fockSpace_of_lt_lowerDensity` |
@@ -132,7 +135,8 @@ PhaseRetrieval/
 │   │                               stability, sampled STFT
 │   └── VectorLattices/             real and complex vector lattices
 ├── FrameTheory/                    frame bounds, frames, analysis operator
-├── TimeFrequency/                  time-frequency shifts, STFT, Hermite windows, Bargmann transform
+├── TimeFrequency/                  time-frequency shifts, STFT, ambiguity function, Hermite
+│                                   windows, Bargmann transform
 ├── Analysis/                       Fock spaces, polyanalytic functions, sets of uniqueness,
 │                                   modified Weierstrass σ-function, Wronskian, Euclidean
 │                                   renorming of two-dimensional spaces
@@ -217,6 +221,8 @@ results are collected here.
 - D. Freeman, T. Oikhberg, B. Pineau, M. A. Taylor, *Stable phase retrieval in function spaces*,
   Math. Ann. (2024). [arXiv:2210.05114](https://arxiv.org/abs/2210.05114)
 - K. Gröchenig, *Foundations of Time-Frequency Analysis*, Birkhäuser, 2001.
+- P. Grohs, S. Koppensteiner, M. Rathmair, *Phase retrieval: uniqueness and stability*,
+  SIAM Rev. 62 (2020), no. 2, 301–350. [arXiv:1901.07911](https://arxiv.org/abs/1901.07911)
 - P. Grohs, L. Liehr, *On foundational discretization barriers in STFT phase retrieval*,
   J. Fourier Anal. Appl. 28 (2022), no. 39. [arXiv:2111.02227](https://arxiv.org/abs/2111.02227)
 - P. Grohs, L. Liehr, M. Rathmair, *Multi-window STFT phase retrieval: lattice uniqueness*,
