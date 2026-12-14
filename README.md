@@ -16,7 +16,7 @@ axioms.
 ## What is formalized
 
 The library has three settings, each with
-its own namespace and its own predicates `does_PR`, `does_lipschitz_SPR` and `does_holder_SPR`:
+its own namespace and its own predicates `DoesPR`, `DoesLipschitzSPR` and `DoesHolderSPR`:
 
 | Setting | Measurement | Namespace |
 |---|---|---|
@@ -32,17 +32,17 @@ The abstract framework and the supporting analysis are in the namespace `PhaseRe
 arbitrary measurement map `M : E → R` between quasi-seminormed spaces over the scalar field
 `𝕜 = ℝ` or `ℂ`:
 
-- `is_phase_retrievable 𝕜 M`: for all `f, g ∈ E`, if `M f = M g`, then `f = ω • g` for some scalar
+- `IsPhaseRetrievable 𝕜 M`: for all `f, g ∈ E`, if `M f = M g`, then `f = ω • g` for some scalar
   with `‖ω‖ = 1`.
 - `phaseDistance 𝕜 f g`, written `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
-- `has_lipschitz_SPR 𝕜 M C`: `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖` for all `f, g ∈ E`.
-- `has_holder_SPR 𝕜 M C γ`:
+- `HasLipschitzSPR 𝕜 M C`: `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖` for all `f, g ∈ E`.
+- `HasHolderSPR 𝕜 M C γ`:
   `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)` for all
   `f, g ∈ E`.
 
-Phase retrieval is itself an instance of a more general notion: `is_retrievable r M` says that
+Phase retrieval is itself an instance of a more general notion: `IsRetrievable r M` says that
 `M x = M y` implies `x ≈ y` for an arbitrary equivalence relation `r : Setoid X`, and
-`is_phase_retrievable` is the case `r = phaseSetoid 𝕜 X`. The library proves nothing at this
+`IsPhaseRetrievable` is the case `r = phaseSetoid 𝕜 X`. The library proves nothing at this
 generality yet; it is there so that other ambiguities can be added without a new definition.
 
 The three settings are instances of this framework, so general facts (stability implies
@@ -57,27 +57,27 @@ the library proves it: the mixing inequality is `norm_magnitudeAnalysisOperator_
 
 | Result | Lean name |
 |---|---|
-| Orthogonal reduction: on a subspace of an inner product space, `C`-Lipschitz stability holds as soon as it holds for orthogonal pairs | <code>has_lipschitz_SPR_on_iff_<wbr>orthogonal</code> |
-| On a subspace of a normed space, it is enough to test pairs with phase distance at least `(1 / √2) * √(‖u‖² + ‖v‖²)`; the constant is kept over `ℝ` and multiplied by `√2` over `ℂ` | <code>has_lipschitz_SPR_on_of_<wbr>almost_orthogonal_normed_real</code>, <code>has_lipschitz_SPR_on_of_<wbr>almost_orthogonal_normed_complex</code> |
-| On a subspace of a normed space, `(C, γ)`-Hölder stability implies Lipschitz stability with constant `√2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)` | <code>has_lipschitz_SPR_on_of_<wbr>has_holder_SPR_on_normed</code> |
-| On a subspace of a real quasi-normed space, Hölder stability with a fixed exponent is equivalent to Lipschitz stability | <code>exists_has_holder_SPR_on_iff_<wbr>exists_has_lipschitz_SPR_<wbr>on_quasiNormed_real</code> |
+| Orthogonal reduction: on a subspace of an inner product space, `C`-Lipschitz stability holds as soon as it holds for orthogonal pairs | <code>hasLipschitzSPROn_iff_<wbr>orthogonal</code> |
+| On a subspace of a normed space, it is enough to test pairs with phase distance at least `(1 / √2) * √(‖u‖² + ‖v‖²)`; the constant is kept over `ℝ` and multiplied by `√2` over `ℂ` | <code>hasLipschitzSPROn_of_<wbr>almost_orthogonal_normed_real</code>, <code>hasLipschitzSPROn_of_<wbr>almost_orthogonal_normed_complex</code> |
+| On a subspace of a normed space, `(C, γ)`-Hölder stability implies Lipschitz stability with constant `√2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)` | <code>hasLipschitzSPROn_of_<wbr>hasHolderSPROn_normed</code> |
+| On a subspace of a real quasi-normed space, Hölder stability with a fixed exponent is equivalent to Lipschitz stability | <code>exists_hasHolderSPROn_iff_<wbr>exists_hasLipschitzSPROn_<wbr>quasiNormed_real</code> |
 | Every two-dimensional real or complex normed space is isomorphic to Euclidean space with distortion at most `√2` | <code>exists_euclidean_equiv_with_<wbr>pointwise_norm_bounds</code> |
 
 ### Frames and magnitude measurements
 
-A family `Φ : I → H` in a real or complex inner product space *does phase retrieval* (`does_PR 𝕜 Φ`)
+A family `Φ : I → H` in a real or complex inner product space *does phase retrieval* (`DoesPR 𝕜 Φ`)
 if the magnitudes `‖⟪f, Φ n⟫‖` determine `f` up to a global phase.
 
 | Result | Lean name |
 |---|---|
-| A family doing phase retrieval has the complement property; over `ℝ` the two are equivalent | <code>has_complement_property_of_<wbr>does_PR</code>, <code>does_PR_iff_<wbr>has_complement_property</code> |
-| In dimension `d`, a finite family doing phase retrieval has at least `2 d - 1` vectors | <code>two_mul_finrank_sub_one_le_<wbr>card_of_does_PR</code> |
-| Over `ℝ`, full-spark families with at least `2 d - 1` vectors do phase retrieval, and such families contain an open dense set of frames doing phase retrieval | `does_PR_of_is_full_spark`, <code>exists_isOpen_dense_is_frame_and_<wbr>does_PR</code> |
-| Four vectors in `ℂ²` do phase retrieval under a non-collinearity condition | `does_PR_of_not_collinear` |
-| Over `ℝ`, the `σ`-strong complement property gives Lipschitz stability with constant `(√σ)⁻¹` | <code>does_lipschitz_SPR_with_of_<wbr>has_sigma_strong_<wbr>complement_property</code> |
-| `C`-Lipschitz stability can be tested on orthogonal pairs `f`, `g`, whose phase distance is `√(‖f‖² + ‖g‖²)` | <code>does_lipschitz_SPR_with_iff_<wbr>orthogonal</code> |
-| Hölder-stable phase retrieval is equivalent to Lipschitz-stable phase retrieval, on the whole space and on every subspace | <code>does_holder_SPR_iff_<wbr>does_lipschitz_SPR</code>, <code>does_holder_SPR_on_iff_<wbr>does_lipschitz_SPR_on</code> |
-| In an infinite-dimensional Hilbert space, no family of vectors does Hölder-stable phase retrieval, and in particular none does Lipschitz-stable phase retrieval | <code>not_does_holder_SPR_of_<wbr>not_finiteDimensional</code>, <code>not_does_lipschitz_SPR_of_<wbr>not_finiteDimensional</code> |
+| A family doing phase retrieval has the complement property; over `ℝ` the two are equivalent | <code>hasComplementProperty_of_<wbr>doesPR</code>, <code>doesPR_iff_<wbr>hasComplementProperty</code> |
+| In dimension `d`, a finite family doing phase retrieval has at least `2 d - 1` vectors | <code>two_mul_finrank_sub_one_le_<wbr>card_of_doesPR</code> |
+| Over `ℝ`, full-spark families with at least `2 d - 1` vectors do phase retrieval, and such families contain an open dense set of frames doing phase retrieval | `doesPR_of_isFullSpark`, <code>exists_isOpen_dense_isFrame_and_<wbr>doesPR</code> |
+| Four vectors in `ℂ²` do phase retrieval under a non-collinearity condition | `doesPR_of_not_collinear` |
+| Over `ℝ`, the `σ`-strong complement property gives Lipschitz stability with constant `(√σ)⁻¹` | <code>doesLipschitzSPRWith_of_<wbr>hasSigmaStrongComplementProperty</code> |
+| `C`-Lipschitz stability can be tested on orthogonal pairs `f`, `g`, whose phase distance is `√(‖f‖² + ‖g‖²)` | <code>doesLipschitzSPRWith_iff_<wbr>orthogonal</code> |
+| Hölder-stable phase retrieval is equivalent to Lipschitz-stable phase retrieval, on the whole space and on every subspace | <code>doesHolderSPR_iff_<wbr>doesLipschitzSPR</code>, <code>doesHolderSPROn_iff_<wbr>doesLipschitzSPROn</code> |
+| In an infinite-dimensional Hilbert space, no family of vectors does Hölder-stable phase retrieval, and in particular none does Lipschitz-stable phase retrieval | <code>not_doesHolderSPR_of_<wbr>not_finiteDimensional</code>, <code>not_doesLipschitzSPR_of_<wbr>not_finiteDimensional</code> |
 | Hölder stability holds on vectors that are approximated sufficiently fast by finite-dimensional subspaces | <code>holder_stability_on_<wbr>approximable_vectors</code> |
 
 ### Vector lattices
@@ -87,15 +87,15 @@ determines `f` up to a global phase.
 
 | Result | Lean name |
 |---|---|
-| A real subspace does phase retrieval iff it contains no pair of nonzero disjoint vectors | <code>does_PR_iff_<wbr>abs_inf_abs_ne_zero</code> |
-| A real subspace does `C`-Lipschitz stable phase retrieval iff `1 / C ≤ ‖\|u\| ⊓ \|v\|‖` for all unit vectors `u`, `v` in it | <code>does_lipschitz_SPR_with_iff_<wbr>uniform_inf_abs_bound</code> |
-| On a subspace of a real normed vector lattice, `C`-Lipschitz stability can be tested on pairs with phase distance at least `(1 / √2) * √(‖f‖² + ‖g‖²)`, and in `L²(μ)` on orthogonal pairs | <code>Real.does_lipschitz_SPR_with_<wbr>iff_almost_orthogonal</code>, <code>Real.does_lipschitz_SPR_with_<wbr>iff_orthogonal</code> |
-| On a subspace of a real quasi-normed vector lattice, Hölder stability is equivalent to Lipschitz stability | <code>Real.does_holder_SPR_iff_<wbr>does_lipschitz_SPR</code> |
-| For `1 ≤ p < ∞`, no infinite-dimensional subspace of real or complex `ℓᵖ(ℕ)` does Lipschitz-stable phase retrieval for the coordinatewise modulus | <code>Real.<wbr>not_does_lipschitz_SPR_ellp_of_<wbr>not_finiteDimensional</code>, <code>Ellp.<wbr>not_exists_has_<wbr>lipschitz_SPR_on_toNorm_of_<wbr>not_finiteDimensional</code> |
-| A complex subspace doing phase retrieval contains no pair of nonzero disjoint vectors | <code>modulus_inf_modulus_ne_zero_of_<wbr>does_PR</code> |
-| A complex subspace closed under conjugation does phase retrieval iff its dimension is at most one | <code>does_PR_iff_rank_le_one_of_<wbr>star_mem</code> |
-| On a subspace of a uniformly complete complex normed vector lattice whose norm is solid on the self-adjoint part, Hölder stability is equivalent to Lipschitz stability | <code>Complex.does_holder_SPR_iff_<wbr>does_lipschitz_SPR</code> |
-| Over `ℝ`, a family `Φ` does phase retrieval iff the range of its analysis operator does phase retrieval in `ℓ²`; stability transfers with constants rescaled by the frame bounds | <code>does_PR_iff_<wbr>does_PR_range_analysisOperator</code>, <code>does_lipschitz_SPR_with_of_<wbr>range_analysisOperator</code> |
+| A real subspace does phase retrieval iff it contains no pair of nonzero disjoint vectors | `doesPR_iff_abs_inf_abs_ne_zero` |
+| A real subspace does `C`-Lipschitz stable phase retrieval iff `1 / C ≤ ‖\|u\| ⊓ \|v\|‖` for all unit vectors `u`, `v` in it | <code>doesLipschitzSPRWith_iff_<wbr>uniform_inf_abs_bound</code> |
+| On a subspace of a real normed vector lattice, `C`-Lipschitz stability can be tested on pairs with phase distance at least `(1 / √2) * √(‖f‖² + ‖g‖²)`, and in `L²(μ)` on orthogonal pairs | <code>Real.doesLipschitzSPRWith_iff_<wbr>almost_orthogonal</code>, <code>Real.doesLipschitzSPRWith_iff_<wbr>orthogonal</code> |
+| On a subspace of a real quasi-normed vector lattice, Hölder stability is equivalent to Lipschitz stability | <code>Real.doesHolderSPR_iff_<wbr>doesLipschitzSPR</code> |
+| For `1 ≤ p < ∞`, no infinite-dimensional subspace of real or complex `ℓᵖ(ℕ)` does Lipschitz-stable phase retrieval for the coordinatewise modulus | <code>Real.<wbr>not_doesLipschitzSPR_ellp_of_<wbr>not_finiteDimensional</code>, <code>Ellp.<wbr>not_exists_<wbr>hasLipschitzSPROn_toNorm_of_<wbr>not_finiteDimensional</code> |
+| A complex subspace doing phase retrieval contains no pair of nonzero disjoint vectors | <code>modulus_inf_modulus_ne_zero_of_<wbr>doesPR</code> |
+| A complex subspace closed under conjugation does phase retrieval iff its dimension is at most one | <code>doesPR_iff_rank_le_one_of_<wbr>star_mem</code> |
+| On a subspace of a uniformly complete complex normed vector lattice whose norm is solid on the self-adjoint part, Hölder stability is equivalent to Lipschitz stability | <code>Complex.doesHolderSPR_iff_<wbr>doesLipschitzSPR</code> |
+| Over `ℝ`, a family `Φ` does phase retrieval iff the range of its analysis operator does phase retrieval in `ℓ²`; stability transfers with constants rescaled by the frame bounds | <code>doesPR_iff_<wbr>doesPR_range_analysisOperator</code>, <code>doesLipschitzSPRWith_of_<wbr>range_analysisOperator</code> |
 
 Names written with a prefix `Real.`, `Complex.` or `Ellp.` live in the corresponding
 sub-namespace of `PhaseRetrieval.VectorLattices`; the same short name can occur in several of them.
@@ -111,8 +111,8 @@ sub-namespace of `PhaseRetrieval.VectorLattices`; the same short name can occur 
 | The ambiguity function `A f = A (f, f)` determines `f ∈ L²` up to a global phase | <code>ambiguityFunction_eq_iff_<wbr>exists_smul</code> |
 | The Bargmann transform is an isometry from `L²(ℝ)` into the Fock space `F²_π` | `eLpNorm_bargmann`, `bargmann_mem_fockSpace` |
 | The Bargmann transform is the STFT with Gaussian window, up to an explicit factor | `bargmann_eq_stft_hermite₀` |
-| A set of lower density greater than `α / π` is a set of uniqueness for `F²_α` | <code>is_uniqueness_set_fockSpace_of_<wbr>lt_lowerDensity</code> |
-| A shifted lattice of covolume at most `π / α` is a set of uniqueness for `F²_α` | <code>is_uniqueness_set_<wbr>fockSpace_vadd_zlattice</code> |
+| A set of lower density greater than `α / π` is a set of uniqueness for `F²_α` | <code>isUniquenessSet_fockSpace_of_<wbr>lt_lowerDensity</code> |
+| A shifted lattice of covolume at most `π / α` is a set of uniqueness for `F²_α` | <code>isUniquenessSet_<wbr>fockSpace_vadd_zlattice</code> |
 | A lattice has lower density `1 / covolume` | `lowerDensity_zlattice` |
 
 ### Phase retrieval from sampled spectrograms
@@ -122,10 +122,10 @@ system `gaborSystem g S`; with several windows it is `multiGaborSystem g S`.
 
 | Result | Lean name |
 |---|---|
-| With a single window, samples on a shifted lattice never determine all signals in `L²(ℝ)` up to a global phase | `not_does_PR_gaborSystem_lattice` |
-| The four windows `h₀` and `βₖ h₀ + h₁`, with `β₁, β₂, β₃` not collinear, do phase retrieval on every shifted lattice of covolume at most `1 / 2` | <code>does_PR_multiGaborSystem_<wbr>zlattice_of_<wbr>not_collinear</code> |
-| The same holds on every sampling set of lower density greater than `2` | <code>does_PR_multiGaborSystem_<wbr>hermiteCombination_of_<wbr>lt_lowerDensity</code> |
-| For real-valued signals, the shifted rectangular lattice `(0, b / 4) + aℤ × bℤ` suffices whenever `a b ≤ 1` | <code>does_PR_on_multiGaborSystem_<wbr>shifted_rectangular_of_<wbr>not_collinear</code> |
+| With a single window, samples on a shifted lattice never determine all signals in `L²(ℝ)` up to a global phase | `not_doesPR_gaborSystem_lattice` |
+| The four windows `h₀` and `βₖ h₀ + h₁`, with `β₁, β₂, β₃` not collinear, do phase retrieval on every shifted lattice of covolume at most `1 / 2` | <code>doesPR_multiGaborSystem_<wbr>zlattice_of_<wbr>not_collinear</code> |
+| The same holds on every sampling set of lower density greater than `2` | <code>doesPR_multiGaborSystem_<wbr>hermiteCombination_of_<wbr>lt_lowerDensity</code> |
+| For real-valued signals, the shifted rectangular lattice `(0, b / 4) + aℤ × bℤ` suffices whenever `a b ≤ 1` | <code>doesPROn_multiGaborSystem_<wbr>shifted_rectangular_of_<wbr>not_collinear</code> |
 
 Here `h₀ t = 2^{1/4} exp (-π t²)` and `h₁ t = 2π t h₀ t`.
 
@@ -192,13 +192,14 @@ and open <http://localhost:8000> in a browser.
 
 ## Conventions
 
-The library follows the Mathlib naming and style conventions, with the deviations recorded in
-[STYLE.md](STYLE.md). Two of them are visible in every statement:
+The library follows the Mathlib naming and style conventions; the project-specific rules are
+recorded in [STYLE.md](STYLE.md). Two of them are visible in every statement:
 
-- Predicates are written in `snake_case` (`does_PR`, `is_frame`, `has_lipschitz_SPR`), and
-  "phase retrieval" and "stable phase retrieval" are abbreviated `PR` and `SPR` in names.
+- "Phase retrieval" and "stable phase retrieval" are abbreviated `PR` and `SPR` in names, always
+  in capitals: the predicates are `DoesPR` and `HasLipschitzSPR`, and a theorem about them is
+  `doesPR_of_doesLipschitzSPR`.
 - The scalar field is the first explicit argument of every predicate that depends on it, as in
-  `does_PR ℂ Φ`, `is_frame ℝ Φ` or `has_lipschitz_SPR 𝕜 M C`. The predicates of the two
+  `DoesPR ℂ Φ`, `IsFrame ℝ Φ` or `HasLipschitzSPR 𝕜 M C`. The predicates of the two
   vector-lattice settings take no field, since it is fixed by the setting.
 
 ## How the library was developed

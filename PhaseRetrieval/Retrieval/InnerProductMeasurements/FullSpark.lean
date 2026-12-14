@@ -23,25 +23,25 @@ variable {I : Type*}
 
 /-- A full-spark family with at least twice the dimension minus one vectors does
 phase retrieval over the real scalar field. -/
-theorem does_PR_of_is_full_spark
+theorem doesPR_of_isFullSpark
     [FiniteDimensional ℝ H] [Fintype I] {Φ : I → H}
-    (h_full_spark : is_full_spark ℝ Φ)
+    (h_full_spark : IsFullSpark ℝ Φ)
     (h_card : 2 * Module.finrank ℝ H - 1 ≤ Fintype.card I) :
-    does_PR ℝ Φ := by
+    DoesPR ℝ Φ := by
   let := FiniteDimensional.complete ℝ H
-  exact does_PR_of_has_complement_property
-    (has_complement_property_of_is_full_spark h_full_spark h_card)
+  exact doesPR_of_hasComplementProperty
+    (hasComplementProperty_of_isFullSpark h_full_spark h_card)
 
 /-- In a finite-dimensional real space, if the index set has at least twice the dimension minus
 one elements, there is an open dense set of families all of which are frames doing phase
 retrieval. -/
-theorem exists_isOpen_dense_is_frame_and_does_PR
+theorem exists_isOpen_dense_isFrame_and_doesPR
     [FiniteDimensional ℝ H] [Fintype I]
     (h_card : 2 * Module.finrank ℝ H - 1 ≤ Fintype.card I) :
     ∃ U : Set (I → H), IsOpen U ∧ Dense U ∧
-      ∀ Φ ∈ U, is_frame ℝ Φ ∧ does_PR ℝ Φ := by
+      ∀ Φ ∈ U, IsFrame ℝ Φ ∧ DoesPR ℝ Φ := by
   have h_card' : Module.finrank ℝ H ≤ Fintype.card I := by omega
-  exact ⟨_, isOpen_setOf_is_full_spark (𝕜 := ℝ), dense_setOf_is_full_spark,
-    fun Φ hΦ ↦ ⟨is_frame_of_is_full_spark hΦ h_card', does_PR_of_is_full_spark hΦ h_card⟩⟩
+  exact ⟨_, isOpen_setOf_isFullSpark (𝕜 := ℝ), dense_setOf_isFullSpark,
+    fun Φ hΦ ↦ ⟨isFrame_of_isFullSpark hΦ h_card', doesPR_of_isFullSpark hΦ h_card⟩⟩
 
 end PhaseRetrieval.InnerProductMeasurements

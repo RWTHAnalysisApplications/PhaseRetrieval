@@ -30,8 +30,8 @@ private lemma norm_conj_mul_add {a b : ℂ} (ha : a ≠ 0) (c : ℂ) :
   field_simp
   ring
 
-private lemma phase_equivalent_of_fst_eq_zero {z w : EuclideanSpace ℂ (Fin 2)} (hz : z 0 = 0)
-    (hw : w 0 = 0) (h : ‖z 1‖ = ‖w 1‖) : phase_equivalent ℂ z w := by
+private lemma phaseEquivalent_of_fst_eq_zero {z w : EuclideanSpace ℂ (Fin 2)} (hz : z 0 = 0)
+    (hw : w 0 = 0) (h : ‖z 1‖ = ‖w 1‖) : PhaseEquivalent ℂ z w := by
   rcases eq_or_ne (w 1) 0 with hw₁ | hw₁
   · refine ⟨1, norm_one, ?_⟩
     rw [hw₁, norm_zero, norm_eq_zero] at h
@@ -41,9 +41,9 @@ private lemma phase_equivalent_of_fst_eq_zero {z w : EuclideanSpace ℂ (Fin 2)}
     ext i
     fin_cases i <;> simp [hz, hw, hw₁]
 
-private lemma phase_equivalent_of_div_eq {z w : EuclideanSpace ℂ (Fin 2)} (hz : z 0 ≠ 0)
+private lemma phaseEquivalent_of_div_eq {z w : EuclideanSpace ℂ (Fin 2)} (hz : z 0 ≠ 0)
     (hw : w 0 ≠ 0) (h₀ : ‖z 0‖ = ‖w 0‖) (h : z 1 / z 0 = w 1 / w 0) :
-    phase_equivalent ℂ z w := by
+    PhaseEquivalent ℂ z w := by
   refine ⟨z 0 / w 0, by rw [norm_div, h₀, div_self (norm_ne_zero_iff.mpr hw)], ?_⟩
   rw [div_eq_div_iff hz hw] at h
   ext i
@@ -53,16 +53,16 @@ private lemma phase_equivalent_of_div_eq {z w : EuclideanSpace ℂ (Fin 2)} (hz 
     field_simp
     linear_combination h
 
-private lemma phase_equivalent_of_norm_eq {β : Fin 3 → ℂ} (hβ : ¬Collinear ℝ (Set.range β))
+private lemma phaseEquivalent_of_norm_eq {β : Fin 3 → ℂ} (hβ : ¬Collinear ℝ (Set.range β))
     {z w : EuclideanSpace ℂ (Fin 2)} (h₀ : ‖z 0‖ = ‖w 0‖)
     (hk : ∀ k, ‖conj (z 0) * β k + conj (z 1)‖ = ‖conj (w 0) * β k + conj (w 1)‖) :
-    phase_equivalent ℂ z w := by
+    PhaseEquivalent ℂ z w := by
   rcases eq_or_ne (z 0) 0 with hz | hz
   · have hw : w 0 = 0 := by rwa [hz, norm_zero, eq_comm, norm_eq_zero] at h₀
-    refine phase_equivalent_of_fst_eq_zero hz hw ?_
+    refine phaseEquivalent_of_fst_eq_zero hz hw ?_
     simpa [hz, hw] using hk 0
   · have hw : w 0 ≠ 0 := by rwa [← norm_ne_zero_iff, ← h₀, norm_ne_zero_iff]
-    refine phase_equivalent_of_div_eq hz hw h₀ ?_
+    refine phaseEquivalent_of_div_eq hz hw h₀ ?_
     -- The points `-conj (z₁ / z₀)` and `-conj (w₁ / w₀)` have the same distances to all `βₖ`.
     refine (starRingEnd ℂ).injective (neg_inj.mp (eq_of_dist_eq_of_not_collinear
       Complex.finrank_real_complex hβ (z := -conj (z 1 / z 0)) (w := -conj (w 1 / w 0))
@@ -71,11 +71,11 @@ private lemma phase_equivalent_of_norm_eq {β : Fin 3 → ℂ} (hβ : ¬Collinea
     rw [norm_conj_mul_add hz, norm_conj_mul_add hw, h₀] at hk'
     exact mul_left_cancel₀ (norm_ne_zero_iff.mpr hw) hk'
 
-private lemma exists_not_phase_equivalent_of_collinear {β : Fin 3 → ℂ}
+private lemma exists_not_phaseEquivalent_of_collinear {β : Fin 3 → ℂ}
     (hcol : Collinear ℝ (Set.range β)) :
     ∃ z w : EuclideanSpace ℂ (Fin 2), ‖z 0‖ = ‖w 0‖ ∧
       (∀ k, ‖conj (z 0) * β k + conj (z 1)‖ = ‖conj (w 0) * β k + conj (w 1)‖) ∧
-      ¬phase_equivalent ℂ z w := by
+      ¬PhaseEquivalent ℂ z w := by
   have hβ := (forall_eq_of_dist_eq_iff_not_collinear Complex.finrank_real_complex).not.mpr
     (not_not.mpr hcol)
   push Not at hβ
@@ -92,20 +92,20 @@ private lemma exists_not_phase_equivalent_of_collinear {β : Fin 3 → ℂ}
 
 /-- The vectors `(1, 0), (β₁, 1), (β₂, 1), (β₃, 1)` do phase retrieval in `ℂ²` if and only if the
 points `β₁, β₂, β₃` of the complex plane are not collinear. -/
-theorem does_PR_cons_iff_not_collinear {β : Fin 3 → ℂ} :
-    does_PR ℂ
+theorem doesPR_cons_iff_not_collinear {β : Fin 3 → ℂ} :
+    DoesPR ℂ
         (Fin.cons !₂[1, 0] fun k ↦ !₂[β k, 1] : Fin 4 → EuclideanSpace ℂ (Fin 2)) ↔
       ¬Collinear ℝ (Set.range β) := by
-  rw [does_PR_iff_pointwise]
+  rw [doesPR_iff_pointwise]
   simp only [Fin.forall_fin_succ (n := 3), Fin.cons_zero, Fin.cons_succ,
     inner_euclideanSpace_fin_two]
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     mul_one, mul_zero, add_zero, Complex.norm_conj]
   constructor
   · intro h hcol
-    obtain ⟨z, w, h₀, hk, hzw⟩ := exists_not_phase_equivalent_of_collinear hcol
+    obtain ⟨z, w, h₀, hk, hzw⟩ := exists_not_phaseEquivalent_of_collinear hcol
     exact hzw (h z w ⟨h₀, hk⟩)
-  · exact fun hβ z w ⟨h₀, hk⟩ ↦ phase_equivalent_of_norm_eq hβ h₀ hk
+  · exact fun hβ z w ⟨h₀, hk⟩ ↦ phaseEquivalent_of_norm_eq hβ h₀ hk
 
 /-- The linear map `v ↦ (conj p * v₀ + conj q * v₁, -q * v₀ + p * v₁)`, sending `(p, q)` to
 `(|p|² + |q|², 0)`. -/
@@ -145,11 +145,11 @@ private lemma conj_mul_add_conj_mul_ne_zero {p q : ℂ} (h : p ≠ 0 ∨ q ≠ 0
 
 /-- Four vectors `φ₀, …, φ₃ ∈ ℂ²` do phase retrieval if the determinants `det (φ₀, φₖ)`, `k ≥ 1`,
 are nonzero and the points `⟪φ₀, φₖ⟫ / det (φ₀, φₖ)` are not collinear. -/
-theorem does_PR_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ (Fin 2))
+theorem doesPR_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ (Fin 2))
     (hdet : ∀ k : Fin 3, φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0 ≠ 0)
     (hcol : ¬Collinear ℝ (Set.range fun k : Fin 3 ↦
       ⟪φ 0, φ k.succ⟫_ℂ / (φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0))) :
-    does_PR ℂ φ := by
+    DoesPR ℂ φ := by
   set μ : Fin 3 → ℂ := fun k ↦ φ 0 0 * φ k.succ 1 - φ 0 1 * φ k.succ 0
   have hφ : φ 0 0 ≠ 0 ∨ φ 0 1 ≠ 0 := by
     by_contra! h
@@ -160,8 +160,8 @@ theorem does_PR_of_not_collinear (φ : Fin 4 → EuclideanSpace ℂ (Fin 2))
     Fin.cases (inv_ne_zero hD) fun k ↦ inv_ne_zero (hdet k)
   let e := (LinearEquiv.ofInjectiveEndo _ (normalizingMap_injective hD)).toContinuousLinearEquiv
   -- Normalizing by `e` and rescaling turns `φ` into `(1, 0), (β₁, 1), (β₂, 1), (β₃, 1)`.
-  rw [← does_PR_comp_iff e, ← does_PR_smul_iff hc]
-  convert (does_PR_cons_iff_not_collinear
+  rw [← doesPR_comp_iff e, ← doesPR_smul_iff hc]
+  convert (doesPR_cons_iff_not_collinear
     (β := fun k ↦ ⟪φ 0, φ k.succ⟫_ℂ / μ k)).mpr hcol using 1
   funext n
   refine Fin.cases ?_ (fun k ↦ ?_) n <;> ext i <;> fin_cases i

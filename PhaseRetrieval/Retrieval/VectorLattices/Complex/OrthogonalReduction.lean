@@ -146,7 +146,7 @@ variable [HasSolidQuasiSeminorm (selfAdjoint Z)]
 /-- In a complex quasi-normed vector lattice, under Euclidean comparison with factor `D`,
 a `C`-Lipschitz-SPR estimate on pairs with phase distance at least
 `(1 / D) * √(‖f‖ ^ 2 + ‖g‖ ^ 2)` gives Lipschitz-SPR with constant `D * C`. -/
-theorem does_lipschitz_SPR_with_of_almost_orthogonal_quasiNormed
+theorem doesLipschitzSPRWith_of_almost_orthogonal_quasiNormed
     (F : Submodule ℂ Z) {C D : ℝ} (hD : 1 ≤ D) (hC : 0 < C)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
       ∃ e : Submodule.span ℂ ({f, g} : Set Z) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
@@ -156,9 +156,9 @@ theorem does_lipschitz_SPR_with_of_almost_orthogonal_quasiNormed
       (1 / D) * Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ →
       inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖) :
-    does_lipschitz_SPR_with (D * C) (F : Set Z) := by
+    DoesLipschitzSPRWith (D * C) (F : Set Z) := by
   let : QuasiNormedSpace ℂ Z := {}
-  exact PhaseRetrieval.has_lipschitz_SPR_on_of_almost_orthogonal_complex
+  exact PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_complex
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by rw [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half)
@@ -179,14 +179,14 @@ variable [HasSolidQuasiSeminorm (selfAdjoint Z)]
 /-- In a complex normed vector lattice, a `C`-Lipschitz-SPR estimate on pairs with
 phase distance at least `(1 / √2) * √(‖f‖ ^ 2 + ‖g‖ ^ 2)` gives Lipschitz-SPR on the
  whole subspace with constant `√2 * C`. -/
-theorem does_lipschitz_SPR_with_of_almost_orthogonal
+theorem doesLipschitzSPRWith_of_almost_orthogonal
     (F : Submodule ℂ Z) {C : ℝ} (hC : 0 < C)
     (horth : ∀ f ∈ F, ∀ g ∈ F,
       (1 / Real.sqrt 2) * Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ →
       inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖) :
-    does_lipschitz_SPR_with (Real.sqrt 2 * C) (F : Set Z) := by
-  exact PhaseRetrieval.has_lipschitz_SPR_on_of_almost_orthogonal_normed_complex
+    DoesLipschitzSPRWith (Real.sqrt 2 * C) (F : Set Z) := by
+  exact PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_normed_complex
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by rw [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half)

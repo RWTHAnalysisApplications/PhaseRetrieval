@@ -16,6 +16,7 @@ with a few library-specific additions noted inline.
 |------|-----------|---------|
 | Theorems, lemmas, terms of `Prop` | `snake_case` | `abs_eq_zero_iff` |
 | Types, structures, classes | `UpperCamelCase` | `VectorLattice` |
+| Definitions of propositions (predicates) | `UpperCamelCase` | `IsFrame`, `DoesPR` |
 | Functions returning a value (non-`Prop`) | `lowerCamelCase` | `toFun` |
 | Functions whose name is derived from a type | named like the type | `vectorLatticeOfFoo` |
 | `UpperCamelCase` embedded in `snake_case` | convert to `lowerCamelCase` | `map_natCast` |
@@ -23,10 +24,10 @@ with a few library-specific additions noted inline.
 | Acronyms | treated as a single word | `Ne` not `NE` |
 
 **Exception:** In declaration names, abbreviate “phase retrieval” as `PR` and
-“stable phase retrieval” as `SPR`, preserving uppercase even within `snake_case`
-names. For example: `does_PR`, `has_holder_SPR_on`, and
-`is_phase_retrievable_on_of_has_holder_SPR_on`. Keep “phase retrievable” spelled
-out as `phase_retrievable`. Use the full mathematical phrases in documentation, with this
+“stable phase retrieval” as `SPR`, preserving uppercase everywhere, also inside
+`lowerCamelCase` and `snake_case` names. For example: `DoesPR`, `HasHolderSPROn`, and
+`isPhaseRetrievableOn_of_hasHolderSPROn`. Keep “phase retrievable” spelled
+out as `PhaseRetrievable`. Use the full mathematical phrases in documentation, with this
 exception: in each file, introduce “phase retrieval (PR)” and “stable phase retrieval (SPR)”
 at the first occurrence of each notion in the documentation, unless already introduced earlier
 in that file's documentation. Use `PR` and `SPR` thereafter. These abbreviations may be used
@@ -235,8 +236,8 @@ Maximum **100 characters** per line.
 ### Scalar field arguments
 
 A definition whose scalar field cannot be inferred from its other arguments takes the field as its
-first explicit argument, as Mathlib does for `LinearIndependent 𝕜 v`: write `does_PR 𝕜 Φ`,
-`is_frame 𝕜 Φ`, `phaseDistance 𝕜 f g`. Inside a section that declares `variable {𝕜 …}`, put
+first explicit argument, as Mathlib does for `LinearIndependent 𝕜 v`: write `DoesPR 𝕜 Φ`,
+`IsFrame 𝕜 Φ`, `phaseDistance 𝕜 f g`. Inside a section that declares `variable {𝕜 …}`, put
 `variable (𝕜) in` before such a definition. Theorems keep the field implicit, because it is
 determined by their hypotheses.
 

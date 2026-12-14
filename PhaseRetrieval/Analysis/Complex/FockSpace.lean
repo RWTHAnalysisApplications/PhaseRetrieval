@@ -167,11 +167,11 @@ theorem fockSpace_subset_entireGaussianGrowth {α : ℝ} (hα : 0 < α) :
   fun _ hF ↦ ⟨hF.1, _, norm_le_of_mem_fockSpace hα hF⟩
 
 /-- Every set of lower density greater than `α / π` is a set of uniqueness for `F²_α`. -/
-theorem is_uniqueness_set_fockSpace_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ} (hα : 0 < α)
+theorem isUniquenessSet_fockSpace_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ} (hα : 0 < α)
     (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
-    is_uniqueness_set (fockSpace α : Set (ℂ → ℂ)) Z :=
-  is_uniqueness_set_of_subset (fockSpace_subset_entireGaussianGrowth hα)
-    (is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity hZ)
+    IsUniquenessSet (fockSpace α : Set (ℂ → ℂ)) Z :=
+  isUniquenessSet_of_subset (fockSpace_subset_entireGaussianGrowth hα)
+    (isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity hZ)
 
 private lemma shift_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (hF : F ∈ fockSpace α)
     (z : ℂ) : (fun w ↦ F (w + z) * Complex.exp (-(α * conj z * w) - ((α / 2 * ‖z‖ ^ 2 : ℝ) : ℂ))) ∈
@@ -188,7 +188,7 @@ private lemma shift_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (h
 /-- A modified σ-function of `Γ` is not square integrable against the Gaussian measure of the
 critical weight `π / s`, as its weighted modulus is `Γ`-periodic. -/
 private lemma lintegral_enorm_sq_eq_top {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
-    {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) :
+    {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) :
     ∫⁻ z, ‖S z‖ₑ ^ 2 ∂fockMeasure (π / ZLattice.covolume Γ) = ∞ := by
   set s := ZLattice.covolume Γ
   have hs : 0 < s := ZLattice.covolume_pos Γ volume
@@ -243,8 +243,8 @@ private lemma sub_map_analyticOrderAt_nonneg {a : ℕ∞} {n : ℕ} (h : (n : �
     exact_mod_cast (by omega : (0 : ℤ) ≤ m - n)
 
 /-- An entire function vanishing on `Γ` is divisible by a modified σ-function of `Γ`. -/
-private lemma exists_eq_mul_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
-    [IsZLattice ℝ Γ] {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) {H : ℂ → ℂ}
+private lemma exists_eq_mul_of_isModifiedSigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
+    [IsZLattice ℝ Γ] {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) {H : ℂ → ℂ}
     (hH : Differentiable ℂ H) (hzero : ∀ γ ∈ Γ, H γ = 0) :
     ∃ G, Differentiable ℂ G ∧ ∀ z, H z = G z * S z := by
   have hm : MeromorphicOn (H / S) Set.univ := fun z _ ↦
@@ -286,12 +286,12 @@ private lemma exists_le_dist_zlattice (Γ : Submodule ℤ ℂ) [DiscreteTopology
 
 /-- If `G S` grows at most like `exp (π |z|² / (2 s))` for a modified σ-function `S` of `Γ`, then
 the entire function `G` is bounded. -/
-private lemma exists_norm_le_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
-    [IsZLattice ℝ Γ] {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) {G : ℂ → ℂ}
+private lemma exists_norm_le_of_isModifiedSigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
+    [IsZLattice ℝ Γ] {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) {G : ℂ → ℂ}
     (hG : Differentiable ℂ G) {M : ℝ}
     (hM : ∀ z, ‖G z * S z‖ ≤ M * Real.exp (π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2)) :
     ∃ C, ∀ z, ‖G z‖ ≤ C := by
-  obtain ⟨c, hc, hlow⟩ := le_norm_of_is_modified_sigma hS
+  obtain ⟨c, hc, hlow⟩ := le_norm_of_isModifiedSigma hS
   obtain ⟨δ, hδ, hδ₁, hsep⟩ := exists_le_dist_zlattice Γ
   -- Away from `Γ`, the lower bound on `S` bounds `G`.
   have hfar (z : ℂ) (hz : δ ≤ Metric.infDist z Γ) : ‖G z‖ ≤ M / (c * δ) := by
@@ -317,29 +317,29 @@ private lemma exists_norm_le_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [Disc
   · linarith [hsep γ hγ γ' hγ' hne, dist_triangle_left γ γ' w]
 
 /-- Every shifted lattice of covolume at most `π / α` is a set of uniqueness for `F²_α`. -/
-theorem is_uniqueness_set_fockSpace_vadd_zlattice {α : ℝ} (hα : 0 < α) (Γ : Submodule ℤ ℂ)
+theorem isUniquenessSet_fockSpace_vadd_zlattice {α : ℝ} (hα : 0 < α) (Γ : Submodule ℤ ℂ)
     [DiscreteTopology Γ] [IsZLattice ℝ Γ] (hcovol : ZLattice.covolume Γ ≤ π / α) (v : ℂ) :
-    is_uniqueness_set (fockSpace α : Set (ℂ → ℂ)) (v +ᵥ (Γ : Set ℂ)) := by
+    IsUniquenessSet (fockSpace α : Set (ℂ → ℂ)) (v +ᵥ (Γ : Set ℂ)) := by
   intro F hF hzero
   have hcov := ZLattice.covolume_pos Γ volume
   rcases hcovol.lt_or_eq with hlt | heq
   · -- Below the critical covolume, the shifted lattice is too dense.
-    refine is_uniqueness_set_fockSpace_of_lt_lowerDensity hα ?_ F hF hzero
+    refine isUniquenessSet_fockSpace_of_lt_lowerDensity hα ?_ F hF hzero
     rw [lowerDensity_vadd, lowerDensity_zlattice, ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hcov),
       div_lt_iff₀ Real.pi_pos, inv_mul_eq_div, lt_div_iff₀ hcov]
     rw [lt_div_iff₀ hα] at hlt
     linarith
   -- At the critical covolume, divide the shifted function by a modified σ-function.
-  obtain ⟨S, hS⟩ := exists_is_modified_sigma Γ
+  obtain ⟨S, hS⟩ := exists_isModifiedSigma Γ
   set H := fun w ↦ F (w + v) * Complex.exp (-(α * conj v * w) - ((α / 2 * ‖v‖ ^ 2 : ℝ) : ℂ))
   have hH : H ∈ fockSpace α := shift_mem_fockSpace hα hF v
   have hHΓ (γ : ℂ) (hγ : γ ∈ Γ) : H γ = 0 := by
     simp only [H, hzero ⟨γ, hγ, add_comm v γ⟩, Pi.zero_apply, zero_mul]
-  obtain ⟨G, hG, hHG⟩ := exists_eq_mul_of_is_modified_sigma hS hH.1 hHΓ
+  obtain ⟨G, hG, hHG⟩ := exists_eq_mul_of_isModifiedSigma hS hH.1 hHΓ
   have hα' : π / (2 * ZLattice.covolume Γ) = α / 2 := by
     rw [heq]
     field_simp
-  obtain ⟨C, hC⟩ := exists_norm_le_of_is_modified_sigma hS hG fun z ↦ by
+  obtain ⟨C, hC⟩ := exists_norm_le_of_isModifiedSigma hS hG fun z ↦ by
     rw [← hHG, hα']
     exact norm_le_of_mem_fockSpace hα hH z
   have hconst (z : ℂ) : G z = G 0 := hG.apply_eq_apply_of_bounded
@@ -361,21 +361,21 @@ theorem is_uniqueness_set_fockSpace_vadd_zlattice {α : ℝ} (hα : 0 < α) (Γ 
 /-- The (full) polyanalytic Fock space `𝒫ⁿ_α` of polyanalytic functions of order `n` that are
 square integrable against the Gaussian measure `fockMeasure α`. -/
 noncomputable def polyanalyticFockSpace (n : ℕ) (α : ℝ) : Submodule ℂ (ℂ → ℂ) where
-  carrier := {U | is_polyanalytic n U ∧ MemLp U 2 (fockMeasure α)}
-  add_mem' hU hV := ⟨is_polyanalytic_add hU.1 hV.1, hU.2.add hV.2⟩
+  carrier := {U | IsPolyanalytic n U ∧ MemLp U 2 (fockMeasure α)}
+  add_mem' hU hV := ⟨isPolyanalytic_add hU.1 hV.1, hU.2.add hV.2⟩
   zero_mem' := ⟨⟨0, fun _ ↦ differentiable_const (0 : ℂ), fun z ↦ by simp⟩, MemLp.zero⟩
-  smul_mem' c _ hU := ⟨is_polyanalytic_const_smul c hU.1, hU.2.const_smul c⟩
+  smul_mem' c _ hU := ⟨isPolyanalytic_const_smul c hU.1, hU.2.const_smul c⟩
 
 /-- The polyanalytic Fock space of order `1` is the Fock space. -/
 theorem polyanalyticFockSpace_one (α : ℝ) : polyanalyticFockSpace 1 α = fockSpace α :=
-  Submodule.ext fun _ ↦ and_congr_left' is_polyanalytic_one_iff
+  Submodule.ext fun _ ↦ and_congr_left' isPolyanalytic_one_iff
 
 /-- Raising the order `n` or the parameter `α` enlarges the polyanalytic Fock space. -/
 theorem polyanalyticFockSpace_mono {n m : ℕ} {α β : ℝ} (hnm : n ≤ m) (hα : 0 < α)
     (hαβ : α ≤ β) : polyanalyticFockSpace n α ≤ polyanalyticFockSpace m β := by
   have hβ : 0 < β := hα.trans_le hαβ
   intro U hU
-  refine ⟨is_polyanalytic_of_le hnm hU.1,
+  refine ⟨isPolyanalytic_of_le hnm hU.1,
     hU.2.of_measure_le_smul (ENNReal.ofReal_ne_top (r := β / α)) ?_⟩
   rw [fockMeasure, fockMeasure, ← withDensity_smul' _ _ ENNReal.ofReal_ne_top]
   refine withDensity_mono (Filter.Eventually.of_forall fun z ↦ ?_)
@@ -447,8 +447,8 @@ theorem memLp_mul_fockMeasure {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) {V U
 theorem mul_mem_polyanalyticFockSpace {n : ℕ} {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
     {F U : ℂ → ℂ} (hF : F ∈ fockSpace α) (hU : U ∈ polyanalyticFockSpace n β) :
     F * U ∈ polyanalyticFockSpace n (α + β) := by
-  refine ⟨?_, memLp_mul_fockMeasure hα hβ hF.1.continuous (continuous_of_is_polyanalytic hU.1)
+  refine ⟨?_, memLp_mul_fockMeasure hα hβ hF.1.continuous (continuous_of_isPolyanalytic hU.1)
     (norm_le_of_mem_fockSpace hα hF) hU.2⟩
-  simpa using is_polyanalytic_mul (is_polyanalytic_one_iff.mpr hF.1) hU.1
+  simpa using isPolyanalytic_mul (isPolyanalytic_one_iff.mpr hF.1) hU.1
 
 end PhaseRetrieval

@@ -26,31 +26,31 @@ variable {I : Type*}
 
 variable (𝕜) in
 /-- `A` is a lower frame bound for a family of vectors. -/
-def is_lower_frame_bound (A : ℝ) (Φ : I → H) : Prop :=
+def IsLowerFrameBound (A : ℝ) (Φ : I → H) : Prop :=
   0 < A ∧
   ∀ f : H,
     A * ‖f‖ ^ 2 ≤ ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2
 
 /-- A lower frame bound is positive. -/
-theorem is_lower_frame_bound.pos {A : ℝ} {Φ : I → H}
-    (hΦ : is_lower_frame_bound 𝕜 A Φ) :
+theorem IsLowerFrameBound.pos {A : ℝ} {Φ : I → H}
+    (hΦ : IsLowerFrameBound 𝕜 A Φ) :
     0 < A :=
   hΦ.1
 
 /-- The frame-coefficient sum satisfies its specified lower frame bound. -/
-theorem is_lower_frame_bound.le {A : ℝ} {Φ : I → H}
-    (hΦ : is_lower_frame_bound 𝕜 A Φ) (f : H) :
+theorem IsLowerFrameBound.le {A : ℝ} {Φ : I → H}
+    (hΦ : IsLowerFrameBound 𝕜 A Φ) (f : H) :
     A * ‖f‖ ^ 2 ≤ ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 :=
   hΦ.2 f
 
 variable (𝕜) in
 /-- A family has a lower frame bound if it admits some specified lower frame bound. -/
-def has_lower_frame_bound (Φ : I → H) : Prop :=
-  ∃ A : ℝ, is_lower_frame_bound 𝕜 A Φ
+def HasLowerFrameBound (Φ : I → H) : Prop :=
+  ∃ A : ℝ, IsLowerFrameBound 𝕜 A Φ
 
 /-- A family with a lower frame bound densely spans the Hilbert space. -/
-theorem has_lower_frame_bound.topologicalClosure_span_eq_top [CompleteSpace H]
-    {Φ : I → H} (hΦ : has_lower_frame_bound 𝕜 Φ) :
+theorem HasLowerFrameBound.topologicalClosure_span_eq_top [CompleteSpace H]
+    {Φ : I → H} (hΦ : HasLowerFrameBound 𝕜 Φ) :
     Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ := by
   rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
   intro f hf
@@ -68,20 +68,20 @@ theorem has_lower_frame_bound.topologicalClosure_span_eq_top [CompleteSpace H]
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp h_norm)
 
 /-- A specified lower frame bound witnesses that the family has a lower frame bound. -/
-theorem is_lower_frame_bound.has_lower_frame_bound {B : ℝ} {Φ : I → H}
-    (hΦ : is_lower_frame_bound 𝕜 B Φ) :
-    has_lower_frame_bound 𝕜 Φ :=
+theorem IsLowerFrameBound.hasLowerFrameBound {B : ℝ} {Φ : I → H}
+    (hΦ : IsLowerFrameBound 𝕜 B Φ) :
+    HasLowerFrameBound 𝕜 Φ :=
   ⟨B, hΦ⟩
 
 variable (𝕜) in
 /-- Every vector has square-summable analysis coefficients. -/
-def has_square_summable_coefficients (Φ : I → H) : Prop :=
+def HasSquareSummableCoefficients (Φ : I → H) : Prop :=
   ∀ f : H, Summable (fun n : I ↦ ‖⟪f, Φ n⟫_𝕜‖ ^ 2)
 
 /-- The analysis operator of a family with square summable coefficients, as a linear map into
 `ℓ²`. -/
 def analysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients 𝕜 Φ) : H →ₗ[𝕜] lp (fun _ : I ↦ 𝕜) 2 where
+    (hΦ : HasSquareSummableCoefficients 𝕜 Φ) : H →ₗ[𝕜] lp (fun _ : I ↦ 𝕜) 2 where
   toFun f := ⟨fun n ↦ ⟪Φ n, f⟫_𝕜, by
     apply memℓp_gen
     simpa [norm_inner_symm] using hΦ f⟩
@@ -97,20 +97,20 @@ scoped notation "𝓣" => analysisOperator
 
 /-- The entries of the analysis operator are the inner products with the family. -/
 @[simp] theorem analysisOperator_apply (Φ : I → H)
-    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f : H) (n : I) :
+    (hΦ : HasSquareSummableCoefficients 𝕜 Φ) (f : H) (n : I) :
     𝓣 hΦ f n = ⟪Φ n, f⟫_𝕜 :=
   rfl
 
 /-- The squared norm of the analysis coefficients is the sum of their squared magnitudes. -/
 theorem norm_analysisOperator_sq_eq_tsum {Φ : I → H}
-    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f : H) :
+    (hΦ : HasSquareSummableCoefficients 𝕜 Φ) (f : H) :
     ‖𝓣 hΦ f‖ ^ 2 = ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 := by
   simpa [norm_inner_symm] using lp.norm_rpow_eq_tsum (by norm_num) (𝓣 hΦ f)
 
 /-- A lower frame bound `A` bounds the analysis operator from below by `√A`. -/
-theorem is_lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator {A : ℝ} {Φ : I → H}
-    (hA : is_lower_frame_bound 𝕜 A Φ)
-    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f : H) :
+theorem IsLowerFrameBound.sqrt_mul_norm_le_norm_analysisOperator {A : ℝ} {Φ : I → H}
+    (hA : IsLowerFrameBound 𝕜 A Φ)
+    (hΦ : HasSquareSummableCoefficients 𝕜 Φ) (f : H) :
     Real.sqrt A * ‖f‖ ≤ ‖𝓣 hΦ f‖ := by
   rw [← Real.sqrt_sq (norm_nonneg (𝓣 hΦ f)), ← Real.sqrt_sq (norm_nonneg f),
     ← Real.sqrt_mul hA.pos.le]
@@ -121,33 +121,33 @@ theorem is_lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator {A : ℝ} {�
 --       the sum diverges.
 variable (𝕜) in
 /-- `B` is an upper frame bound for a family of vectors. -/
-def is_upper_frame_bound (B : ℝ) (Φ : I → H) : Prop :=
+def IsUpperFrameBound (B : ℝ) (Φ : I → H) : Prop :=
   0 < B ∧
-  (has_square_summable_coefficients 𝕜 Φ) ∧
+  (HasSquareSummableCoefficients 𝕜 Φ) ∧
   ∀ f : H,
     ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 ≤ B * ‖f‖ ^ 2
 
 /-- An upper frame bound is positive. -/
-theorem is_upper_frame_bound.pos {B : ℝ} {Φ : I → H}
-    (hΦ : is_upper_frame_bound 𝕜 B Φ) :
+theorem IsUpperFrameBound.pos {B : ℝ} {Φ : I → H}
+    (hΦ : IsUpperFrameBound 𝕜 B Φ) :
     0 < B :=
   hΦ.1
 
 /-- The squared frame coefficients are summable when an upper frame bound exists. -/
-theorem is_upper_frame_bound.summable {B : ℝ} {Φ : I → H}
-    (hΦ : is_upper_frame_bound 𝕜 B Φ) (f : H) :
+theorem IsUpperFrameBound.summable {B : ℝ} {Φ : I → H}
+    (hΦ : IsUpperFrameBound 𝕜 B Φ) (f : H) :
     Summable (fun n : I ↦ ‖⟪f, Φ n⟫_𝕜‖ ^ 2) :=
   hΦ.2.1 f
 
 /-- The frame-coefficient sum satisfies its specified upper frame bound. -/
-theorem is_upper_frame_bound.le {B : ℝ} {Φ : I → H}
-    (hΦ : is_upper_frame_bound 𝕜 B Φ) (f : H) :
+theorem IsUpperFrameBound.le {B : ℝ} {Φ : I → H}
+    (hΦ : IsUpperFrameBound 𝕜 B Φ) (f : H) :
     ∑' n : I, ‖⟪f, Φ n⟫_𝕜‖ ^ 2 ≤ B * ‖f‖ ^ 2 :=
   hΦ.2.2 f
 
 /-- An upper frame bound `B` bounds the analysis operator by `√B`. -/
-theorem is_upper_frame_bound.norm_analysisOperator_le {B : ℝ} {Φ : I → H}
-    (hΦ : is_upper_frame_bound 𝕜 B Φ) (f : H) :
+theorem IsUpperFrameBound.norm_analysisOperator_le {B : ℝ} {Φ : I → H}
+    (hΦ : IsUpperFrameBound 𝕜 B Φ) (f : H) :
     ‖𝓣 hΦ.summable f‖ ≤ Real.sqrt B * ‖f‖ := by
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg f), ← Real.sqrt_mul hΦ.pos.le]
   exact Real.sqrt_le_sqrt ((norm_analysisOperator_sq_eq_tsum hΦ.summable f).trans_le (hΦ.le f))
@@ -155,86 +155,86 @@ theorem is_upper_frame_bound.norm_analysisOperator_le {B : ℝ} {Φ : I → H}
 variable (𝕜) in
 /-- A family has an upper frame bound if it admits some specified upper frame bound.
 Equivalently, it is a Bessel sequence. -/
-def has_upper_frame_bound (Φ : I → H) : Prop :=
-  ∃ B : ℝ, is_upper_frame_bound 𝕜 B Φ
+def HasUpperFrameBound (Φ : I → H) : Prop :=
+  ∃ B : ℝ, IsUpperFrameBound 𝕜 B Φ
 
 /-- A specified upper frame bound witnesses that the family has an upper frame bound. -/
-theorem is_upper_frame_bound.has_upper_frame_bound {B : ℝ} {Φ : I → H}
-    (hΦ : is_upper_frame_bound 𝕜 B Φ) :
-    has_upper_frame_bound 𝕜 Φ :=
+theorem IsUpperFrameBound.hasUpperFrameBound {B : ℝ} {Φ : I → H}
+    (hΦ : IsUpperFrameBound 𝕜 B Φ) :
+    HasUpperFrameBound 𝕜 Φ :=
   ⟨B, hΦ⟩
 
 /-- A family with an upper frame bound has square-summable analysis coefficients. -/
-theorem has_upper_frame_bound.summable {Φ : I → H}
-    (hΦ : has_upper_frame_bound 𝕜 Φ) :
-    has_square_summable_coefficients 𝕜 Φ := by
+theorem HasUpperFrameBound.summable {Φ : I → H}
+    (hΦ : HasUpperFrameBound 𝕜 Φ) :
+    HasSquareSummableCoefficients 𝕜 Φ := by
   obtain ⟨B, hB⟩ := hΦ
   exact hB.2.1
 
 variable (𝕜) in
 /-- A family of vectors satisfies the frame inequalities with bounds `A` and `B`, where `A ≤ B`. -/
-def is_frame_with_bounds (A B : ℝ) (Φ : I → H) : Prop :=
+def IsFrameWithBounds (A B : ℝ) (Φ : I → H) : Prop :=
   A ≤ B ∧
-  is_lower_frame_bound 𝕜 A Φ ∧
-  is_upper_frame_bound 𝕜 B Φ
+  IsLowerFrameBound 𝕜 A Φ ∧
+  IsUpperFrameBound 𝕜 B Φ
 
 /-- A family with specified frame bounds has the specified upper frame bound. -/
-theorem is_frame_with_bounds.upper_frame_bound {A B : ℝ} {Φ : I → H}
-    (hΦ : is_frame_with_bounds 𝕜 A B Φ) :
-    is_upper_frame_bound 𝕜 B Φ :=
+theorem IsFrameWithBounds.isUpperFrameBound {A B : ℝ} {Φ : I → H}
+    (hΦ : IsFrameWithBounds 𝕜 A B Φ) :
+    IsUpperFrameBound 𝕜 B Φ :=
   hΦ.2.2
 
 /-- A family with specified frame bounds has the specified lower frame bound. -/
-theorem is_frame_with_bounds.lower_frame_bound {A B : ℝ} {Φ : I → H}
-    (hΦ : is_frame_with_bounds 𝕜 A B Φ) :
-    is_lower_frame_bound 𝕜 A Φ :=
+theorem IsFrameWithBounds.isLowerFrameBound {A B : ℝ} {Φ : I → H}
+    (hΦ : IsFrameWithBounds 𝕜 A B Φ) :
+    IsLowerFrameBound 𝕜 A Φ :=
   hΦ.2.1
 
 /-- A family with specified frame bounds has an upper frame bound. -/
-theorem is_frame_with_bounds.has_upper_frame_bound {A B : ℝ} {Φ : I → H}
-    (hΦ : is_frame_with_bounds 𝕜 A B Φ) :
-    has_upper_frame_bound 𝕜 Φ :=
-  hΦ.2.2.has_upper_frame_bound
+theorem IsFrameWithBounds.hasUpperFrameBound {A B : ℝ} {Φ : I → H}
+    (hΦ : IsFrameWithBounds 𝕜 A B Φ) :
+    HasUpperFrameBound 𝕜 Φ :=
+  hΦ.2.2.hasUpperFrameBound
 
 /-- A family with specified frame bounds has a lower frame bound. -/
-theorem is_frame_with_bounds.has_lower_frame_bound {A B : ℝ} {Φ : I → H}
-    (hΦ : is_frame_with_bounds 𝕜 A B Φ) :
-    has_lower_frame_bound 𝕜 Φ :=
-  hΦ.2.1.has_lower_frame_bound
+theorem IsFrameWithBounds.hasLowerFrameBound {A B : ℝ} {Φ : I → H}
+    (hΦ : IsFrameWithBounds 𝕜 A B Φ) :
+    HasLowerFrameBound 𝕜 Φ :=
+  hΦ.2.1.hasLowerFrameBound
 
 variable (𝕜) in
 /-- A family of vectors is a frame if it admits positive lower and upper frame bounds. -/
-def is_frame (Φ : I → H) : Prop :=
-  ∃ A B : ℝ, is_frame_with_bounds 𝕜 A B Φ
+def IsFrame (Φ : I → H) : Prop :=
+  ∃ A B : ℝ, IsFrameWithBounds 𝕜 A B Φ
 
 /-- A frame has a lower frame bound. -/
-theorem is_frame.has_lower_frame_bound {Φ : I → H}
-    (hΦ : is_frame 𝕜 Φ) :
-    has_lower_frame_bound 𝕜 Φ := by
+theorem IsFrame.hasLowerFrameBound {Φ : I → H}
+    (hΦ : IsFrame 𝕜 Φ) :
+    HasLowerFrameBound 𝕜 Φ := by
   obtain ⟨_, _, hAB⟩ := hΦ
-  exact hAB.has_lower_frame_bound
+  exact hAB.hasLowerFrameBound
 
 /-- A frame has an upper frame bound. -/
-theorem is_frame.has_upper_frame_bound {Φ : I → H}
-    (hΦ : is_frame 𝕜 Φ) :
-    has_upper_frame_bound 𝕜 Φ := by
+theorem IsFrame.hasUpperFrameBound {Φ : I → H}
+    (hΦ : IsFrame 𝕜 Φ) :
+    HasUpperFrameBound 𝕜 Φ := by
   obtain ⟨_, _, hAB⟩ := hΦ
-  exact hAB.has_upper_frame_bound
+  exact hAB.hasUpperFrameBound
 
 /-- The vectors of a frame densely span the Hilbert space. -/
-theorem is_frame.topologicalClosure_span_eq_top [CompleteSpace H] {Φ : I → H}
-    (hΦ : is_frame 𝕜 Φ) :
+theorem IsFrame.topologicalClosure_span_eq_top [CompleteSpace H] {Φ : I → H}
+    (hΦ : IsFrame 𝕜 Φ) :
     Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ :=
-  hΦ.has_lower_frame_bound.topologicalClosure_span_eq_top
+  hΦ.hasLowerFrameBound.topologicalClosure_span_eq_top
 
 variable (𝕜) in
 /-- A family is a tight frame if it has equal lower and upper frame bounds. -/
-def is_tight_frame (Φ : I → H) : Prop :=
-  ∃ A : ℝ, is_frame_with_bounds 𝕜 A A Φ
+def IsTightFrame (Φ : I → H) : Prop :=
+  ∃ A : ℝ, IsFrameWithBounds 𝕜 A A Φ
 
 variable (𝕜) in
 /-- A family is a Parseval frame if both of its frame bounds are one. -/
-def is_parseval_frame (Φ : I → H) : Prop :=
-  is_frame_with_bounds 𝕜 1 1 Φ
+def IsParsevalFrame (Φ : I → H) : Prop :=
+  IsFrameWithBounds 𝕜 1 1 Φ
 
 end PhaseRetrieval

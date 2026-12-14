@@ -331,7 +331,7 @@ private lemma norm_le_of_periodic {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ]
 zeros exactly at the points of `Γ` whose modulus, weighted by `exp (-π |z|² / (2 s))` with `s` the
 covolume of `Γ`, is `Γ`-periodic. -/
 @[nolint unusedArguments]
-def is_modified_sigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ]
+def IsModifiedSigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ]
     (S : ℂ → ℂ) : Prop :=
   -- The lattice assumption is unused in the body: it ensures that the covolume of `Γ` is
   -- meaningful.
@@ -388,7 +388,7 @@ private lemma eq_zero_iff_mem_of_quasiPeriods {Γ : Submodule ℤ ℂ} [Discrete
     refine Set.disjoint_left.mpr fun x hx hx' ↦ hzΓ ?_
     obtain ⟨γ, hγ, rfl⟩ := hx'
     simpa using Γ.sub_mem hx hγ
-  refine hS₀ (is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity
+  refine hS₀ (isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity
     (Z := (Γ : Set ℂ) ∪ (z +ᵥ (Γ : Set ℂ))) ?_ S hgrowth ?_)
   · refine (ofReal_lt_two_mul_lowerDensity Γ).trans_le ?_
     rw [two_mul]
@@ -414,8 +414,8 @@ private lemma deriv_ne_zero_of_quasiPeriods {Γ : Submodule ℤ ℂ} [DiscreteTo
     simp [iteratedDeriv_one, hb, hd]
 
 /-- Every lattice in `ℂ` has a modified Weierstrass σ-function. -/
-theorem exists_is_modified_sigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ] :
-    ∃ S, is_modified_sigma Γ S := by
+theorem exists_isModifiedSigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] [IsZLattice ℝ Γ] :
+    ∃ S, IsModifiedSigma Γ S := by
   obtain ⟨ω₁, ω₂, hω₁, hτ, hmem, hcov⟩ := exists_basis Γ
   set τ := ω₂ / ω₁
   have hω₂ : ω₂ = τ * ω₁ := (div_mul_cancel₀ ω₂ hω₁).symm
@@ -446,8 +446,8 @@ theorem exists_is_modified_sigma (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ] 
     (by rw [hb]; exact mul_ne_zero (Complex.exp_ne_zero _) hd₀)
 
 /-- A modified σ-function of `Γ` grows at most like `exp (π |z|² / (2 s))`. -/
-theorem norm_le_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
-    {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) :
+theorem norm_le_of_isModifiedSigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
+    {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) :
     ∃ C, ∀ z, ‖S z‖ ≤ C * Real.exp (π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2) :=
   norm_le_of_periodic hS.1.continuous hS.2.2.2
 
@@ -470,7 +470,7 @@ private lemma infDist_add_mem {Γ : Submodule ℤ ℂ} {γ : ℂ} (hγ : γ ∈ 
 /-- Near every point, a modified σ-function is bounded below by a multiple of the distance to the
 lattice, up to the Gaussian weight. -/
 private lemma exists_local_lower_bound {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
-    {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) (x : ℂ) :
+    {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) (x : ℂ) :
     ∃ ε > 0, ∃ c > 0, ∀ z ∈ Metric.ball x ε, c * min 1 (Metric.infDist z Γ) ≤
       ‖S z‖ * Real.exp (-π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2) := by
   obtain ⟨hd, hzeros, horder, -⟩ := hS
@@ -518,8 +518,8 @@ private lemma exists_local_lower_bound {Γ : Submodule ℤ ℂ} [DiscreteTopolog
 /-- A modified σ-function `S` of `Γ` satisfies
 `c * min 1 (dist z Γ) * exp (π |z|² / (2 s)) ≤ |S z|` for some `c > 0` and all `z`, where `s` is
 the covolume of `Γ`. -/
-theorem le_norm_of_is_modified_sigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
-    {S : ℂ → ℂ} (hS : is_modified_sigma Γ S) :
+theorem le_norm_of_isModifiedSigma {Γ : Submodule ℤ ℂ} [DiscreteTopology Γ] [IsZLattice ℝ Γ]
+    {S : ℂ → ℂ} (hS : IsModifiedSigma Γ S) :
     ∃ c > 0, ∀ z, c * min 1 (Metric.infDist z Γ) *
       Real.exp (π / (2 * ZLattice.covolume Γ) * ‖z‖ ^ 2) ≤ ‖S z‖ := by
   obtain ⟨K, hK, hsub⟩ := exists_isCompact_sub_mem Γ

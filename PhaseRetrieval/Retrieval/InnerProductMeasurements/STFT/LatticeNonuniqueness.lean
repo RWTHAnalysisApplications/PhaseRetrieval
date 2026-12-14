@@ -77,16 +77,16 @@ private lemma norm_stft_add_eq_norm_stft_sub (g : ℝ →₂[volume] ℂ) {s : �
 
 private lemma false_of_window_eq_zero {S : Set (ℝ × ℝ)}
     (H : ∀ f h : ℝ →₂[volume] ℂ, (∀ z ∈ S, ‖𝓥 (0 : ℝ →₂[volume] ℂ) f z‖ =
-      ‖𝓥 (0 : ℝ →₂[volume] ℂ) h z‖) → phase_equivalent ℂ f h) : False := by
+      ‖𝓥 (0 : ℝ →₂[volume] ℂ) h z‖) → PhaseEquivalent ℂ f h) : False := by
   obtain ⟨f, hf⟩ := exists_ne_zero
   have hzero (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) : 𝓥 (0 : ℝ →₂[volume] ℂ) F z = 0 := by
     rw [stft_eq_inner, map_zero, inner_zero_left]
   obtain ⟨α, -, hα⟩ := H f 0 fun z _ ↦ by rw [hzero, hzero]
   exact hf (by rw [hα, smul_zero])
 
-private lemma not_phase_equivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h ≠ 0) {s : ℝ} (hs : s ≠ 0)
+private lemma not_phaseEquivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h ≠ 0) {s : ℝ} (hs : s ≠ 0)
     (ω₀ : ℝ) :
-    ¬ phase_equivalent ℂ
+    ¬ PhaseEquivalent ℂ
       (timeFrequencyShiftₗᵢ (0, ω₀) (h + Complex.I • timeFrequencyShiftₗᵢ (s, 0) h))
       (timeFrequencyShiftₗᵢ (0, ω₀) (h - Complex.I • timeFrequencyShiftₗᵢ (s, 0) h)) := by
   rintro ⟨α, -, hα⟩
@@ -101,29 +101,29 @@ private lemma not_phase_equivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h 
 
 /-- Spectrogram samples on equally spaced horizontal lines `ω ∈ ω₀ + (1 / s) ℤ` never determine
 square-integrable signals up to a global phase, whatever the window. -/
-theorem not_does_PR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
+theorem not_doesPR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
     {S : Set (ℝ × ℝ)} {ω₀ s : ℝ} (hs : 0 < s) (hS : ∀ z ∈ S, ∃ k : ℤ, z.2 = ω₀ + k / s) :
-    ¬ does_PR ℂ (gaborSystem g S) := by
-  rw [does_PR_gaborSystem_iff_norm_stft]
+    ¬ DoesPR ℂ (gaborSystem g S) := by
+  rw [doesPR_gaborSystem_iff_norm_stft]
   intro H
   by_cases hg : g = 0
   · subst hg
     exact false_of_window_eq_zero H
   have hh : reflectionₗᵢ g ≠ 0 := by
     rwa [← norm_ne_zero_iff, LinearIsometry.norm_map, norm_ne_zero_iff]
-  refine not_phase_equivalent_add_sub hh hs.ne' ω₀ (H _ _ fun z hz ↦ ?_)
+  refine not_phaseEquivalent_add_sub hh hs.ne' ω₀ (H _ _ fun z hz ↦ ?_)
   obtain ⟨k, hk⟩ := hS z hz
   rw [stft_timeFrequencyShiftₗᵢ_zero, stft_timeFrequencyShiftₗᵢ_zero, hk, add_sub_cancel_left]
   exact norm_stft_add_eq_norm_stft_sub g hs.ne' z.1 k
 
 /-- Spectrogram samples on a shifted lattice never determine square-integrable signals up to a
 global phase, whatever the window. -/
-theorem not_does_PR_gaborSystem_lattice (g : ℝ →₂[volume] ℂ)
+theorem not_doesPR_gaborSystem_lattice (g : ℝ →₂[volume] ℂ)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (z₀ : ℝ × ℝ) :
-    ¬ does_PR ℂ (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
+    ¬ DoesPR ℂ (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
   obtain ⟨c, ω₀, s, hs, hΛ⟩ := exists_parallel_lines_of_isZLattice Λ z₀
-  rw [← (chirpₗᵢ c).apply_symm_apply g, does_PR_gaborSystem_chirpₗᵢ_iff]
-  refine not_does_PR_gaborSystem_of_subset_lines _ (ω₀ := ω₀) hs ?_
+  rw [← (chirpₗᵢ c).apply_symm_apply g, doesPR_gaborSystem_chirpₗᵢ_iff]
+  refine not_doesPR_gaborSystem_of_subset_lines _ (ω₀ := ω₀) hs ?_
   rintro _ ⟨z, hz, rfl⟩
   obtain ⟨k, hk⟩ := hΛ z hz
   exact ⟨k, by simpa [smul_eq_mul] using hk⟩

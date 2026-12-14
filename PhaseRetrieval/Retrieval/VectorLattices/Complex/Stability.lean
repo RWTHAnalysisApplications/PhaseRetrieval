@@ -18,10 +18,10 @@ equipped with a quasi-seminorm:
 The scope `QuasiNormedSelfAdjoint` equips `selfAdjoint Z` with the ambient quasi-seminorm.
 
 Both inequalities hold for all `f, g ∈ s`, with `C > 0` and `0 < γ ≤ 1`.
-Predicates ending in `_with` fix the supplied parameters, whereas omitted parameters are
+Predicates ending in `With` fix the supplied parameters, whereas omitted parameters are
 existentially quantified:
-* `does_lipschitz_SPR` asserts Lipschitz-SPR for some constant `C`.
-* `does_lipschitz_SPR_with` specifies the stability constant `C`.
+* `DoesLipschitzSPR` asserts Lipschitz-SPR for some constant `C`.
+* `DoesLipschitzSPRWith` specifies the stability constant `C`.
 
 It establishes that:
 * SPR implies PR under positive definiteness and scalar homogeneity.
@@ -50,69 +50,69 @@ variable [ComplexVectorLattice Z]
 
 /-! ## Lipschitz-SPR -/
 
-/-- Specializes `PhaseRetrieval.has_lipschitz_SPR_on` to `f ↦ |f|_ℂ` over `ℂ`.
+/-- Specializes `PhaseRetrieval.HasLipschitzSPROn` to `f ↦ |f|_ℂ` over `ℂ`.
 
 A subset `s ⊆ Z` does `C`-Lipschitz-SPR when `C > 0` and
 `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
-def does_lipschitz_SPR_with (C : ℝ) (s : Set Z) : Prop :=
-  PhaseRetrieval.has_lipschitz_SPR_on ℂ (fun f : Z ↦ |f|_ℂ) C s
+def DoesLipschitzSPRWith (C : ℝ) (s : Set Z) : Prop :=
+  PhaseRetrieval.HasLipschitzSPROn ℂ (fun f : Z ↦ |f|_ℂ) C s
 
 /-- The defining inequality for `C`-Lipschitz-SPR, expressed using an infimum over
 complex scalars of norm one. -/
-theorem does_lipschitz_SPR_with_iff (C : ℝ) (s : Set Z) :
-    does_lipschitz_SPR_with C s ↔
+theorem doesLipschitzSPRWith_iff (C : ℝ) (s : Set Z) :
+    DoesLipschitzSPRWith C s ↔
       0 < C ∧ ∀ f ∈ s, ∀ g ∈ s,
         inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖ := by
   rfl
 
 /-- A subset `s ⊆ Z` does Lipschitz-SPR when there exists `C > 0` such that
 `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
-def does_lipschitz_SPR (s : Set Z) : Prop :=
-  ∃ C : ℝ, does_lipschitz_SPR_with C s
+def DoesLipschitzSPR (s : Set Z) : Prop :=
+  ∃ C : ℝ, DoesLipschitzSPRWith C s
 
 /-! ## Hölder-SPR -/
 
-/-- Specializes `PhaseRetrieval.has_holder_SPR_on` to `f ↦ |f|_ℂ` over `ℂ`.
+/-- Specializes `PhaseRetrieval.HasHolderSPROn` to `f ↦ |f|_ℂ` over `ℂ`.
 
 A subset `s ⊆ Z` does `(C, γ)`-Hölder-SPR when `C > 0`, `0 < γ ≤ 1`, and, for `f, g ∈ s`,
 `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
-def does_holder_SPR_with (C γ : ℝ) (s : Set Z) : Prop :=
-  PhaseRetrieval.has_holder_SPR_on ℂ (fun f : Z ↦ |f|_ℂ) C γ s
+def DoesHolderSPRWith (C γ : ℝ) (s : Set Z) : Prop :=
+  PhaseRetrieval.HasHolderSPROn ℂ (fun f : Z ↦ |f|_ℂ) C γ s
 
 /-- The defining inequality for `(C, γ)`-Hölder-SPR, expressed using an infimum over
 complex scalars of norm one. -/
-theorem does_holder_SPR_with_iff (C γ : ℝ) (s : Set Z) :
-    does_holder_SPR_with C γ s ↔
+theorem doesHolderSPRWith_iff (C γ : ℝ) (s : Set Z) :
+    DoesHolderSPRWith C γ s ↔
       0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f ∈ s, ∀ g ∈ s,
         inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ) := by
   rfl
 
 /-- A subset `s ⊆ Z` does `γ`-Hölder-SPR when `0 < γ ≤ 1` and there exists `C > 0`
 such that the `(C, γ)`-Hölder-SPR inequality holds for all `f, g ∈ s`. -/
-def does_gamma_holder_SPR_with (γ : ℝ) (s : Set Z) : Prop :=
-  ∃ C : ℝ, does_holder_SPR_with C γ s
+def DoesGammaHolderSPRWith (γ : ℝ) (s : Set Z) : Prop :=
+  ∃ C : ℝ, DoesHolderSPRWith C γ s
 
 /-- A subset `s ⊆ Z` does Hölder-SPR when there exist `C > 0` and `0 < γ ≤ 1`
 such that the `(C, γ)`-Hölder-SPR inequality holds for all `f, g ∈ s`. -/
-def does_holder_SPR (s : Set Z) : Prop :=
-  ∃ C γ : ℝ, does_holder_SPR_with C γ s
+def DoesHolderSPR (s : Set Z) : Prop :=
+  ∃ C γ : ℝ, DoesHolderSPRWith C γ s
 
 /-! ## Comparison of stability notions -/
 
 /-- `(C, 1)`-Hölder-SPR is equivalent to `C`-Lipschitz-SPR. -/
-theorem does_holder_SPR_with_one_iff {C : ℝ} {s : Set Z} :
-    does_holder_SPR_with C 1 s ↔ does_lipschitz_SPR_with C s :=
-  PhaseRetrieval.has_holder_SPR_on_one_iff
+theorem doesHolderSPRWith_one_iff {C : ℝ} {s : Set Z} :
+    DoesHolderSPRWith C 1 s ↔ DoesLipschitzSPRWith C s :=
+  PhaseRetrieval.hasHolderSPROn_one_iff
 
 /-- If the modulus preserves norms, every complex subspace of dimension at most one
 has Lipschitz-SPR with constant one. -/
-theorem does_lipschitz_SPR_with_of_rank_le_one_of_norm_modulus [NormSMulClass ℂ Z]
+theorem doesLipschitzSPRWith_of_rank_le_one_of_norm_modulus [NormSMulClass ℂ Z]
     (hmod : ∀ f : Z, ‖|f|_ℂ‖ = ‖f‖)
     (F : Submodule ℂ Z) (hF : Module.rank ℂ F ≤ 1) :
-    does_lipschitz_SPR_with 1 (F : Set Z) := by
+    DoesLipschitzSPRWith 1 (F : Set Z) := by
   let : NormSMulClass ℝ Z := ⟨fun a f ↦ by
     rw [← Complex.coe_smul, norm_smul, Complex.norm_real]⟩
-  exact PhaseRetrieval.has_lipschitz_SPR_on_of_rank_le_one
+  exact PhaseRetrieval.hasLipschitzSPROn_of_rank_le_one
     (𝕜 := ℂ) (fun f : Z ↦ (|f|_ℂ : Z))
     (fun a f ↦ by
       simpa only [ComplexVectorLattice.coe_smul, selfAdjoint.val_smul] using
@@ -135,38 +135,38 @@ variable [NormSMulClass ℂ Z]
 
 /-- Under Lipschitz-SPR, `|f|_ℂ = |g|_ℂ` implies phase equivalence
 for `f, g ∈ s`. -/
-theorem does_PR_of_does_lipschitz_SPR
-    {s : Set Z} (h : does_lipschitz_SPR s) :
-    does_PR s :=
+theorem doesPR_of_doesLipschitzSPR
+    {s : Set Z} (h : DoesLipschitzSPR s) :
+    DoesPR s :=
   h.elim fun _ hC ↦
-    PhaseRetrieval.is_phase_retrievable_on_of_has_lipschitz_SPR_on hC
+    PhaseRetrieval.isPhaseRetrievableOn_of_hasLipschitzSPROn hC
 
 /-- Under Hölder-SPR, `|f|_ℂ = |g|_ℂ` implies phase equivalence
 for `f, g ∈ s`. -/
-theorem does_PR_of_does_holder_SPR
-    {s : Set Z} (h : does_holder_SPR s) :
-    does_PR s :=
+theorem doesPR_of_doesHolderSPR
+    {s : Set Z} (h : DoesHolderSPR s) :
+    DoesPR s :=
   h.elim fun _ hC ↦ hC.elim fun _ hγ ↦
-    PhaseRetrieval.is_phase_retrievable_on_of_has_holder_SPR_on hγ
+    PhaseRetrieval.isPhaseRetrievableOn_of_hasHolderSPROn hγ
 
 omit [NormSMulClass ℂ Z] in
 /-- If the modulus preserves norms and `s` contains zero and a nonzero vector,
 every Lipschitz-SPR recovery constant on `s` is at least one. -/
-theorem one_le_of_does_lipschitz_SPR_with_of_norm_modulus
+theorem one_le_of_doesLipschitzSPRWith_of_norm_modulus
     (hmod : ∀ f : Z, ‖|f|_ℂ‖ = ‖f‖)
     {C : ℝ} {s : Set Z} (hzero : (0 : Z) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : does_lipschitz_SPR_with C s) : 1 ≤ C :=
-  PhaseRetrieval.one_le_of_has_lipschitz_SPR_on
+    (h : DoesLipschitzSPRWith C s) : 1 ≤ C :=
+  PhaseRetrieval.one_le_of_hasLipschitzSPROn
     (𝕜 := ℂ) (M := fun f : Z ↦ (|f|_ℂ : Z)) hmod hzero hs h
 
 omit [NormSMulClass ℂ Z] in
 /-- If the modulus preserves norms and `s` contains zero and a nonzero vector,
 every Hölder-SPR recovery constant on `s` is at least one. -/
-theorem one_le_of_does_holder_SPR_with_of_norm_modulus
+theorem one_le_of_doesHolderSPRWith_of_norm_modulus
     (hmod : ∀ f : Z, ‖|f|_ℂ‖ = ‖f‖)
     {C γ : ℝ} {s : Set Z} (hzero : (0 : Z) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : does_holder_SPR_with C γ s) : 1 ≤ C :=
-  PhaseRetrieval.one_le_of_has_holder_SPR_on
+    (h : DoesHolderSPRWith C γ s) : 1 ≤ C :=
+  PhaseRetrieval.one_le_of_hasHolderSPROn
     (𝕜 := ℂ) (M := fun f : Z ↦ (|f|_ℂ : Z)) hmod hzero hs h
 
 end QuasiNorm
@@ -182,26 +182,26 @@ variable [ComplexVectorLattice Z] [NormSMulClass ℂ Z]
 
 /-- For a continuous quasi-seminorm and modulus, Lipschitz stability extends
 to the closure in the induced topology with the same constant. -/
-theorem does_lipschitz_SPR_with_closure_of_continuous_norm
+theorem doesLipschitzSPRWith_closure_of_continuous_norm
     (hnorm : @Continuous Z ℝ (IsQuasiSeminorm.topology Z) _ (fun f : Z ↦ ‖f‖))
     (hmod : @Continuous Z Z (IsQuasiSeminorm.topology Z) (IsQuasiSeminorm.topology Z)
       (fun f : Z ↦ (|f|_ℂ : Z)))
-    {C : ℝ} {s : Set Z} (h : does_lipschitz_SPR_with C s) :
+    {C : ℝ} {s : Set Z} (h : DoesLipschitzSPRWith C s) :
     let _ : TopologicalSpace Z := IsQuasiSeminorm.topology Z
-    does_lipschitz_SPR_with C (closure s) :=
-  PhaseRetrieval.has_lipschitz_SPR_on_closure_of_continuous_norm
+    DoesLipschitzSPRWith C (closure s) :=
+  PhaseRetrieval.hasLipschitzSPROn_closure_of_continuous_norm
     (M := fun f : Z ↦ (|f|_ℂ : Z)) hnorm hnorm hmod h
 
 /-- For a continuous quasi-seminorm and modulus, Hölder stability extends
 to the closure in the induced topology with the same constant and exponent. -/
-theorem does_holder_SPR_with_closure_of_continuous_norm
+theorem doesHolderSPRWith_closure_of_continuous_norm
     (hnorm : @Continuous Z ℝ (IsQuasiSeminorm.topology Z) _ (fun f : Z ↦ ‖f‖))
     (hmod : @Continuous Z Z (IsQuasiSeminorm.topology Z) (IsQuasiSeminorm.topology Z)
       (fun f : Z ↦ (|f|_ℂ : Z)))
-    {C γ : ℝ} {s : Set Z} (h : does_holder_SPR_with C γ s) :
+    {C γ : ℝ} {s : Set Z} (h : DoesHolderSPRWith C γ s) :
     let _ : TopologicalSpace Z := IsQuasiSeminorm.topology Z
-    does_holder_SPR_with C γ (closure s) :=
-  PhaseRetrieval.has_holder_SPR_on_closure_of_continuous_norm
+    DoesHolderSPRWith C γ (closure s) :=
+  PhaseRetrieval.hasHolderSPROn_closure_of_continuous_norm
     (M := fun f : Z ↦ (|f|_ℂ : Z)) hnorm hnorm hmod h
 
 end QuasiSeminormClosure
@@ -213,11 +213,11 @@ variable [StarAddMonoid Z] [StarModule ℂ Z]
 variable [Lattice (selfAdjoint Z)] [IsOrderedAddMonoid (selfAdjoint Z)]
 
 /-- For every `0 < γ ≤ 1`, `C`-Lipschitz-SPR implies `(C, γ)`-Hölder-SPR. -/
-theorem does_holder_SPR_with_of_does_lipschitz_SPR_with
+theorem doesHolderSPRWith_of_doesLipschitzSPRWith
     [ComplexBanachLattice Z] {C γ : ℝ} {s : Set Z} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : does_lipschitz_SPR_with C s) :
-    does_holder_SPR_with C γ s :=
-  PhaseRetrieval.has_holder_SPR_on_of_lipschitz_of_norm_le
+    (h : DoesLipschitzSPRWith C s) :
+    DoesHolderSPRWith C γ s :=
+  PhaseRetrieval.hasHolderSPROn_of_lipschitz_of_norm_le
     (𝕜 := ℂ) (fun f ↦ (ComplexBanachLattice.norm_modulus f).le) hγ hγ₁ h
 
 /-! ## Stability passes to closures -/
@@ -229,49 +229,49 @@ private lemma continuous_modulus [ComplexBanachLattice Z] :
       ComplexBanachLattice.norm_modulus_sub_modulus_le f g).continuous
 
 /-- If `s` does `C`-Lipschitz-SPR, then `closure s` does so with the same constant `C`. -/
-theorem does_lipschitz_SPR_with_closure
-    [ComplexBanachLattice Z] {C : ℝ} {s : Set Z} (h : does_lipschitz_SPR_with C s) :
-    does_lipschitz_SPR_with C (closure s) :=
-  PhaseRetrieval.has_lipschitz_SPR_on_closure continuous_modulus h
+theorem doesLipschitzSPRWith_closure
+    [ComplexBanachLattice Z] {C : ℝ} {s : Set Z} (h : DoesLipschitzSPRWith C s) :
+    DoesLipschitzSPRWith C (closure s) :=
+  PhaseRetrieval.hasLipschitzSPROn_closure continuous_modulus h
 
 /-- If `s` does `(C, γ)`-Hölder-SPR, then `closure s` does so with the same `C` and `γ`. -/
-theorem does_holder_SPR_with_closure
-    [ComplexBanachLattice Z] {C γ : ℝ} {s : Set Z} (h : does_holder_SPR_with C γ s) :
-    does_holder_SPR_with C γ (closure s) :=
-  PhaseRetrieval.has_holder_SPR_on_closure continuous_modulus h
+theorem doesHolderSPRWith_closure
+    [ComplexBanachLattice Z] {C γ : ℝ} {s : Set Z} (h : DoesHolderSPRWith C γ s) :
+    DoesHolderSPRWith C γ (closure s) :=
+  PhaseRetrieval.hasHolderSPROn_closure continuous_modulus h
 
 /-! ## Basic properties -/
 
 /-- Every complex linear subspace `F ⊆ Z` of dimension at most one does `1`-Lipschitz-SPR. -/
-theorem does_lipschitz_SPR_with_of_rank_le_one [ComplexBanachLattice Z]
+theorem doesLipschitzSPRWith_of_rank_le_one [ComplexBanachLattice Z]
     (F : Submodule ℂ Z) (hF : Module.rank ℂ F ≤ 1) :
-    does_lipschitz_SPR_with 1 (F : Set Z) :=
-  does_lipschitz_SPR_with_of_rank_le_one_of_norm_modulus
+    DoesLipschitzSPRWith 1 (F : Set Z) :=
+  doesLipschitzSPRWith_of_rank_le_one_of_norm_modulus
     ComplexBanachLattice.norm_modulus F hF
 
 /-- Every complex linear subspace `F ⊆ Z` of dimension at most one does `(1, γ)`-Hölder-SPR
 for every `0 < γ ≤ 1`. -/
-theorem does_holder_SPR_with_of_rank_le_one [ComplexBanachLattice Z]
+theorem doesHolderSPRWith_of_rank_le_one [ComplexBanachLattice Z]
     {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
     (F : Submodule ℂ Z) (hF : Module.rank ℂ F ≤ 1) :
-    does_holder_SPR_with 1 γ (F : Set Z) :=
-  does_holder_SPR_with_of_does_lipschitz_SPR_with hγ hγ₁
-    (does_lipschitz_SPR_with_of_rank_le_one F hF)
+    DoesHolderSPRWith 1 γ (F : Set Z) :=
+  doesHolderSPRWith_of_doesLipschitzSPRWith hγ hγ₁
+    (doesLipschitzSPRWith_of_rank_le_one F hF)
 
 /-- If `0 ∈ s` and `s` contains a nonzero vector, every Lipschitz-SPR constant
 satisfies `1 ≤ C`. -/
-theorem one_le_of_does_lipschitz_SPR_with
+theorem one_le_of_doesLipschitzSPRWith
     [ComplexBanachLattice Z] {C : ℝ} {s : Set Z} (hzero : (0 : Z) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : does_lipschitz_SPR_with C s) : 1 ≤ C :=
-  one_le_of_does_lipschitz_SPR_with_of_norm_modulus
+    (h : DoesLipschitzSPRWith C s) : 1 ≤ C :=
+  one_le_of_doesLipschitzSPRWith_of_norm_modulus
     ComplexBanachLattice.norm_modulus hzero hs h
 
 /-- If `0 ∈ s` and `s` contains a nonzero vector, every Hölder-SPR constant
 satisfies `1 ≤ C`. -/
-theorem one_le_of_does_holder_SPR_with
+theorem one_le_of_doesHolderSPRWith
     [ComplexBanachLattice Z] {C γ : ℝ} {s : Set Z} (hzero : (0 : Z) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : does_holder_SPR_with C γ s) : 1 ≤ C :=
-  one_le_of_does_holder_SPR_with_of_norm_modulus
+    (h : DoesHolderSPRWith C γ s) : 1 ≤ C :=
+  one_le_of_doesHolderSPRWith_of_norm_modulus
     ComplexBanachLattice.norm_modulus hzero hs h
 
 end BanachLattice

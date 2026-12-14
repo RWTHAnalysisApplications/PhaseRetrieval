@@ -21,37 +21,37 @@ variable [Lattice (selfAdjoint Z)] [IsOrderedAddMonoid (selfAdjoint Z)]
 variable [ComplexVectorLattice Z]
 
 /-- A subset `s ⊆ Z` does PR when equal lattice moduli determine its vectors
-up to a complex scalar of norm one. This specializes Core's `PhaseRetrieval.is_phase_retrievable_on`
+up to a complex scalar of norm one. This specializes Core's `PhaseRetrieval.IsPhaseRetrievableOn`
 to the measurement map `f ↦ |f|_ℂ` and scalar field `ℂ`.
 
 The name follows the usual wording in vector and Banach lattice theory: a subset “does PR” (with
-respect to the ambient lattice modulus). We omit `_on` because the measurement map is fixed in
+respect to the ambient lattice modulus). We omit `On` because the measurement map is fixed in
 this setting and the subset is already an explicit argument. -/
-def does_PR (s : Set Z) : Prop :=
-  is_phase_retrievable_on ℂ (fun f : Z ↦ |f|_ℂ) s
+def DoesPR (s : Set Z) : Prop :=
+  IsPhaseRetrievableOn ℂ (fun f : Z ↦ |f|_ℂ) s
 
 /-- A subset `s ⊆ Z` of a complex vector lattice does PR iff
 equal lattice moduli determine vectors up to a complex scalar of norm one. -/
-theorem does_PR_iff (s : Set Z) :
-    does_PR s ↔
+theorem doesPR_iff (s : Set Z) :
+    DoesPR s ↔
       ∀ f ∈ s, ∀ g ∈ s, |f|_ℂ = |g|_ℂ →
         ∃ α : ℂ, ‖α‖ = 1 ∧ f = α • g := by
   rfl
 
 /-- If `s ⊆ t ⊆ Z` and `t` does PR, then `s` does PR as well. -/
-theorem does_PR_of_subset {s t : Set Z} (hst : s ⊆ t)
-    (ht : does_PR t) : does_PR s :=
-  is_retrievable_on_of_subset hst ht
+theorem doesPR_of_subset {s t : Set Z} (hst : s ⊆ t)
+    (ht : DoesPR t) : DoesPR s :=
+  isRetrievableOn_of_subset hst ht
 
 /-- The zero subspace of a complex vector lattice `Z` does PR. -/
-theorem does_PR_bot :
-    does_PR ((⊥ : Submodule ℂ Z) : Set Z) :=
-  is_phase_retrievable_on_bot (𝕜 := ℂ) (fun f : Z ↦ |f|_ℂ)
+theorem doesPR_bot :
+    DoesPR ((⊥ : Submodule ℂ Z) : Set Z) :=
+  isPhaseRetrievableOn_bot (𝕜 := ℂ) (fun f : Z ↦ |f|_ℂ)
 
 /-- The complex linear subspace spanned by a vector `u ∈ Z` does PR. -/
-theorem does_PR_span_singleton (u : Z) :
-    does_PR (Submodule.span ℂ {u} : Set Z) :=
-  is_phase_retrievable_on_span_singleton (𝕜 := ℂ)
+theorem doesPR_span_singleton (u : Z) :
+    DoesPR (Submodule.span ℂ {u} : Set Z) :=
+  isPhaseRetrievableOn_span_singleton (𝕜 := ℂ)
     (fun f : Z ↦ |f|_ℂ)
     (fun a f ↦ by
       simpa only [← Subtype.coe_inj, ComplexVectorLattice.coe_smul,
@@ -59,9 +59,9 @@ theorem does_PR_span_singleton (u : Z) :
     (fun f ↦ (ComplexVectorLattice.modulus_eq_zero_iff f).mp) u
 
 /-- A complex linear subspace `F ⊆ Z` with dimension at most one does PR. -/
-theorem does_PR_of_rank_le_one (F : Submodule ℂ Z)
-    (hF : Module.rank ℂ F ≤ 1) : does_PR (F : Set Z) :=
-  is_phase_retrievable_on_of_rank_le_one (𝕜 := ℂ)
+theorem doesPR_of_rank_le_one (F : Submodule ℂ Z)
+    (hF : Module.rank ℂ F ≤ 1) : DoesPR (F : Set Z) :=
+  isPhaseRetrievableOn_of_rank_le_one (𝕜 := ℂ)
     (fun f : Z ↦ |f|_ℂ)
     (fun a f ↦ by
       simpa only [← Subtype.coe_inj, ComplexVectorLattice.coe_smul,

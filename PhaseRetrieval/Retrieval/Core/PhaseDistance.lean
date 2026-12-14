@@ -206,8 +206,8 @@ theorem IsPhaseDistanceAttained.of_continuous_norm [NormSMulClass 𝕜 E]
   exists_eq_norm_sub_smul := exists_phaseDistance_eq_norm_sub_smul_of_continuous_norm h
 
 /-- Phase-equivalent vectors have zero phase distance, even for a quasi-seminorm. -/
-theorem phaseDistance_eq_zero_of_phase_equivalent {f g : E}
-    (h : phase_equivalent 𝕜 f g) : inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 := by
+theorem phaseDistance_eq_zero_of_phaseEquivalent {f g : E}
+    (h : PhaseEquivalent 𝕜 f g) : inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 := by
   rcases h with ⟨α, hα, hfg⟩
   exact le_antisymm
     (by simpa only [hfg, sub_self, IsQuasiSeminorm.norm_zero] using
@@ -344,7 +344,7 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiNorm E] [NormSMulClas
 
 /-- Two vectors have zero phase distance exactly when they are phase equivalent. -/
 @[simp] theorem phaseDistance_eq_zero_iff (f g : E) :
-    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 ↔ phase_equivalent 𝕜 f g := by
+    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 ↔ PhaseEquivalent 𝕜 f g := by
   constructor
   · intro h
     let : TopologicalSpace E := IsQuasiSeminorm.topology E
@@ -362,7 +362,7 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiNorm E] [NormSMulClas
         ⟨‖f - g‖, 1, norm_one, by rw [one_smul]⟩) (h.symm ▸ hε)
     exact ⟨α • g, ⟨α, by simpa only [Metric.mem_sphere, dist_zero_right] using hα, rfl⟩,
       by simpa only [IsQuasiSeminorm.mem_ball, IsQuasiSeminorm.norm_sub_rev] using hd⟩
-  · exact phaseDistance_eq_zero_of_phase_equivalent
+  · exact phaseDistance_eq_zero_of_phaseEquivalent
 
 end QuasiNorm
 

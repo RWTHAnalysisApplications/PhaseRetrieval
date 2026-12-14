@@ -23,7 +23,7 @@ namespace PhaseRetrieval
 
 /-- A function is polyanalytic of order `n` if it has degree less than `n` in `conj z`, that is,
 `U z = ∑_{k < n} conj z ^ k * a_k z` for entire functions `a_k` (equivalently `∂̄ⁿ U = 0`). -/
-def is_polyanalytic (n : ℕ) (U : ℂ → ℂ) : Prop :=
+def IsPolyanalytic (n : ℕ) (U : ℂ → ℂ) : Prop :=
   ∃ a : Fin n → ℂ → ℂ, (∀ k, Differentiable ℂ (a k)) ∧
     ∀ z, U z = ∑ k : Fin n, conj z ^ (k : ℕ) * a k z
 
@@ -90,14 +90,14 @@ theorem eq_of_sum_conj_pow_mul_eq {n : ℕ} {a b : Fin n → ℂ → ℂ} (ha : 
   exact sub_eq_zero.mp hz
 
 /-- Polyanalytic functions are continuous. -/
-theorem continuous_of_is_polyanalytic {n : ℕ} {U : ℂ → ℂ} (hU : is_polyanalytic n U) :
+theorem continuous_of_isPolyanalytic {n : ℕ} {U : ℂ → ℂ} (hU : IsPolyanalytic n U) :
     Continuous U := by
   obtain ⟨a, ha, hU⟩ := hU
   rw [show U = fun z ↦ ∑ k : Fin n, conj z ^ (k : ℕ) * a k z from funext hU]
   exact continuous_finsetSum _ fun k _ ↦ (Complex.continuous_conj.pow _).mul (ha k).continuous
 
 /-- The polyanalytic functions of order `1` are the entire functions. -/
-theorem is_polyanalytic_one_iff {U : ℂ → ℂ} : is_polyanalytic 1 U ↔ Differentiable ℂ U := by
+theorem isPolyanalytic_one_iff {U : ℂ → ℂ} : IsPolyanalytic 1 U ↔ Differentiable ℂ U := by
   constructor
   · rintro ⟨a, ha, hU⟩
     have : U = a 0 := funext fun z ↦ by simpa using hU z
@@ -106,8 +106,8 @@ theorem is_polyanalytic_one_iff {U : ℂ → ℂ} : is_polyanalytic 1 U ↔ Diff
     exact ⟨fun _ ↦ U, fun _ ↦ hU, fun z ↦ by simp⟩
 
 /-- A polyanalytic function of order `n` is polyanalytic of every order `m ≥ n`. -/
-theorem is_polyanalytic_of_le {n m : ℕ} {U : ℂ → ℂ} (hnm : n ≤ m) (hU : is_polyanalytic n U) :
-    is_polyanalytic m U := by
+theorem isPolyanalytic_of_le {n m : ℕ} {U : ℂ → ℂ} (hnm : n ≤ m) (hU : IsPolyanalytic n U) :
+    IsPolyanalytic m U := by
   obtain ⟨a, ha, hU⟩ := hU
   refine ⟨fun k ↦ if h : (k : ℕ) < n then a ⟨k, h⟩ else 0, fun k ↦ ?_, fun z ↦ ?_⟩
   · dsimp only
@@ -123,24 +123,24 @@ theorem is_polyanalytic_of_le {n m : ℕ} {U : ℂ → ℂ} (hnm : n ≤ m) (hU 
   · simp [f, Finset.mem_range.not.mp hk]
 
 /-- Polyanalytic functions of order `n` are closed under addition. -/
-theorem is_polyanalytic_add {n : ℕ} {U V : ℂ → ℂ} (hU : is_polyanalytic n U)
-    (hV : is_polyanalytic n V) : is_polyanalytic n (U + V) := by
+theorem isPolyanalytic_add {n : ℕ} {U V : ℂ → ℂ} (hU : IsPolyanalytic n U)
+    (hV : IsPolyanalytic n V) : IsPolyanalytic n (U + V) := by
   obtain ⟨a, ha, hU⟩ := hU
   obtain ⟨b, hb, hV⟩ := hV
   exact ⟨fun k ↦ a k + b k, fun k ↦ Differentiable.add (ha k) (hb k), fun z ↦ by
     simp [hU z, hV z, mul_add, Finset.sum_add_distrib]⟩
 
 /-- Polyanalytic functions of order `n` are closed under scalar multiplication. -/
-theorem is_polyanalytic_const_smul {n : ℕ} {U : ℂ → ℂ} (c : ℂ) (hU : is_polyanalytic n U) :
-    is_polyanalytic n (c • U) := by
+theorem isPolyanalytic_const_smul {n : ℕ} {U : ℂ → ℂ} (c : ℂ) (hU : IsPolyanalytic n U) :
+    IsPolyanalytic n (c • U) := by
   obtain ⟨a, ha, hU⟩ := hU
   exact ⟨fun k ↦ c • a k, fun k ↦ Differentiable.const_smul (ha k) c, fun z ↦ by
     simp [hU z, Finset.mul_sum, mul_left_comm]⟩
 
 /-- The product of polyanalytic functions of orders `n` and `m` is polyanalytic of order
 `n + m - 1`. -/
-theorem is_polyanalytic_mul {n m : ℕ} {U V : ℂ → ℂ} (hU : is_polyanalytic n U)
-    (hV : is_polyanalytic m V) : is_polyanalytic (n + m - 1) (U * V) := by
+theorem isPolyanalytic_mul {n m : ℕ} {U V : ℂ → ℂ} (hU : IsPolyanalytic n U)
+    (hV : IsPolyanalytic m V) : IsPolyanalytic (n + m - 1) (U * V) := by
   obtain ⟨a, ha, hU⟩ := hU
   obtain ⟨b, hb, hV⟩ := hV
   -- The coefficient of `conj z ^ k` collects the products `a i * b j` with `i + j = k`.
@@ -163,8 +163,8 @@ theorem is_polyanalytic_mul {n m : ℕ} {U V : ℂ → ℂ} (hU : is_polyanalyti
 
 /-- The translation-invariant derivative `F' - α * conj z * F` of an entire function is
 polyanalytic of order `2`. -/
-theorem is_polyanalytic_fockDeriv (α : ℝ) {F : ℂ → ℂ} (hF : Differentiable ℂ F) :
-    is_polyanalytic 2 (𝓓 α F) := by
+theorem isPolyanalytic_fockDeriv (α : ℝ) {F : ℂ → ℂ} (hF : Differentiable ℂ F) :
+    IsPolyanalytic 2 (𝓓 α F) := by
   refine ⟨![deriv F, fun z ↦ -α * F z], fun k ↦ ?_, fun z ↦ ?_⟩
   · fin_cases k
     · exact fun z ↦ (hF.analyticAt z).deriv.differentiableAt

@@ -75,12 +75,12 @@ private lemma inf_abs_add_sub_eq_zero_of_abs_eq (u v : E) (h : |u| = |v|) :
 
 /-- A real linear subspace `F ⊆ E` does PR iff `F` contains no pair of
 nonzero disjoint vectors. -/
-theorem does_PR_iff_abs_inf_abs_ne_zero
+theorem doesPR_iff_abs_inf_abs_ne_zero
     (F : Submodule ℝ E) :
-    does_PR (F : Set E) ↔
+    DoesPR (F : Set E) ↔
       ∀ u ∈ F, ∀ v ∈ F,
         u ≠ 0 → v ≠ 0 → |u| ⊓ |v| ≠ 0 := by
-  rw [does_PR_iff]
+  rw [doesPR_iff]
   constructor
   · intro h u hu v hv hu0 hv0 huv
     have heq := (abs_add_eq_abs_sub_iff u v).mpr huv
@@ -182,9 +182,9 @@ private lemma phaseDistance_add_sub_of_unit (u v : E) (hu : ‖u‖ = 1) (hv : �
 /-- For `C > 0`, a real linear subspace `F ⊆ E` does `C`-Lipschitz-SPR iff
 the infimum of the absolute values of every pair of unit vectors in `F`
 has norm at least `1 / C`. -/
-theorem does_lipschitz_SPR_with_iff_uniform_inf_abs_bound
+theorem doesLipschitzSPRWith_iff_uniform_inf_abs_bound
     (C : ℝ) (hC : 0 < C) (F : Submodule ℝ E) :
-    does_lipschitz_SPR_with C (F : Set E) ↔
+    DoesLipschitzSPRWith C (F : Set E) ↔
       ∀ u ∈ F, ∀ v ∈ F,
         ‖u‖ = 1 → ‖v‖ = 1 → 1 / C ≤ ‖|u| ⊓ |v|‖ := by
   constructor
@@ -204,26 +204,26 @@ theorem does_lipschitz_SPR_with_iff_uniform_inf_abs_bound
 
 /-- A real linear subspace does Lipschitz-SPR iff the infimum of the absolute values
 of every pair of unit vectors has norm bounded below by a uniform positive constant. -/
-theorem does_lipschitz_SPR_iff_exists_uniform_inf_abs_bound (F : Submodule ℝ E) :
-    does_lipschitz_SPR (F : Set E) ↔
+theorem doesLipschitzSPR_iff_exists_uniform_inf_abs_bound (F : Submodule ℝ E) :
+    DoesLipschitzSPR (F : Set E) ↔
       ∃ δ : ℝ, 0 < δ ∧ ∀ u ∈ F, ∀ v ∈ F,
         ‖u‖ = 1 → ‖v‖ = 1 → δ ≤ ‖|u| ⊓ |v|‖ := by
   constructor
   · rintro ⟨C, hC⟩
     exact ⟨1 / C, one_div_pos.mpr hC.1,
-      (does_lipschitz_SPR_with_iff_uniform_inf_abs_bound C hC.1 F).mp hC⟩
+      (doesLipschitzSPRWith_iff_uniform_inf_abs_bound C hC.1 F).mp hC⟩
   · rintro ⟨δ, hδ, h⟩
-    refine ⟨1 / δ, (does_lipschitz_SPR_with_iff_uniform_inf_abs_bound
+    refine ⟨1 / δ, (doesLipschitzSPRWith_iff_uniform_inf_abs_bound
       (1 / δ) (one_div_pos.mpr hδ) F).mpr ?_⟩
     simpa only [one_div_one_div] using h
 
 /-- A real linear subspace fails Lipschitz-SPR iff it contains pairs of unit vectors
 whose absolute-value infimum has arbitrarily small norm. -/
-theorem not_does_lipschitz_SPR_iff_exists_almost_disjoint (F : Submodule ℝ E) :
-    ¬ does_lipschitz_SPR (F : Set E) ↔
+theorem not_doesLipschitzSPR_iff_exists_almost_disjoint (F : Submodule ℝ E) :
+    ¬ DoesLipschitzSPR (F : Set E) ↔
       ∀ ε : ℝ, 0 < ε → ∃ u ∈ F, ∃ v ∈ F,
         ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ‖|u| ⊓ |v|‖ < ε := by
-  rw [does_lipschitz_SPR_iff_exists_uniform_inf_abs_bound]
+  rw [doesLipschitzSPR_iff_exists_uniform_inf_abs_bound]
   simp only [not_exists, not_and, not_forall, not_le, exists_prop]
 
 end SPR

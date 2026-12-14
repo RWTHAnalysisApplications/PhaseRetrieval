@@ -314,8 +314,8 @@ private lemma lintegral_stft_hermite₁_lt_top (f : ℝ →₂[volume] ℂ) :
 /-- The translation-invariant derivative of a Bargmann transform lies in `𝒫²_π`. -/
 theorem fockDeriv_bargmann_mem_polyanalyticFockSpace (f : ℝ →₂[volume] ℂ) :
     𝓓 π (𝓑 f) ∈ polyanalyticFockSpace 2 π := by
-  have hp := is_polyanalytic_fockDeriv π (differentiable_bargmann f)
-  refine ⟨hp, (memLp_fockMeasure_iff (continuous_of_is_polyanalytic hp)).mpr ?_⟩
+  have hp := isPolyanalytic_fockDeriv π (differentiable_bargmann f)
+  refine ⟨hp, (memLp_fockMeasure_iff (continuous_of_isPolyanalytic hp)).mpr ?_⟩
   simp_rw [fockWeight_mul_enorm_sq]
   exact lintegral_stft_hermite₁_lt_top f
 
@@ -433,7 +433,7 @@ theorem fockDeriv_bargmann_mul_mem (f g : ℝ →₂[volume] ℂ) :
     𝓓 π (𝓑 f) * 𝓓 π (𝓑 g) ∈ polyanalyticFockSpace 3 (2 * π) := by
   have hf := fockDeriv_bargmann_mem_polyanalyticFockSpace f
   have hg := fockDeriv_bargmann_mem_polyanalyticFockSpace g
-  refine ⟨is_polyanalytic_mul hf.1 hg.1, ?_⟩
+  refine ⟨isPolyanalytic_mul hf.1 hg.1, ?_⟩
   -- The short-time Fourier transform of `g` with window `h₁` is bounded, so `𝓓 π (B g)` grows
   -- like `exp (π |z|² / 2)`.
   have hbound (z : ℂ) : ‖𝓓 π (𝓑 g) z‖ ≤
@@ -443,8 +443,8 @@ theorem fockDeriv_bargmann_mul_mem (f g : ℝ →₂[volume] ℂ) :
     simpa [Lp.norm_def] using
       norm_stft_le_eLpNorm_mul_eLpNorm (memLp_hermite₁ 2) (Lp.memLp g) (z.re, -z.im)
   rw [mul_comm, two_mul]
-  exact memLp_mul_fockMeasure Real.pi_pos Real.pi_pos (continuous_of_is_polyanalytic hg.1)
-    (continuous_of_is_polyanalytic hf.1) hbound hf.2
+  exact memLp_mul_fockMeasure Real.pi_pos Real.pi_pos (continuous_of_isPolyanalytic hg.1)
+    (continuous_of_isPolyanalytic hf.1) hbound hf.2
 
 /-- The Bargmann transform of a real-valued signal commutes with complex conjugation:
 `B f (conj z) = conj (B f z)`. -/

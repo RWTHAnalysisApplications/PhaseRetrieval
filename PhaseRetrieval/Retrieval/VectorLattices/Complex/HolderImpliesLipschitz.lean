@@ -40,17 +40,17 @@ include instNormSMul instUniformComplete instSolid
 with uniform Euclidean comparison factor `D` over all two-dimensional complex subspaces of `F`.
 Then `(C, γ)`-Hölder-SPR on `F` implies Lipschitz-SPR on `F` with constant
 `D * C ^ (1 / γ) * (√2 * D) ^ ((1 - γ) / γ)`. -/
-theorem does_lipschitz_SPR_with_of_does_holder_SPR_with_quasiNormed
+theorem doesLipschitzSPRWith_of_doesHolderSPRWith_quasiNormed
     (F : Submodule ℂ Z) {C γ D : ℝ} (hD : 1 ≤ D)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
       ∃ e : Submodule.span ℂ ({f, g} : Set Z) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
         ∀ x : Submodule.span ℂ ({f, g} : Set Z),
           ‖(x : Z)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : Z)‖)
-    (h : does_holder_SPR_with C γ (F : Set Z)) :
-    does_lipschitz_SPR_with
+    (h : DoesHolderSPRWith C γ (F : Set Z)) :
+    DoesLipschitzSPRWith
       (D * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ)) (F : Set Z) := by
   let : QuasiNormedSpace ℂ Z := {}
-  exact PhaseRetrieval.has_lipschitz_SPR_on_of_has_holder_SPR_on_quasiNormed_complex
+  exact PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_quasiNormed_complex
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by simp only [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half)
@@ -59,16 +59,16 @@ theorem does_lipschitz_SPR_with_of_does_holder_SPR_with_quasiNormed
 /-- In a subspace `F` of a complex quasi-normed vector lattice with uniform Euclidean comparison
 factor `D` over all two-dimensional complex subspaces of `F`, `γ`-Hölder-SPR for `0 < γ ≤ 1`
 is equivalent to Lipschitz-SPR. -/
-theorem does_gamma_holder_SPR_with_iff_does_lipschitz_SPR_quasiNormed
+theorem doesGammaHolderSPRWith_iff_doesLipschitzSPR_quasiNormed
     (F : Submodule ℂ Z) {γ D : ℝ} (hD : 1 ≤ D)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
       ∃ e : Submodule.span ℂ ({f, g} : Set Z) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
         ∀ x : Submodule.span ℂ ({f, g} : Set Z),
           ‖(x : Z)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : Z)‖)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1) :
-    does_gamma_holder_SPR_with γ (F : Set Z) ↔ does_lipschitz_SPR (F : Set Z) := by
+    DoesGammaHolderSPRWith γ (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
   let : QuasiNormedSpace ℂ Z := {}
-  exact PhaseRetrieval.exists_has_holder_SPR_on_iff_exists_has_lipschitz_SPR_on_quasiNormed_complex
+  exact PhaseRetrieval.exists_hasHolderSPROn_iff_exists_hasLipschitzSPROn_quasiNormed_complex
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by simp only [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half)
@@ -77,18 +77,18 @@ theorem does_gamma_holder_SPR_with_iff_does_lipschitz_SPR_quasiNormed
 /-- In a subspace `F` of a complex quasi-normed vector lattice with uniform Euclidean comparison
 factor `D` over all two-dimensional complex subspaces of `F`, Hölder-SPR is equivalent
 to Lipschitz-SPR. -/
-theorem does_holder_SPR_iff_does_lipschitz_SPR_quasiNormed
+theorem doesHolderSPR_iff_doesLipschitzSPR_quasiNormed
     (F : Submodule ℂ Z) {D : ℝ} (hD : 1 ≤ D)
     (hCompare : ∀ f ∈ F, ∀ g ∈ F, LinearIndependent ℂ ![f, g] →
       ∃ e : Submodule.span ℂ ({f, g} : Set Z) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
         ∀ x : Submodule.span ℂ ({f, g} : Set Z),
           ‖(x : Z)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : Z)‖) :
-    does_holder_SPR (F : Set Z) ↔ does_lipschitz_SPR (F : Set Z) := by
+    DoesHolderSPR (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
   constructor
   · exact fun ⟨C, γ, h⟩ ↦
-      (does_gamma_holder_SPR_with_iff_does_lipschitz_SPR_quasiNormed
+      (doesGammaHolderSPRWith_iff_doesLipschitzSPR_quasiNormed
         F hD hCompare h.2.1 h.2.2.1).mp ⟨C, h⟩
-  · exact fun ⟨C, h⟩ ↦ ⟨C, 1, does_holder_SPR_with_one_iff.mpr h⟩
+  · exact fun ⟨C, h⟩ ↦ ⟨C, 1, doesHolderSPRWith_one_iff.mpr h⟩
 
 end QuasiNormedVectorLattice
 
@@ -108,31 +108,31 @@ include instUniformComplete instSolid
 /-- In a subspace of a complex normed vector lattice, `(C, γ)`-Hölder-SPR
 implies Lipschitz-SPR with constant
 `√2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)`. -/
-theorem does_lipschitz_SPR_with_of_does_holder_SPR_with
+theorem doesLipschitzSPRWith_of_doesHolderSPRWith
     (F : Submodule ℂ Z) {C γ : ℝ}
-    (h : does_holder_SPR_with C γ (F : Set Z)) :
-    does_lipschitz_SPR_with
+    (h : DoesHolderSPRWith C γ (F : Set Z)) :
+    DoesLipschitzSPRWith
       (Real.sqrt 2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set Z) := by
-  exact PhaseRetrieval.has_lipschitz_SPR_on_of_has_holder_SPR_on_normed
+  exact PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_normed
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by simp only [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half) h
 
 /-- In a subspace of a complex normed vector lattice, `γ`-Hölder-SPR
 for `0 < γ ≤ 1` is equivalent to Lipschitz-SPR. -/
-theorem does_gamma_holder_SPR_with_iff_does_lipschitz_SPR
+theorem doesGammaHolderSPRWith_iff_doesLipschitzSPR
     (F : Submodule ℂ Z) {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1) :
-    does_gamma_holder_SPR_with γ (F : Set Z) ↔ does_lipschitz_SPR (F : Set Z) := by
-  exact does_gamma_holder_SPR_with_iff_does_lipschitz_SPR_quasiNormed F
+    DoesGammaHolderSPRWith γ (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
+  exact doesGammaHolderSPRWith_iff_doesLipschitzSPR_quasiNormed F
     (Real.one_le_sqrt.mpr (by norm_num : (1 : ℝ) ≤ 2))
     (fun f _ g _ hfg ↦
       PhaseRetrieval.exists_euclidean_equiv_span_pair_of_linearIndependent hfg) hγ hγ₁
 
 /-- In a subspace of a complex normed vector lattice,
 Hölder-SPR is equivalent to Lipschitz-SPR. -/
-theorem does_holder_SPR_iff_does_lipschitz_SPR (F : Submodule ℂ Z) :
-    does_holder_SPR (F : Set Z) ↔ does_lipschitz_SPR (F : Set Z) := by
-  exact does_holder_SPR_iff_does_lipschitz_SPR_quasiNormed F
+theorem doesHolderSPR_iff_doesLipschitzSPR (F : Submodule ℂ Z) :
+    DoesHolderSPR (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
+  exact doesHolderSPR_iff_doesLipschitzSPR_quasiNormed F
     (Real.one_le_sqrt.mpr (by norm_num : (1 : ℝ) ≤ 2))
     (fun f _ g _ hfg ↦
       PhaseRetrieval.exists_euclidean_equiv_span_pair_of_linearIndependent hfg)

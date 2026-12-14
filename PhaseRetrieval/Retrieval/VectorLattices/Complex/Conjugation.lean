@@ -27,9 +27,9 @@ variable [StarAddMonoid Z] [StarModule ℂ Z]
 
 /-- If self-adjoint vectors `u` and `v` are linearly independent over `ℝ`, then
 `u + i · v` and `u - i · v` are not phase equivalent. -/
-private lemma not_phase_equivalent_add_I_smul (u v : selfAdjoint Z)
+private lemma not_phaseEquivalent_add_I_smul (u v : selfAdjoint Z)
     (h : LinearIndependent ℝ ![(u : Z), (v : Z)]) :
-    ¬ phase_equivalent ℂ ((u : Z) + Complex.I • (v : Z))
+    ¬ PhaseEquivalent ℂ ((u : Z) + Complex.I • (v : Z))
       ((u : Z) - Complex.I • (v : Z)) := by
   rintro ⟨a, _, ha⟩
   have hre : (u : Z) = a.re • (u : Z) + a.im • (v : Z) := by
@@ -65,16 +65,16 @@ variable [ComplexVectorLattice Z]
 
 /-- A complex subspace containing two real-linearly independent
 self-adjoint vectors fails PR. -/
-theorem not_does_PR_of_linearIndependent_selfAdjoint
+theorem not_doesPR_of_linearIndependent_selfAdjoint
     (F : Submodule ℂ Z) (u v : selfAdjoint Z) (hu : (u : Z) ∈ F) (hv : (v : Z) ∈ F)
     (h : LinearIndependent ℝ ![(u : Z), (v : Z)]) :
-    ¬ does_PR (F : Set Z) := by
+    ¬ DoesPR (F : Set Z) := by
   intro hF
   have hmod : |(u : Z) + Complex.I • (v : Z)|_ℂ =
       |(u : Z) - Complex.I • (v : Z)|_ℂ := by
     simpa [star_add, star_smul, u.property.star_eq, v.property.star_eq, sub_eq_add_neg] using
       (ComplexVectorLattice.modulus_star ((u : Z) + Complex.I • (v : Z))).symm
-  exact not_phase_equivalent_add_I_smul u v h
+  exact not_phaseEquivalent_add_I_smul u v h
     (hF (F.add_mem hu (F.smul_mem Complex.I hv))
       (F.sub_mem hu (F.smul_mem Complex.I hv)) hmod)
 
@@ -82,49 +82,49 @@ theorem not_does_PR_of_linearIndependent_selfAdjoint
 
 /-- The complex span of a real subspace of self-adjoint vectors of dimension
 at least two fails PR. -/
-theorem not_does_PR_span_of_one_lt_rank
+theorem not_doesPR_span_of_one_lt_rank
     (F : Submodule ℝ Z) (hsa : ∀ u ∈ F, IsSelfAdjoint u) (hF : 1 < Module.rank ℝ F) :
-    ¬ does_PR (Submodule.span ℂ (F : Set Z) : Set Z) := by
+    ¬ DoesPR (Submodule.span ℂ (F : Set Z) : Set Z) := by
   obtain ⟨w, hw⟩ := exists_linearIndependent_of_le_rank
     (n := 2) (Cardinal.two_le_iff_one_lt.mpr hF)
   have hpair : LinearIndependent ℝ ![(w 0 : Z), (w 1 : Z)] := by
     convert hw.map' F.subtype (LinearMap.ker_eq_bot.mpr Subtype.val_injective) using 1
     ext i
     fin_cases i <;> rfl
-  exact not_does_PR_of_linearIndependent_selfAdjoint _
+  exact not_doesPR_of_linearIndependent_selfAdjoint _
     ⟨w 0, hsa _ (w 0).property⟩ ⟨w 1, hsa _ (w 1).property⟩
     (Submodule.subset_span (w 0).property) (Submodule.subset_span (w 1).property) hpair
 
 /-- The complex span of a real subspace of self-adjoint vectors does PR iff
 the real subspace has dimension at most one. -/
-theorem does_PR_span_iff_rank_le_one
+theorem doesPR_span_iff_rank_le_one
     (F : Submodule ℝ Z) (hsa : ∀ u ∈ F, IsSelfAdjoint u) :
-    does_PR (Submodule.span ℂ (F : Set Z) : Set Z) ↔ Module.rank ℝ F ≤ 1 := by
+    DoesPR (Submodule.span ℂ (F : Set Z) : Set Z) ↔ Module.rank ℝ F ≤ 1 := by
   constructor
-  · exact fun h ↦ le_of_not_gt (fun hF ↦ not_does_PR_span_of_one_lt_rank F hsa hF h)
+  · exact fun h ↦ le_of_not_gt (fun hF ↦ not_doesPR_span_of_one_lt_rank F hsa hF h)
   · intro hF
     obtain ⟨u, _, hu⟩ := (rank_submodule_le_one_iff F).mp hF
-    exact does_PR_of_subset
+    exact doesPR_of_subset
       (Submodule.span_le.mpr fun v hv ↦ Submodule.span_subset_span ℝ ℂ {u} (hu hv))
-      (does_PR_span_singleton u)
+      (doesPR_span_singleton u)
 
 /-! ## PR failure for subspaces closed under conjugation -/
 
 /-- A complex linear subspace closed under conjugation does PR iff
 it has complex dimension at most one. -/
-theorem does_PR_iff_rank_le_one_of_star_mem
+theorem doesPR_iff_rank_le_one_of_star_mem
     (F : Submodule ℂ Z) (hstar : ∀ z ∈ F, star z ∈ F) :
-    does_PR (F : Set Z) ↔ Module.rank ℂ F ≤ 1 := by
+    DoesPR (F : Set Z) ↔ Module.rank ℂ F ≤ 1 := by
   constructor
   · intro hF
     let S := F.restrictScalars ℝ ⊓ selfAdjoint.submodule ℝ Z
     have hS : Module.rank ℝ S ≤ 1 :=
-      (does_PR_span_iff_rank_le_one S (fun _ hz ↦ hz.2)).mp
-        (does_PR_of_subset (Submodule.span_le.mpr fun _ hz ↦ hz.1) hF)
+      (doesPR_span_iff_rank_le_one S (fun _ hz ↦ hz.2)).mp
+        (doesPR_of_subset (Submodule.span_le.mpr fun _ hz ↦ hz.1) hF)
     obtain ⟨u, _, hu⟩ := (rank_submodule_le_one_iff S).mp hS
     exact (rank_submodule_le_one_iff' F).mpr ⟨u,
       (span_selfAdjoint_eq_of_star_mem F hstar).ge.trans
         (Submodule.span_le.mpr fun v hv ↦ Submodule.span_subset_span ℝ ℂ {u} (hu hv))⟩
-  · exact does_PR_of_rank_le_one F
+  · exact doesPR_of_rank_le_one F
 
 end PhaseRetrieval.VectorLattices.Complex

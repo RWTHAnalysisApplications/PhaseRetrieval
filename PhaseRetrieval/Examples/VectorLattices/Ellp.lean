@@ -140,9 +140,9 @@ private lemma one_sub_two_mul_norm_inf_le_phaseDistance_add_sub
 
 /-- Coordinatewise modulus measurements admit no Lipschitz-SPR constant on an
 infinite-dimensional subspace of real or complex `ℓᵖ`. -/
-theorem not_exists_has_lipschitz_SPR_on_toNorm_of_not_finiteDimensional (hp : p ≠ ∞)
+theorem not_exists_hasLipschitzSPROn_toNorm_of_not_finiteDimensional (hp : p ≠ ∞)
     (F : Submodule 𝕜 ℓ^p(ℕ, 𝕜)) (hF : ¬ FiniteDimensional 𝕜 F) :
-    ¬ ∃ C : ℝ, PhaseRetrieval.has_lipschitz_SPR_on 𝕜
+    ¬ ∃ C : ℝ, PhaseRetrieval.HasLipschitzSPROn 𝕜
       (lp.toNorm : ℓ^p(ℕ, 𝕜) → ℓ^p(ℕ, ℝ)) C (F : Set ℓ^p(ℕ, 𝕜)) := by
   rintro ⟨C, hC⟩
   obtain ⟨u, hu, v, hv, hun, hvn, huv⟩ :=
@@ -161,10 +161,10 @@ namespace PhaseRetrieval.VectorLattices.Real
 variable {p : ENNReal} [Fact (1 ≤ p)]
 
 /-- No infinite-dimensional linear subspace of real `ℓᵖ` does Lipschitz-SPR. -/
-theorem not_does_lipschitz_SPR_ellp_of_not_finiteDimensional (hp : p ≠ ∞)
+theorem not_doesLipschitzSPR_ellp_of_not_finiteDimensional (hp : p ≠ ∞)
     (F : Submodule ℝ ℓ^p(ℕ, ℝ)) (hF : ¬ FiniteDimensional ℝ F) :
-    ¬ does_lipschitz_SPR (F : Set ℓ^p(ℕ, ℝ)) := by
-  apply (not_does_lipschitz_SPR_iff_exists_almost_disjoint F).mpr
+    ¬ DoesLipschitzSPR (F : Set ℓ^p(ℕ, ℝ)) := by
+  apply (not_doesLipschitzSPR_iff_exists_almost_disjoint F).mpr
   intro ε hε
   simpa only [show (lp.toNorm : ℓ^p(ℕ, ℝ) → ℓ^p(ℕ, ℝ)) = abs from rfl] using
     Ellp.exists_almost_disjoint hp F hF ε hε
@@ -184,25 +184,25 @@ inner product spaces.
 -/
 
 example (hH : ¬ FiniteDimensional ℝ H) {Φ : ℕ → H} {A B : ℝ}
-    (hΦ : is_frame_with_bounds ℝ A B Φ) :
-    ¬ does_lipschitz_SPR ℝ Φ := by
+    (hΦ : IsFrameWithBounds ℝ A B Φ) :
+    ¬ DoesLipschitzSPR ℝ Φ := by
   -- The analysis operator embeds the space into an infinite-dimensional subspace of ℓ².
-  let T := analysisOperator hΦ.upper_frame_bound.summable
+  let T := analysisOperator hΦ.isUpperFrameBound.summable
   have hT : Function.Injective T := by
     refine (LinearMap.ker_eq_bot).mp ((LinearMap.ker_eq_bot').mpr fun f hf ↦ ?_)
     have hb : Real.sqrt A * ‖f‖ ≤ ‖T f‖ :=
-      hΦ.lower_frame_bound.sqrt_mul_norm_le_norm_analysisOperator _ f
-    simpa [hf, mul_nonpos_iff, (Real.sqrt_pos.mpr hΦ.lower_frame_bound.pos).not_ge]
+      hΦ.isLowerFrameBound.sqrt_mul_norm_le_norm_analysisOperator _ f
+    simpa [hf, mul_nonpos_iff, (Real.sqrt_pos.mpr hΦ.isLowerFrameBound.pos).not_ge]
       using hb
   have hF : ¬ FiniteDimensional ℝ T.range := fun _ ↦
     hH (FiniteDimensional.of_injective T.rangeRestrict
       (T.injective_rangeRestrict_iff.mpr hT))
   -- Frame SPR transfers to lattice SPR on the analysis range.
   rintro ⟨C, hC⟩
-  have hRange := range_analysisOperator_does_lipschitz_SPR_with
-    hΦ.upper_frame_bound hC
+  have hRange := range_analysisOperator_doesLipschitzSPRWith
+    hΦ.isUpperFrameBound hC
   -- The ℓᵖ obstruction at p = 2 rules out this lattice SPR.
-  refine VectorLattices.Real.not_does_lipschitz_SPR_ellp_of_not_finiteDimensional
+  refine VectorLattices.Real.not_doesLipschitzSPR_ellp_of_not_finiteDimensional
     (by norm_num) T.range hF ⟨C * Real.sqrt B, ?_⟩
   simpa only [LinearMap.coe_range] using hRange
 

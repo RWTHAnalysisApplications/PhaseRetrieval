@@ -11,7 +11,7 @@ import PhaseRetrieval.TimeFrequency.STFT.L2
 
 Sampling the spectrogram `|V_g f|` on a set `S` of the time-frequency plane is phase retrieval
 with the Gabor system `(π(z) g)_{z ∈ S}` in `L²`. We define this family, so that the existing
-notion `does_PR` applies, and characterize it by equality of spectrogram samples.
+notion `DoesPR` applies, and characterize it by equality of spectrogram samples.
 -/
 
 open MeasureTheory
@@ -28,8 +28,8 @@ noncomputable def gaborSystem (g : V →₂[volume] ℂ) (S : Set (V × V)) : S 
   fun z ↦ timeFrequencyShiftₗᵢ z g
 
 /-- Phase-equivalent signals have the same spectrogram. -/
-theorem norm_stft_eq_of_phase_equivalent (g : V →₂[volume] ℂ) {f h : V →₂[volume] ℂ}
-    (hfh : phase_equivalent ℂ f h) (z : V × V) :
+theorem norm_stft_eq_of_phaseEquivalent (g : V →₂[volume] ℂ) {f h : V →₂[volume] ℂ}
+    (hfh : PhaseEquivalent ℂ f h) (z : V × V) :
     ‖𝓥 g f z‖ = ‖𝓥 g h z‖ := by
   obtain ⟨α, hα, rfl⟩ := hfh
   rw [stft_congr_ae (Filter.EventuallyEq.refl _ _) (Lp.coeFn_smul α h) z, stft_smul_right,
@@ -37,13 +37,13 @@ theorem norm_stft_eq_of_phase_equivalent (g : V →₂[volume] ℂ) {f h : V →
 
 /-- A Gabor system does phase retrieval if and only if equal spectrogram samples on `S` determine
 the signal up to a global phase. -/
-theorem does_PR_gaborSystem_iff_norm_stft (g : V →₂[volume] ℂ) (S : Set (V × V)) :
-    does_PR ℂ (gaborSystem g S) ↔
+theorem doesPR_gaborSystem_iff_norm_stft (g : V →₂[volume] ℂ) (S : Set (V × V)) :
+    DoesPR ℂ (gaborSystem g S) ↔
       ∀ f h : V →₂[volume] ℂ, (∀ z ∈ S, ‖𝓥 g f z‖ = ‖𝓥 g h z‖) →
-        phase_equivalent ℂ f h := by
+        PhaseEquivalent ℂ f h := by
   have key (f : V →₂[volume] ℂ) (z : S) : ‖⟪f, gaborSystem g S z⟫_ℂ‖ = ‖𝓥 g f z‖ := by
     rw [norm_inner_symm, gaborSystem, ← stft_eq_inner]
-  simp only [does_PR_iff_pointwise, key, Subtype.forall]
+  simp only [doesPR_iff_pointwise, key, Subtype.forall]
 
 /-- The multi-window Gabor system of a family of windows `g i ∈ L²` on a set `S` of the
 time-frequency plane: the family of time-frequency shifts `π(z) (g i)`, `i : ι`, `z ∈ S`. -/
@@ -53,34 +53,34 @@ noncomputable def multiGaborSystem {ι : Type*} (g : ι → V →₂[volume] ℂ
 
 /-- A multi-window Gabor system does phase retrieval if and only if equal spectrogram samples on
 `S` for all windows determine the signal up to a global phase. -/
-theorem does_PR_multiGaborSystem_iff_norm_stft {ι : Type*}
+theorem doesPR_multiGaborSystem_iff_norm_stft {ι : Type*}
     (g : ι → V →₂[volume] ℂ) (S : Set (V × V)) :
-    does_PR ℂ (multiGaborSystem g S) ↔
+    DoesPR ℂ (multiGaborSystem g S) ↔
       ∀ f h : V →₂[volume] ℂ, (∀ i, ∀ z ∈ S, ‖𝓥 (g i) f z‖ = ‖𝓥 (g i) h z‖) →
-        phase_equivalent ℂ f h := by
+        PhaseEquivalent ℂ f h := by
   have key (f : V →₂[volume] ℂ) (x : ι × S) :
       ‖⟪f, multiGaborSystem g S x⟫_ℂ‖ = ‖𝓥 (g x.1) f x.2‖ := by
     rw [norm_inner_symm, multiGaborSystem, ← stft_eq_inner]
-  simp only [does_PR_iff_pointwise, key, Prod.forall, Subtype.forall]
+  simp only [doesPR_iff_pointwise, key, Prod.forall, Subtype.forall]
 
 /-- Phase retrieval with a Gabor system is invariant under shears: multiplying the window by the
 chirp `c` and shearing the sampling set by `(x, ω) ↦ (x, ω - c x)` gives equivalent problems. -/
-theorem does_PR_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂[volume] ℂ)
+theorem doesPR_gaborSystem_chirpₗᵢ_iff (c : ℝ) (g : V →₂[volume] ℂ)
     (S : Set (V × V)) :
-    does_PR ℂ (gaborSystem (chirpₗᵢ c g) S) ↔
-      does_PR ℂ
+    DoesPR ℂ (gaborSystem (chirpₗᵢ c g) S) ↔
+      DoesPR ℂ
         (gaborSystem g ((fun z : V × V ↦ (z.1, z.2 - c • z.1)) '' S)) := by
   have key (f : V →₂[volume] ℂ) (z : V × V) :
       ‖𝓥 (chirpₗᵢ c g) (chirpₗᵢ c f) z‖ = ‖𝓥 g f (z.1, z.2 - c • z.1)‖ := by
     rw [stft_chirpₗᵢ, Circle.norm_smul]
-  simp only [does_PR_gaborSystem_iff_norm_stft, Set.forall_mem_image]
+  simp only [doesPR_gaborSystem_iff_norm_stft, Set.forall_mem_image]
   constructor
   · intro H f h hfh
-    rw [← phase_equivalent_map_iff (chirpₗᵢ c).toLinearEquiv.toLinearMap
+    rw [← phaseEquivalent_map_iff (chirpₗᵢ c).toLinearEquiv.toLinearMap
       (chirpₗᵢ c).injective f h]
     exact H ((chirpₗᵢ c) f) ((chirpₗᵢ c) h) fun z hz ↦ by rw [key, key]; exact hfh hz
   · intro H f h hfh
-    refine (phase_equivalent_map_iff (chirpₗᵢ c).symm.toLinearEquiv.toLinearMap
+    refine (phaseEquivalent_map_iff (chirpₗᵢ c).symm.toLinearEquiv.toLinearMap
       (chirpₗᵢ c).symm.injective f h).mp
       (H ((chirpₗᵢ c).symm f) ((chirpₗᵢ c).symm h) fun z hz ↦ ?_)
     rw [← key, ← key, LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]

@@ -37,10 +37,10 @@ private lemma mem_orthogonal_span_of_forall_inner_eq_zero {s : Set H} {f : H}
     simpa [inner_smul_right] using congrArg (a * ·) hx
 
 /-- A family with the complement property does phase retrieval over the real scalar field. -/
-theorem does_PR_of_has_complement_property {Φ : I → H}
-    (h_complement : has_complement_property ℝ Φ) :
-    does_PR ℝ Φ := by
-  rw [does_PR_iff_pointwise]
+theorem doesPR_of_hasComplementProperty {Φ : I → H}
+    (h_complement : HasComplementProperty ℝ Φ) :
+    DoesPR ℝ Φ := by
+  rw [doesPR_iff_pointwise]
   intro f g h_measurements
   by_contra h_phase
   let S : Set I := {n | ⟪f, Φ n⟫_ℝ = ⟪g, Φ n⟫_ℝ}
@@ -82,9 +82,9 @@ theorem does_PR_of_has_complement_property {Φ : I → H}
 
 /-- A family in a real Hilbert space does phase retrieval if and only if it has the
 complement property. -/
-theorem does_PR_iff_has_complement_property {Φ : I → H} :
-    does_PR ℝ Φ ↔ has_complement_property ℝ Φ :=
-  ⟨has_complement_property_of_does_PR, does_PR_of_has_complement_property⟩
+theorem doesPR_iff_hasComplementProperty {Φ : I → H} :
+    DoesPR ℝ Φ ↔ HasComplementProperty ℝ Φ :=
+  ⟨hasComplementProperty_of_doesPR, doesPR_of_hasComplementProperty⟩
 
 omit [CompleteSpace H] in
 private lemma norm_inner_add_eq_norm_inner_sub {Φ : I → H} {f g : H}
@@ -97,11 +97,11 @@ private lemma norm_inner_add_eq_norm_inner_sub {Φ : I → H} {f g : H}
 omit [CompleteSpace H] in
 /-- Over the real scalar field, a family does phase retrieval exactly when any two nonzero
 vectors have a common index at which both coefficients are nonzero. -/
-theorem does_PR_iff_forall_exists_inner_ne_zero {Φ : I → H} :
-    does_PR ℝ Φ ↔
+theorem doesPR_iff_forall_exists_inner_ne_zero {Φ : I → H} :
+    DoesPR ℝ Φ ↔
       ∀ f g : H, f ≠ 0 → g ≠ 0 → ∃ n : I, ⟪f, Φ n⟫_ℝ ≠ 0 ∧ ⟪g, Φ n⟫_ℝ ≠ 0 := by
-  rw [does_PR_iff_pointwise]
-  simp only [phase_equivalent_real_iff]
+  rw [doesPR_iff_pointwise]
+  simp only [phaseEquivalent_real_iff]
   constructor
   · intro h f g hf hg
     by_contra hn

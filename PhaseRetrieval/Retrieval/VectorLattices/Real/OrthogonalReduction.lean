@@ -82,12 +82,12 @@ theorem exists_orthogonal_pair (f g : Lp ℝ 2 μ) :
     Submodule.mem_top Submodule.mem_top
 
 /-- In real `L²(μ)`, `C`-Lipschitz-SPR can be tested on orthogonal pairs. -/
-theorem does_lipschitz_SPR_with_iff_orthogonal
+theorem doesLipschitzSPRWith_iff_orthogonal
     (F : Submodule ℝ (Lp ℝ 2 μ)) (C : ℝ) :
-    does_lipschitz_SPR_with C (F : Set (Lp ℝ 2 μ)) ↔
+    DoesLipschitzSPRWith C (F : Set (Lp ℝ 2 μ)) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, ⟪f, g⟫_ℝ = 0 →
         min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ := by
-  exact PhaseRetrieval.has_lipschitz_SPR_on_iff_orthogonal (𝕜 := ℝ)
+  exact PhaseRetrieval.hasLipschitzSPROn_iff_orthogonal (𝕜 := ℝ)
     F (fun f : Lp ℝ 2 μ ↦ |f|)
     (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half) C
@@ -102,10 +102,10 @@ variable [Norm E] [IsQuasiNorm E] [QuasiNormedVectorLattice E]
 /-- In a real quasi-normed vector lattice with quasi-triangle constant `K`, `C`-Lipschitz-SPR
 can be tested on pairs with phase distance at least `(1 / D) * √(‖f‖ ^ 2 + ‖g‖ ^ 2)`,
 provided `√2 * K ≤ D`. -/
-theorem does_lipschitz_SPR_with_iff_almost_orthogonal_quasiNormed
+theorem doesLipschitzSPRWith_iff_almost_orthogonal_quasiNormed
     (F : Submodule ℝ E) (C : ℝ) {K D : ℝ}
     (hK : IsQuasiTriangleConstant E K) (hD : Real.sqrt 2 * K ≤ D) :
-    does_lipschitz_SPR_with C (F : Set E) ↔
+    DoesLipschitzSPRWith C (F : Set E) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F,
         (1 / D) * Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤
           min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ →
@@ -114,7 +114,7 @@ theorem does_lipschitz_SPR_with_iff_almost_orthogonal_quasiNormed
   constructor
   · exact fun h ↦ ⟨h.1, fun f hf g hg _ ↦ h.2 f hf g hg⟩
   · rintro ⟨hC, horth⟩
-    exact PhaseRetrieval.has_lipschitz_SPR_on_of_almost_orthogonal_real hK
+    exact PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_real hK
       F (fun f : E ↦ |f|)
       (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
       (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half)
@@ -129,9 +129,9 @@ variable [NormedVectorLattice E]
 
 /-- In a real normed vector lattice, `C`-Lipschitz-SPR can be tested on pairs
 with phase distance at least `(1 / √2) * √(‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
-theorem does_lipschitz_SPR_with_iff_almost_orthogonal
+theorem doesLipschitzSPRWith_iff_almost_orthogonal
     (F : Submodule ℝ E) (C : ℝ) :
-    does_lipschitz_SPR_with C (F : Set E) ↔
+    DoesLipschitzSPRWith C (F : Set E) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F,
         (1 / Real.sqrt 2) * Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤
           min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ →
@@ -139,7 +139,7 @@ theorem does_lipschitz_SPR_with_iff_almost_orthogonal
   constructor
   · exact fun h ↦ ⟨h.1, fun f hf g hg _ ↦ h.2 f hf g hg⟩
   · rintro ⟨hC, horth⟩
-    exact PhaseRetrieval.has_lipschitz_SPR_on_of_almost_orthogonal_normed_real
+    exact PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_normed_real
       F (fun f : E ↦ |f|)
       (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
       (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half)

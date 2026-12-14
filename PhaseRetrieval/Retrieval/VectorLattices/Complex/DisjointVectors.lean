@@ -70,12 +70,12 @@ private lemma linearIndependent_of_modulus_inf_modulus_eq_zero {u v : Z}
 
 /-- If a complex linear subspace `F ⊆ Z` does PR, then `F` contains no pair of
 nonzero disjoint vectors. -/
-theorem modulus_inf_modulus_ne_zero_of_does_PR
-    (F : Submodule ℂ Z) (hF : does_PR (F : Set Z))
+theorem modulus_inf_modulus_ne_zero_of_doesPR
+    (F : Submodule ℂ Z) (hF : DoesPR (F : Set Z))
     {u v : Z} (hu : u ∈ F) (hv : v ∈ F) (hu0 : u ≠ 0) (hv0 : v ≠ 0) :
     |u|_ℂ ⊓ |v|_ℂ ≠ 0 := by
   intro huv
-  obtain ⟨a, _, ha⟩ := (does_PR_iff _).mp hF
+  obtain ⟨a, _, ha⟩ := (doesPR_iff _).mp hF
     (u + v) (F.add_mem hu hv) (u - v) (F.sub_mem hu hv)
     (modulus_add_eq_modulus_sub_of_inf_eq_zero huv)
   have hcoeff := (linearIndependent_of_modulus_inf_modulus_eq_zero hu0 hv0 huv).eq_of_pair

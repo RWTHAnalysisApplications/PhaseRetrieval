@@ -29,7 +29,7 @@ variable {I : Type*}
 variable (𝕜) in
 /-- A family has the complement property if every subset or its complement densely spans the
 space. -/
-def has_complement_property (Φ : I → H) : Prop :=
+def HasComplementProperty (Φ : I → H) : Prop :=
   ∀ (S : Set I),
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' S)) = ⊤ ∨
     Submodule.topologicalClosure (Submodule.span 𝕜 (Φ '' (Sᶜ))) = ⊤
@@ -37,11 +37,11 @@ def has_complement_property (Φ : I → H) : Prop :=
 omit [CompleteSpace H] in
 /-- A full-spark family with at least twice the dimension minus one vectors has the
 complement property. -/
-theorem has_complement_property_of_is_full_spark
+theorem hasComplementProperty_of_isFullSpark
     [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H}
-    (h_full_spark : is_full_spark 𝕜 Φ)
+    (h_full_spark : IsFullSpark 𝕜 Φ)
     (h_card : 2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I) :
-    has_complement_property 𝕜 Φ := by
+    HasComplementProperty 𝕜 Φ := by
   classical
   intro S
   have h_sum := Finset.card_add_card_compl S.toFinset
@@ -55,31 +55,31 @@ theorem has_complement_property_of_is_full_spark
 
 omit [CompleteSpace H] in
 /-- Every vector orthogonal to all vectors of a family doing phase retrieval is zero. -/
-theorem orthogonal_span_eq_bot_of_does_PR {Φ : I → H} (h : does_PR 𝕜 Φ) :
+theorem orthogonal_span_eq_bot_of_doesPR {Φ : I → H} (h : DoesPR 𝕜 Φ) :
     (Submodule.span 𝕜 (Set.range Φ))ᗮ = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun f hf ↦ ?_
   have hfΦ (n : I) : ⟪f, Φ n⟫_𝕜 = 0 :=
     (Submodule.mem_orthogonal' _ _).1 hf _ (Submodule.subset_span ⟨n, rfl⟩)
-  obtain ⟨α, -, h_zero⟩ := (does_PR_iff_pointwise Φ).1 h f 0 fun n ↦ by simp [hfΦ n]
+  obtain ⟨α, -, h_zero⟩ := (doesPR_iff_pointwise Φ).1 h f 0 fun n ↦ by simp [hfΦ n]
   rwa [smul_zero] at h_zero
 
 /-- A family doing phase retrieval in a Hilbert space densely spans the space. -/
-theorem topologicalClosure_span_eq_top_of_does_PR {Φ : I → H} (h : does_PR 𝕜 Φ) :
+theorem topologicalClosure_span_eq_top_of_doesPR {Φ : I → H} (h : DoesPR 𝕜 Φ) :
     Submodule.topologicalClosure (Submodule.span 𝕜 (Set.range Φ)) = ⊤ :=
-  Submodule.topologicalClosure_eq_top_iff.2 (orthogonal_span_eq_bot_of_does_PR h)
+  Submodule.topologicalClosure_eq_top_iff.2 (orthogonal_span_eq_bot_of_doesPR h)
 
 omit [CompleteSpace H] in
 /-- In finite dimensions, a finite family doing phase retrieval is a frame. -/
-theorem is_frame_of_does_PR [FiniteDimensional 𝕜 H] [Finite I] {Φ : I → H}
-    (h : does_PR 𝕜 Φ) : is_frame 𝕜 Φ :=
-  is_frame_iff_span_eq_top.2
-    (Submodule.orthogonal_eq_bot_iff.1 (orthogonal_span_eq_bot_of_does_PR h))
+theorem isFrame_of_doesPR [FiniteDimensional 𝕜 H] [Finite I] {Φ : I → H}
+    (h : DoesPR 𝕜 Φ) : IsFrame 𝕜 Φ :=
+  isFrame_iff_span_eq_top.2
+    (Submodule.orthogonal_eq_bot_iff.1 (orthogonal_span_eq_bot_of_doesPR h))
 
 /-- A family that does phase retrieval has the complement property. -/
-theorem has_complement_property_of_does_PR
-    {Φ : I → H} (h_phase : does_PR 𝕜 Φ) :
-    has_complement_property 𝕜 Φ := by
-  rw [does_PR_iff_pointwise] at h_phase
+theorem hasComplementProperty_of_doesPR
+    {Φ : I → H} (h_phase : DoesPR 𝕜 Φ) :
+    HasComplementProperty 𝕜 Φ := by
+  rw [doesPR_iff_pointwise] at h_phase
   intro S
   by_contra h_complement
   push Not at h_complement
@@ -161,9 +161,9 @@ private lemma finrank_le_card_of_topologicalClosure_span_image_eq_top [FiniteDim
 omit [CompleteSpace H] in
 /-- A finite family with the complement property in a finite-dimensional space has at least
 twice the dimension minus one vectors. -/
-theorem two_mul_finrank_sub_one_le_card_of_has_complement_property
+theorem two_mul_finrank_sub_one_le_card_of_hasComplementProperty
     [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H}
-    (h : has_complement_property 𝕜 Φ) :
+    (h : HasComplementProperty 𝕜 Φ) :
     2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I := by
   classical
   by_contra h_lt
@@ -181,11 +181,11 @@ theorem two_mul_finrank_sub_one_le_card_of_has_complement_property
 omit [CompleteSpace H] in
 /-- In finite dimensions, a finite family doing phase retrieval has at least twice the dimension
 minus one vectors. -/
-theorem two_mul_finrank_sub_one_le_card_of_does_PR
-    [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H} (h : does_PR 𝕜 Φ) :
+theorem two_mul_finrank_sub_one_le_card_of_doesPR
+    [FiniteDimensional 𝕜 H] [Fintype I] {Φ : I → H} (h : DoesPR 𝕜 Φ) :
     2 * Module.finrank 𝕜 H - 1 ≤ Fintype.card I := by
   let := FiniteDimensional.complete 𝕜 H
-  exact two_mul_finrank_sub_one_le_card_of_has_complement_property
-    (has_complement_property_of_does_PR h)
+  exact two_mul_finrank_sub_one_le_card_of_hasComplementProperty
+    (hasComplementProperty_of_doesPR h)
 
 end PhaseRetrieval.InnerProductMeasurements

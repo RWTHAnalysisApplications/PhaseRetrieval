@@ -24,12 +24,12 @@ namespace PhaseRetrieval
 
 /-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if every function in `𝓕` that
 vanishes on `Z` vanishes identically. -/
-def is_uniqueness_set {X Y : Type*} [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
+def IsUniquenessSet {X Y : Type*} [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
   ∀ F ∈ 𝓕, Set.EqOn F 0 Z → F = 0
 
 /-- A set of uniqueness for a class of functions is a set of uniqueness for every subclass. -/
-theorem is_uniqueness_set_of_subset {X Y : Type*} [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
-    (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : is_uniqueness_set 𝓕 Z) : is_uniqueness_set 𝓖 Z :=
+theorem isUniquenessSet_of_subset {X Y : Type*} [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
+    (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : IsUniquenessSet 𝓕 Z) : IsUniquenessSet 𝓖 Z :=
   fun F hF ↦ hZ F (h𝓖 hF)
 
 /-- The entire functions of Gaussian growth `‖F z‖ ≤ C exp (α |z|² / 2)` for some constant `C`. -/
@@ -339,18 +339,18 @@ theorem eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity {F : ℂ → ℂ} {α :
 
 /-- A set of lower density greater than `α / π` is a set of uniqueness for the entire functions of
 growth `exp (α |z|² / 2)`. -/
-theorem is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
+theorem isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
     (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
-    is_uniqueness_set (entireGaussianGrowth α) Z :=
+    IsUniquenessSet (entireGaussianGrowth α) Z :=
   fun _ hF hzero ↦ eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity hF (k := 1)
     (fun _ hz ↦ one_le_analyticOrderAt hF.1 (hzero hz)) (by rwa [Nat.cast_one, one_mul])
 
 /-- A lattice of covolume less than `π / α` is a set of uniqueness for the entire functions of
 growth `exp (α |z|² / 2)`. -/
-theorem is_uniqueness_set_entireGaussianGrowth_zlattice (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ]
+theorem isUniquenessSet_entireGaussianGrowth_zlattice (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ]
     [IsZLattice ℝ Γ] {α : ℝ} (hcovol : ZLattice.covolume Γ < π / α) :
-    is_uniqueness_set (entireGaussianGrowth α) Γ := by
-  refine is_uniqueness_set_entireGaussianGrowth_of_lt_lowerDensity ?_
+    IsUniquenessSet (entireGaussianGrowth α) Γ := by
+  refine isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity ?_
   have hcov := ZLattice.covolume_pos Γ MeasureTheory.volume
   rw [lowerDensity_zlattice, ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hcov)]
   rcases le_or_gt α 0 with h | h

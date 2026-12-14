@@ -39,8 +39,8 @@ private lemma sq_norm_inner_add_le {f g φ : H} (h : ¬ |⟪f - g, φ⟫_ℝ| �
       (by simpa only [sub_neg_eq_add, ← sub_eq_add_neg] using (not_le.1 h).le)
 
 private lemma lower_frame_bound_mul_sq_le {Φ : I → H}
-    (hΦ : has_square_summable_coefficients ℝ Φ) {σ : ℝ} {S : Set I} {u f g : H}
-    (hS : is_lower_frame_bound ℝ σ (fun n : S ↦ Φ n))
+    (hΦ : HasSquareSummableCoefficients ℝ Φ) {σ : ℝ} {S : Set I} {u f g : H}
+    (hS : IsLowerFrameBound ℝ σ (fun n : S ↦ Φ n))
     (hu : ∀ n ∈ S, ‖⟪u, Φ n⟫_ℝ‖ ^ 2 ≤ (‖⟪f, Φ n⟫_ℝ‖ - ‖⟪g, Φ n⟫_ℝ‖) ^ 2) :
     σ * ‖u‖ ^ 2 ≤ ‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ 2 := by
   have hs := hasSum_norm_inner_sub_norm_inner_sq hΦ f g
@@ -62,12 +62,12 @@ private lemma sqrt_mul_le_of_mul_sq_le {σ d x D : ℝ} (hσ : 0 ≤ σ) (hd : d
     _ ≤ Real.sqrt (D ^ 2) := Real.sqrt_le_sqrt h
     _ = D := Real.sqrt_sq hD
 
-private lemma has_square_summable_coefficients_of_has_sigma_strong_complement_property
-    {Φ : I → H} {σ : ℝ} (h : has_sigma_strong_complement_property ℝ σ Φ) :
-    has_square_summable_coefficients ℝ Φ := by
+private lemma hasSquareSummableCoefficients_of_hasSigmaStrongComplementProperty
+    {Φ : I → H} {σ : ℝ} (h : HasSigmaStrongComplementProperty ℝ σ Φ) :
+    HasSquareSummableCoefficients ℝ Φ := by
   intro f
   rcases h Set.univ with ⟨hΦ, -⟩ | ⟨-, hσ⟩
-  · obtain ⟨B, hB⟩ := hΦ.has_upper_frame_bound
+  · obtain ⟨B, hB⟩ := hΦ.hasUpperFrameBound
     exact ((Equiv.Set.univ I).symm.summable_iff
       (f := fun n : (Set.univ : Set I) ↦ ‖⟪f, Φ n⟫_ℝ‖ ^ 2)).mpr (hB.summable f)
   · -- The complement of `Set.univ` is empty, so the lower frame bound forces `f = 0`.
@@ -80,10 +80,10 @@ private lemma has_square_summable_coefficients_of_has_sigma_strong_complement_pr
 
 /-- A family with the `σ`-strong complement property does `(√σ)⁻¹`-Lipschitz-SPR over the real
 scalar field. -/
-theorem does_lipschitz_SPR_with_of_has_sigma_strong_complement_property {Φ : I → H} {σ : ℝ}
-    (h : has_sigma_strong_complement_property ℝ σ Φ) :
-    does_lipschitz_SPR_with ℝ Φ (Real.sqrt σ)⁻¹ := by
-  have hΦ := has_square_summable_coefficients_of_has_sigma_strong_complement_property h
+theorem doesLipschitzSPRWith_of_hasSigmaStrongComplementProperty {Φ : I → H} {σ : ℝ}
+    (h : HasSigmaStrongComplementProperty ℝ σ Φ) :
+    DoesLipschitzSPRWith ℝ Φ (Real.sqrt σ)⁻¹ := by
+  have hΦ := hasSquareSummableCoefficients_of_hasSigmaStrongComplementProperty h
   have hσ : 0 < σ := (h ∅).elim (fun h ↦ h.2.pos) fun h ↦ h.2.pos
   have hσ' : 0 < Real.sqrt σ := Real.sqrt_pos.2 hσ
   refine ⟨hΦ, inv_pos.2 hσ', fun f g ↦ ?_⟩
