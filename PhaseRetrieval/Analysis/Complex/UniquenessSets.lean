@@ -3,7 +3,6 @@ Copyright (c) 2026 Steffen Carstensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Steffen Carstensen
 -/
-import PhaseRetrieval.Retrieval.Core.Basic
 import PhaseRetrieval.LinearAlgebra.ZLattice.Density
 import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -11,15 +10,27 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Sets of uniqueness for entire functions of Gaussian growth
 
-An entire function `F` with `‖F z‖ ≤ C exp (α |z|² / 2)` that vanishes on a set `Z ⊆ ℂ` of lower
-density greater than `α / π` vanishes identically. In particular, every lattice of covolume less
-than `π / α` is a set of uniqueness for such functions.
+A set `Z` is a set of uniqueness for a class of functions if every function of the class that
+vanishes on `Z` vanishes identically. An entire function `F` with `‖F z‖ ≤ C exp (α |z|² / 2)`
+that vanishes on a set `Z ⊆ ℂ` of lower density greater than `α / π` vanishes identically. In
+particular, every lattice of covolume less than `π / α` is a set of uniqueness for such
+functions.
 -/
 
 open Metric Real
 open scoped ENNReal
 
 namespace PhaseRetrieval
+
+/-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if every function in `𝓕` that
+vanishes on `Z` vanishes identically. -/
+def is_uniqueness_set {X Y : Type*} [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
+  ∀ F ∈ 𝓕, Set.EqOn F 0 Z → F = 0
+
+/-- A set of uniqueness for a class of functions is a set of uniqueness for every subclass. -/
+theorem is_uniqueness_set_of_subset {X Y : Type*} [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
+    (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : is_uniqueness_set 𝓕 Z) : is_uniqueness_set 𝓖 Z :=
+  fun F hF ↦ hZ F (h𝓖 hF)
 
 /-- The entire functions of Gaussian growth `‖F z‖ ≤ C exp (α |z|² / 2)` for some constant `C`. -/
 def entireGaussianGrowth (α : ℝ) : Set (ℂ → ℂ) :=

@@ -77,16 +77,6 @@ def is_phase_retrievable_quotient {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X
     [Module 𝕜 X] (M : Quotient (phaseSetoid 𝕜 X) → Y) : Prop :=
   Function.Injective M
 
-/-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if every function in `𝓕` that
-vanishes on `Z` vanishes identically. -/
-def is_uniqueness_set [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
-  ∀ F ∈ 𝓕, Set.EqOn F 0 Z → F = 0
-
-/-- A set of uniqueness for a class of functions is a set of uniqueness for every subclass. -/
-theorem is_uniqueness_set_of_subset [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
-    (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : is_uniqueness_set 𝓕 Z) : is_uniqueness_set 𝓖 Z :=
-  fun F hF ↦ hZ F (h𝓖 hF)
-
 /-- The zero subspace does phase retrieval for every measurement. -/
 theorem is_phase_retrievable_on_bot {𝕜 : Type w} [RCLike 𝕜]
     [AddCommMonoid X] [Module 𝕜 X] (M : X → Y) :
