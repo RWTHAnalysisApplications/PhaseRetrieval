@@ -3,7 +3,7 @@ version = "0.1.0"
 description = "A Lean 4 library formalizing the mathematics of phase retrieval."
 keywords = ["math", "phase-retrieval", "frame-theory", "time-frequency-analysis", "vector-lattices"]
 license = "Apache-2.0"
-homepage = "https://github.com/steffencarstensen/PhaseRetrieval"
+homepage = "https://github.com/RWTHAnalysisApplications/PhaseRetrieval"
 defaultTargets = ["PhaseRetrieval"]
 
 [leanOptions]

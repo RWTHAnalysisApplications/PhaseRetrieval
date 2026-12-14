@@ -157,7 +157,7 @@ PhaseRetrieval/
 The Lean toolchain and the Mathlib and BanLat revisions are pinned by the repository. To build:
 
 ```bash
-git clone https://github.com/steffencarstensen/PhaseRetrieval.git
+git clone https://github.com/RWTHAnalysisApplications/PhaseRetrieval.git
 cd PhaseRetrieval
 lake exe cache get
 lake build
@@ -169,7 +169,7 @@ uses the same Lean toolchain:
 ```toml
 [[require]]
 name = "PhaseRetrieval"
-git = "https://github.com/steffencarstensen/PhaseRetrieval"
+git = "https://github.com/RWTHAnalysisApplications/PhaseRetrieval"
 rev = "v0.1.0"
 ```
 

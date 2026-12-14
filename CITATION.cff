@@ -8,7 +8,7 @@ authors:
     family-names: Carstensen
   - given-names: Jesús
     family-names: Illescas-Fiorito
-repository-code: "https://github.com/steffencarstensen/PhaseRetrieval"
+repository-code: "https://github.com/RWTHAnalysisApplications/PhaseRetrieval"
 license: Apache-2.0
 version: 0.1.0
 keywords:
