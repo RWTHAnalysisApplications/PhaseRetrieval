@@ -25,9 +25,9 @@ variable {I : Type*}
 phase retrieval over the real scalar field. -/
 theorem does_PR_of_is_full_spark
     [FiniteDimensional ℝ H] [Fintype I] {Φ : I → H}
-    (h_full_spark : is_full_spark (𝕜 := ℝ) Φ)
+    (h_full_spark : is_full_spark ℝ Φ)
     (h_card : 2 * Module.finrank ℝ H - 1 ≤ Fintype.card I) :
-    does_PR (𝕜 := ℝ) Φ := by
+    does_PR ℝ Φ := by
   let := FiniteDimensional.complete ℝ H
   exact does_PR_of_has_complement_property
     (has_complement_property_of_is_full_spark h_full_spark h_card)
@@ -39,7 +39,7 @@ theorem exists_isOpen_dense_is_frame_and_does_PR
     [FiniteDimensional ℝ H] [Fintype I]
     (h_card : 2 * Module.finrank ℝ H - 1 ≤ Fintype.card I) :
     ∃ U : Set (I → H), IsOpen U ∧ Dense U ∧
-      ∀ Φ ∈ U, is_frame (𝕜 := ℝ) Φ ∧ does_PR (𝕜 := ℝ) Φ := by
+      ∀ Φ ∈ U, is_frame ℝ Φ ∧ does_PR ℝ Φ := by
   have h_card' : Module.finrank ℝ H ≤ Fintype.card I := by omega
   exact ⟨_, isOpen_setOf_is_full_spark (𝕜 := ℝ), dense_setOf_is_full_spark,
     fun Φ hΦ ↦ ⟨is_frame_of_is_full_spark hΦ h_card', does_PR_of_is_full_spark hΦ h_card⟩⟩

@@ -29,7 +29,7 @@ variable {I : Type*}
 private lemma is_frame_of_injective_coefficient_map [Fintype I]
     {Φ : I → H} (T : H →ₗ[𝕜] EuclideanSpace 𝕜 I) (hT : T.ker = ⊥)
     (h_norm : ∀ f, ‖T f‖ ^ 2 = ∑' i, ‖⟪f, Φ i⟫_𝕜‖ ^ 2) :
-    is_frame (𝕜 := 𝕜) Φ := by
+    is_frame 𝕜 Φ := by
   obtain ⟨K, _, hK⟩ := T.exists_antilipschitzWith hT
   obtain ⟨a, ha, h_lower⟩ := antilipschitzWith_iff_exists_mul_le_norm.mp ⟨K, hK⟩
   obtain ⟨b, hb, h_upper⟩ :=
@@ -47,7 +47,7 @@ private lemma is_frame_of_injective_coefficient_map [Fintype I]
     nlinarith [h_norm f, mul_nonneg (sq_nonneg a) (sq_nonneg ‖f‖)]
 
 private lemma is_frame_of_span_eq_top [Finite I] {Φ : I → H}
-    (h_span : Submodule.span 𝕜 (Set.range Φ) = ⊤) : is_frame (𝕜 := 𝕜) Φ := by
+    (h_span : Submodule.span 𝕜 (Set.range Φ) = ⊤) : is_frame 𝕜 Φ := by
   let := Fintype.ofFinite I
   let T : H →ₗ[𝕜] EuclideanSpace 𝕜 I :=
     (WithLp.linearEquiv 2 𝕜 (I → 𝕜)).symm.toLinearMap.comp
@@ -68,7 +68,7 @@ private lemma is_frame_of_span_eq_top [Finite I] {Φ : I → H}
 the space. -/
 theorem is_frame_iff_span_eq_top
     [Finite I] {Φ : I → H} :
-    is_frame (𝕜 := 𝕜) Φ ↔
+    is_frame 𝕜 Φ ↔
       Submodule.span 𝕜 (Set.range Φ) = ⊤ := by
   refine ⟨?_, is_frame_of_span_eq_top⟩
   intro hΦ
@@ -76,6 +76,7 @@ theorem is_frame_iff_span_eq_top
   simpa only [Submodule.topologicalClosure_eq_self] using
     hΦ.topologicalClosure_span_eq_top
 
+variable (𝕜) in
 /-- A family in a finite-dimensional space is full spark if every subfamily with at most as
 many vectors as the dimension is linearly independent. Using `≤` rather than `=` makes the
 notion meaningful also for families with fewer vectors than the dimension. -/
@@ -86,7 +87,7 @@ def is_full_spark (Φ : I → H) : Prop :=
 /-- A full-spark family spans the space on every subset with at least as many indices as the
 dimension. -/
 theorem is_full_spark.span_image_eq_top {Φ : I → H}
-    (hΦ : is_full_spark (𝕜 := 𝕜) Φ) (s : Finset I) (h_card : Module.finrank 𝕜 H ≤ s.card) :
+    (hΦ : is_full_spark 𝕜 Φ) (s : Finset I) (h_card : Module.finrank 𝕜 H ≤ s.card) :
     Submodule.span 𝕜 (Φ '' s) = ⊤ := by
   obtain ⟨t, hts, ht⟩ := Finset.exists_subset_card_eq h_card
   have h_span := (hΦ t ht.le).span_eq_top_of_card_eq_finrank' ((Fintype.card_coe t).trans ht)
@@ -97,16 +98,16 @@ theorem is_full_spark.span_image_eq_top {Φ : I → H}
 /-- A full-spark family with at least as many vectors as the dimension is a frame. -/
 theorem is_frame_of_is_full_spark
     [Fintype I] {Φ : I → H}
-    (h_full_spark : is_full_spark (𝕜 := 𝕜) Φ)
+    (h_full_spark : is_full_spark 𝕜 Φ)
     (h_card : Module.finrank 𝕜 H ≤ Fintype.card I) :
-    is_frame (𝕜 := 𝕜) Φ := by
+    is_frame 𝕜 Φ := by
   apply is_frame_iff_span_eq_top.mpr
   simpa only [Finset.coe_univ, Set.image_univ] using
     h_full_spark.span_image_eq_top Finset.univ h_card
 
 omit [FiniteDimensional 𝕜 H] in
 private lemma setOf_is_full_spark_eq :
-    {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} =
+    {Φ : I → H | is_full_spark 𝕜 Φ} =
       ⋂₀ ((fun S : Finset I ↦ {Φ : I → H | LinearIndependent 𝕜 (fun n : S ↦ Φ n)}) ''
         {S | S.card ≤ Module.finrank 𝕜 H}) := by
   ext Φ
@@ -119,7 +120,7 @@ set_option linter.unusedSectionVars false in
 /-- Full-spark families form an open set. -/
 @[nolint unusedArguments]
 theorem isOpen_setOf_is_full_spark [Finite I] :
-    IsOpen {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} := by
+    IsOpen {Φ : I → H | is_full_spark 𝕜 Φ} := by
   rw [setOf_is_full_spark_eq]
   refine ((Set.toFinite _).image _).isOpen_sInter ?_
   rintro _ ⟨S, -, rfl⟩
@@ -127,7 +128,7 @@ theorem isOpen_setOf_is_full_spark [Finite I] :
 
 /-- Full-spark families form a dense set. -/
 theorem dense_setOf_is_full_spark [Finite I] :
-    Dense {Φ : I → H | is_full_spark (𝕜 := 𝕜) Φ} := by
+    Dense {Φ : I → H | is_full_spark 𝕜 Φ} := by
   rw [setOf_is_full_spark_eq]
   refine ((Set.toFinite _).image _).dense_sInter ?_ ?_
   · rintro _ ⟨S, -, rfl⟩

@@ -46,7 +46,7 @@ variable [Norm E] [IsQuasiSeminorm E]
 A subset `s ⊆ E` does `C`-Lipschitz-SPR when `C > 0` and
 `min ‖f - g‖ ‖f + g‖ ≤ C · ‖|f| - |g|‖` for all `f, g ∈ s`. -/
 def does_lipschitz_SPR_with (C : ℝ) (s : Set E) : Prop :=
-  PhaseRetrieval.has_lipschitz_SPR_on (𝕜 := ℝ) (fun f : E ↦ |f|) C s
+  PhaseRetrieval.has_lipschitz_SPR_on ℝ (fun f : E ↦ |f|) C s
 
 /-- The defining inequality for `C`-Lipschitz-SPR, expressed using minimization over
 real scalars `ω` with `|ω| = 1`. -/
@@ -66,7 +66,7 @@ def does_lipschitz_SPR (s : Set E) : Prop :=
 A subset `s ⊆ E` does `(C, γ)`-Hölder-SPR when `C > 0`, `0 < γ ≤ 1`, and
 `min ‖f - g‖ ‖f + g‖ ≤ C · ‖|f| - |g|‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)` for all `f, g ∈ s`. -/
 def does_holder_SPR_with (C γ : ℝ) (s : Set E) : Prop :=
-  PhaseRetrieval.has_holder_SPR_on (𝕜 := ℝ) (fun f : E ↦ |f|) C γ s
+  PhaseRetrieval.has_holder_SPR_on ℝ (fun f : E ↦ |f|) C γ s
 
 /-- The defining inequality for `(C, γ)`-Hölder-SPR, expressed using minimization over
 real scalars `± 1`. -/

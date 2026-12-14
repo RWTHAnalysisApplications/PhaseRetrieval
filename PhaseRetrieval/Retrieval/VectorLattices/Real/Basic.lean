@@ -26,14 +26,14 @@ The name follows the usual wording in vector and Banach lattice theory: a subset
 respect to the ambient lattice modulus). We omit `_on` because the measurement map is fixed in
 this setting and the subset is already an explicit argument. -/
 def does_PR (s : Set E) : Prop :=
-  is_phase_retrievable_on (𝕜 := ℝ) (fun f : E ↦ |f|) s
+  is_phase_retrievable_on ℝ (fun f : E ↦ |f|) s
 
 /-- A subset `s ⊆ E` of a real vector lattice does PR iff
 equal lattice absolute values determine vectors up to a real scalar of norm one. -/
 theorem does_PR_iff (s : Set E) :
     does_PR s ↔
       ∀ f ∈ s, ∀ g ∈ s, |f| = |g| → f = g ∨ f = -g := by
-  change (∀ f ∈ s, ∀ g ∈ s, |f| = |g| → phase_equivalent (𝕜 := ℝ) f g) ↔ _
+  change (∀ f ∈ s, ∀ g ∈ s, |f| = |g| → phase_equivalent ℝ f g) ↔ _
   simp only [phase_equivalent_real_iff]
 
 /-- If `s ⊆ t ⊆ E` and `t` does PR, then `s` does PR as well. -/

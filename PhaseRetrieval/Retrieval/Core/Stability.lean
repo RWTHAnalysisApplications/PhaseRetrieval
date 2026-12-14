@@ -37,11 +37,13 @@ variable [AddCommGroup R] [Norm R]
 
 /-! ## Lipschitz-SPR -/
 
+variable (𝕜) in
 /-- Lipschitz-SPR from `M` on the whole quasi-seminormed space, with `C > 0`. -/
 def has_lipschitz_SPR (M : E → R) (C : ℝ) : Prop :=
   0 < C ∧ ∀ f g : E,
     inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖
 
+variable (𝕜) in
 /-- Lipschitz-SPR from `M` on a subset `s` of a quasi-seminormed space,
 with `C > 0`. -/
 def has_lipschitz_SPR_on (M : E → R) (C : ℝ) (s : Set E) : Prop :=
@@ -50,34 +52,36 @@ def has_lipschitz_SPR_on (M : E → R) (C : ℝ) (s : Set E) : Prop :=
 
 /-- Lipschitz-SPR on the universal set is Lipschitz-SPR on the whole space. -/
 theorem has_lipschitz_SPR_on_univ_iff (M : E → R) (C : ℝ) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M C Set.univ ↔
-      has_lipschitz_SPR (𝕜 := 𝕜) M C := by
+    has_lipschitz_SPR_on 𝕜 M C Set.univ ↔
+      has_lipschitz_SPR 𝕜 M C := by
   simp only [has_lipschitz_SPR_on, has_lipschitz_SPR,
     Set.mem_univ, forall_const]
 
 /-- Lipschitz-SPR passes to subsets with the same recovery constant. -/
 theorem has_lipschitz_SPR_on_of_subset
     {M : E → R} {C : ℝ} {s t : Set E} (hst : s ⊆ t)
-    (ht : has_lipschitz_SPR_on (𝕜 := 𝕜) M C t) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M C s :=
+    (ht : has_lipschitz_SPR_on 𝕜 M C t) :
+    has_lipschitz_SPR_on 𝕜 M C s :=
   ⟨ht.1, fun f hf g hg ↦ ht.2 f (hst hf) g (hst hg)⟩
 
 /-- Increasing the recovery constant preserves Lipschitz-SPR. -/
 theorem has_lipschitz_SPR_on_mono
     [IsQuasiSeminorm R] {M : E → R} {C D : ℝ} {s : Set E} (hCD : C ≤ D)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M D s :=
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    has_lipschitz_SPR_on 𝕜 M D s :=
   ⟨h.1.trans_le hCD, fun f hf g hg ↦
     (h.2 f hf g hg).trans (mul_le_mul_of_nonneg_right hCD (IsQuasiSeminorm.norm_nonneg _))⟩
 
 /-! ## Hölder-SPR -/
 
+variable (𝕜) in
 /-- Hölder-SPR from `M` on the whole quasi-seminormed space,
 with `C > 0` and `0 < γ ≤ 1`. -/
 def has_holder_SPR (M : E → R) (C γ : ℝ) : Prop :=
   0 < C ∧ 0 < γ ∧ γ ≤ 1 ∧ ∀ f g : E,
     inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)
 
+variable (𝕜) in
 /-- Hölder-SPR from `M` on a subset `s` of a quasi-seminormed space,
 with `C > 0` and `0 < γ ≤ 1`. -/
 def has_holder_SPR_on (M : E → R) (C γ : ℝ) (s : Set E) : Prop :=
@@ -86,23 +90,23 @@ def has_holder_SPR_on (M : E → R) (C γ : ℝ) (s : Set E) : Prop :=
 
 /-- Hölder-SPR on the universal set is Hölder-SPR on the whole space. -/
 theorem has_holder_SPR_on_univ_iff (M : E → R) (C γ : ℝ) :
-    has_holder_SPR_on (𝕜 := 𝕜) M C γ Set.univ ↔
-      has_holder_SPR (𝕜 := 𝕜) M C γ := by
+    has_holder_SPR_on 𝕜 M C γ Set.univ ↔
+      has_holder_SPR 𝕜 M C γ := by
   simp only [has_holder_SPR_on, has_holder_SPR,
     Set.mem_univ, forall_const]
 
 /-- Hölder-SPR passes to subsets with the same recovery constant and exponent. -/
 theorem has_holder_SPR_on_of_subset
     {M : E → R} {C γ : ℝ} {s t : Set E} (hst : s ⊆ t)
-    (ht : has_holder_SPR_on (𝕜 := 𝕜) M C γ t) :
-    has_holder_SPR_on (𝕜 := 𝕜) M C γ s :=
+    (ht : has_holder_SPR_on 𝕜 M C γ t) :
+    has_holder_SPR_on 𝕜 M C γ s :=
   ⟨ht.1, ht.2.1, ht.2.2.1, fun f hf g hg ↦ ht.2.2.2 f (hst hf) g (hst hg)⟩
 
 /-- Increasing the recovery constant preserves Hölder-SPR. -/
 theorem has_holder_SPR_on_mono
     [IsQuasiSeminorm R] {M : E → R} {C D γ : ℝ} {s : Set E} (hCD : C ≤ D)
-    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
-    has_holder_SPR_on (𝕜 := 𝕜) M D γ s :=
+    (h : has_holder_SPR_on 𝕜 M C γ s) :
+    has_holder_SPR_on 𝕜 M D γ s :=
   ⟨h.1.trans_le hCD, h.2.1, h.2.2.1, fun f hf g hg ↦
     (h.2.2.2 f hf g hg).trans
       (mul_le_mul_of_nonneg_right
@@ -112,6 +116,7 @@ theorem has_holder_SPR_on_mono
 
 /-! ## Upper phase-Lipschitz bounds -/
 
+variable (𝕜) in
 /-- The measurement distance under `M` is bounded by `C > 0` times the phase distance. -/
 def has_upper_phase_lipschitz_bound (M : E → R) (C : ℝ) : Prop :=
   0 < C ∧ ∀ f g : E,
@@ -122,7 +127,7 @@ scalars has upper phase-Lipschitz bound `K`. -/
 theorem has_upper_phase_lipschitz_bound_of_norm_sub_le {M : E → R} {K : ℝ} (hK : 0 < K)
     (hM : ∀ f g : E, ‖M f - M g‖ ≤ K * ‖f - g‖)
     (hM_phase : ∀ (ω : 𝕜) (f : E), ‖ω‖ = 1 → M (ω • f) = M f) :
-    has_upper_phase_lipschitz_bound (𝕜 := 𝕜) M K := by
+    has_upper_phase_lipschitz_bound 𝕜 M K := by
   refine ⟨hK, fun f g ↦ ?_⟩
   rw [← div_le_iff₀' hK]
   refine le_csInf ⟨‖f - g‖, 1, norm_one, by rw [one_smul]⟩ ?_
@@ -134,8 +139,8 @@ theorem has_upper_phase_lipschitz_bound_of_norm_sub_le {M : E → R} {K : ℝ} (
 
 /-- Hölder-SPR with exponent one is Lipschitz-SPR with the same constant. -/
 theorem has_holder_SPR_on_one_iff {M : E → R} {C : ℝ} {s : Set E} :
-    has_holder_SPR_on (𝕜 := 𝕜) M C 1 s ↔
-      has_lipschitz_SPR_on (𝕜 := 𝕜) M C s := by
+    has_holder_SPR_on 𝕜 M C 1 s ↔
+      has_lipschitz_SPR_on 𝕜 M C s := by
   simp only [has_holder_SPR_on, has_lipschitz_SPR_on,
     zero_lt_one, le_refl, Real.rpow_one, sub_self, Real.rpow_zero, mul_one, true_and]
 
@@ -156,8 +161,8 @@ theorem has_holder_SPR_on_of_has_lipschitz_SPR_on_quasiSeminorm
     {M : E → R} {C K γ : ℝ} {s : Set E}
     (hK : IsQuasiTriangleConstant E K)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    has_holder_SPR_on (𝕜 := 𝕜) M
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    has_holder_SPR_on 𝕜 M
       (C ^ γ * K ^ (1 - γ)) γ s := by
   refine ⟨mul_pos (Real.rpow_pos_of_pos h.1 _) (Real.rpow_pos_of_pos hK.pos _),
     hγ, hγ₁, fun f hf g hg ↦ ?_⟩
@@ -180,8 +185,8 @@ on the same subset. -/
 theorem is_phase_retrievable_on_of_has_lipschitz_SPR_on
     [NormSMulClass 𝕜 E] [IsQuasiSeminorm R]
     {M : E → R} {C : ℝ} {s : Set E}
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    is_phase_retrievable_on (𝕜 := 𝕜) M s :=
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    is_phase_retrievable_on 𝕜 M s :=
   fun f hf g hg hfg ↦ (phaseDistance_eq_zero_iff (𝕜 := 𝕜) f g).mp
     (le_antisymm
       (by simpa only [hfg, sub_self, IsQuasiSeminorm.norm_zero, mul_zero] using h.2 f hf g hg)
@@ -192,8 +197,8 @@ on the same subset. -/
 theorem is_phase_retrievable_on_of_has_holder_SPR_on
     [NormSMulClass 𝕜 E] [IsQuasiSeminorm R]
     {M : E → R} {C γ : ℝ} {s : Set E}
-    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
-    is_phase_retrievable_on (𝕜 := 𝕜) M s :=
+    (h : has_holder_SPR_on 𝕜 M C γ s) :
+    is_phase_retrievable_on 𝕜 M s :=
   fun f hf g hg hfg ↦ (phaseDistance_eq_zero_iff (𝕜 := 𝕜) f g).mp
     (le_antisymm
       (by simpa only [hfg, sub_self, IsQuasiSeminorm.norm_zero, Real.zero_rpow h.2.1.ne', mul_zero,
@@ -210,8 +215,8 @@ variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup R]
 constant `C ^ γ` for every exponent `0 < γ ≤ 1`. -/
 theorem has_holder_SPR_on_of_has_lipschitz_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    has_holder_SPR_on (𝕜 := 𝕜) M (C ^ γ) γ s := by
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    has_holder_SPR_on 𝕜 M (C ^ γ) γ s := by
   simpa only [Real.one_rpow, mul_one] using
     has_holder_SPR_on_of_has_lipschitz_SPR_on_quasiSeminorm
       (K := 1) ⟨le_rfl, fun f g ↦ by simpa only [one_mul] using norm_add_le f g⟩
@@ -222,8 +227,8 @@ with the same constant for every exponent `0 < γ ≤ 1`. -/
 theorem has_holder_SPR_on_of_lipschitz_of_norm_le
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ ≤ ‖f‖)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    has_holder_SPR_on (𝕜 := 𝕜) M C γ s := by
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    has_holder_SPR_on 𝕜 M C γ s := by
   refine ⟨h.1, hγ, hγ₁, fun f hf g hg ↦ ?_⟩
   simpa only [mul_assoc] using (h.2 f hf g hg).trans
     (mul_le_mul_of_nonneg_left
@@ -245,7 +250,7 @@ theorem has_lipschitz_SPR_on_of_rank_le_one_of_mul_norm_le
     (M : E → R) (hM_smul : ∀ (c : 𝕜) (f : E), M (c • f) = ‖c‖ • M f)
     {a : ℝ} (ha : 0 < a) (F : Submodule 𝕜 E)
     (hM_lower : ∀ f ∈ F, a * ‖f‖ ≤ ‖M f‖) (hF : Module.rank 𝕜 F ≤ 1) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M (1 / a) (F : Set E) := by
+    has_lipschitz_SPR_on 𝕜 M (1 / a) (F : Set E) := by
   obtain ⟨u, huF, hu⟩ := (rank_submodule_le_one_iff F).mp hF
   refine ⟨one_div_pos.mpr ha, fun f hf g hg ↦ ?_⟩
   obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hu hf)
@@ -265,7 +270,7 @@ theorem has_lipschitz_SPR_on_of_rank_le_one
     (M : E → R) (hM_smul : ∀ (c : 𝕜) (f : E), M (c • f) = ‖c‖ • M f)
     (hM_norm : ∀ f : E, ‖M f‖ = ‖f‖)
     (F : Submodule 𝕜 E) (hF : Module.rank 𝕜 F ≤ 1) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M 1 (F : Set E) := by
+    has_lipschitz_SPR_on 𝕜 M 1 (F : Set E) := by
   simpa only [div_one] using
     has_lipschitz_SPR_on_of_rank_le_one_of_mul_norm_le M hM_smul zero_lt_one F
       (fun f _ ↦ by rw [one_mul, hM_norm]) hF
@@ -284,9 +289,9 @@ theorem has_lipschitz_SPR_on_closure_of_continuous_norm
     (hnormR : @Continuous R ℝ (IsQuasiSeminorm.topology R) _ (fun y : R ↦ ‖y‖))
     {M : E → R} {C : ℝ} {s : Set E}
     (hM : @Continuous E R (IsQuasiSeminorm.topology E) (IsQuasiSeminorm.topology R) M)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
     let _ : TopologicalSpace E := IsQuasiSeminorm.topology E
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M C (closure s) :=
+    has_lipschitz_SPR_on 𝕜 M C (closure s) :=
   letI : TopologicalSpace E := IsQuasiSeminorm.topology E
   letI : TopologicalSpace R := IsQuasiSeminorm.topology R
   letI : IsTopologicalAddGroup R :=
@@ -306,9 +311,9 @@ theorem has_holder_SPR_on_closure_of_continuous_norm
     (hnormR : @Continuous R ℝ (IsQuasiSeminorm.topology R) _ (fun y : R ↦ ‖y‖))
     {M : E → R} {C γ : ℝ} {s : Set E}
     (hM : @Continuous E R (IsQuasiSeminorm.topology E) (IsQuasiSeminorm.topology R) M)
-    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
+    (h : has_holder_SPR_on 𝕜 M C γ s) :
     let _ : TopologicalSpace E := IsQuasiSeminorm.topology E
-    has_holder_SPR_on (𝕜 := 𝕜) M C γ (closure s) :=
+    has_holder_SPR_on 𝕜 M C γ (closure s) :=
   letI : TopologicalSpace E := IsQuasiSeminorm.topology E
   letI : TopologicalSpace R := IsQuasiSeminorm.topology R
   letI : IsTopologicalAddGroup R :=
@@ -334,8 +339,8 @@ variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup R]
 recovery constant. -/
 theorem has_lipschitz_SPR_on_closure
     {M : E → R} {C : ℝ} {s : Set E} (hM : Continuous M)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M C (closure s) := by
+    (h : has_lipschitz_SPR_on 𝕜 M C s) :
+    has_lipschitz_SPR_on 𝕜 M C (closure s) := by
   simpa +instances only [IsQuasiSeminorm.topology_eq] using
     has_lipschitz_SPR_on_closure_of_continuous_norm
       (by simpa +instances only [IsQuasiSeminorm.topology_eq] using
@@ -348,8 +353,8 @@ theorem has_lipschitz_SPR_on_closure
 recovery constant and exponent. -/
 theorem has_holder_SPR_on_closure
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : Continuous M)
-    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) :
-    has_holder_SPR_on (𝕜 := 𝕜) M C γ (closure s) := by
+    (h : has_holder_SPR_on 𝕜 M C γ s) :
+    has_holder_SPR_on 𝕜 M C γ (closure s) := by
   simpa +instances only [IsQuasiSeminorm.topology_eq] using
     has_holder_SPR_on_closure_of_continuous_norm
       (by simpa +instances only [IsQuasiSeminorm.topology_eq] using
@@ -370,7 +375,7 @@ variable [AddCommGroup R] [Norm R] [IsQuasiNorm R]
 theorem one_le_of_has_lipschitz_SPR_on
     {M : E → R} {C : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ = ‖f‖)
     (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) M C s) : 1 ≤ C := by
+    (h : has_lipschitz_SPR_on 𝕜 M C s) : 1 ≤ C := by
   obtain ⟨f, hf, hf₀⟩ := hs
   have hMzero : M 0 = 0 := (IsQuasiNorm.norm_eq_zero_iff _).mp
     (by simpa only [IsQuasiSeminorm.norm_zero] using hM 0)
@@ -382,7 +387,7 @@ theorem one_le_of_has_lipschitz_SPR_on
 theorem one_le_of_has_holder_SPR_on
     {M : E → R} {C γ : ℝ} {s : Set E} (hM : ∀ f : E, ‖M f‖ = ‖f‖)
     (hzero : (0 : E) ∈ s) (hs : ∃ f ∈ s, f ≠ 0)
-    (h : has_holder_SPR_on (𝕜 := 𝕜) M C γ s) : 1 ≤ C := by
+    (h : has_holder_SPR_on 𝕜 M C γ s) : 1 ≤ C := by
   obtain ⟨f, hf, hf₀⟩ := hs
   have hMzero : M 0 = 0 := (IsQuasiNorm.norm_eq_zero_iff _).mp
     (by simpa only [IsQuasiSeminorm.norm_zero] using hM 0)
@@ -413,8 +418,8 @@ private lemma rpow_le_rpow_mul_rpow {x y c p : ℝ} (hx : 0 ≤ x) (hc : 0 ≤ c
 does `(C / a)`-Lipschitz-SPR on `s`. -/
 theorem has_lipschitz_SPR_on_comp {T : E →ₗ[𝕜] F} {N : F → R} {a C : ℝ} {s : Set E}
     (ha : 0 < a) (hT : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) N C (T '' s)) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) (N ∘ T) (C / a) s := by
+    (h : has_lipschitz_SPR_on 𝕜 N C (T '' s)) :
+    has_lipschitz_SPR_on 𝕜 (N ∘ T) (C / a) s := by
   refine ⟨div_pos h.1 ha, fun f hf g hg ↦ ?_⟩
   rw [div_mul_eq_mul_div, le_div_iff₀' ha]
   exact (mul_phaseDistance_le_phaseDistance_map ha hT f g).trans
@@ -424,8 +429,8 @@ theorem has_lipschitz_SPR_on_comp {T : E →ₗ[𝕜] F} {N : F → R} {a C : �
 `(C * b)`-Lipschitz-SPR on `T '' s`. -/
 theorem has_lipschitz_SPR_on_image {T : E →ₗ[𝕜] F} {N : F → R} {b C : ℝ} {s : Set E}
     (hb : 0 < b) (hT : ∀ x : E, ‖T x‖ ≤ b * ‖x‖)
-    (h : has_lipschitz_SPR_on (𝕜 := 𝕜) (N ∘ T) C s) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) N (C * b) (T '' s) := by
+    (h : has_lipschitz_SPR_on 𝕜 (N ∘ T) C s) :
+    has_lipschitz_SPR_on 𝕜 N (C * b) (T '' s) := by
   refine ⟨mul_pos h.1 hb, ?_⟩
   rintro _ ⟨f, hf, rfl⟩ _ ⟨g, hg, rfl⟩
   calc
@@ -440,8 +445,8 @@ theorem exists_has_lipschitz_SPR_on_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) (s : Set E) :
-    (∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) (M ∘ T) C s) ↔
-      ∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) M C (T '' s) := by
+    (∃ C : ℝ, has_lipschitz_SPR_on 𝕜 (M ∘ T) C s) ↔
+      ∃ C : ℝ, has_lipschitz_SPR_on 𝕜 M C (T '' s) := by
   exact ⟨fun ⟨C, h⟩ ↦ ⟨_, has_lipschitz_SPR_on_image (T := T) hb hT_upper h⟩,
     fun ⟨C, h⟩ ↦ ⟨_, has_lipschitz_SPR_on_comp (T := T) ha hT_lower h⟩⟩
 
@@ -452,16 +457,16 @@ theorem exists_has_lipschitz_SPR_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) :
-    (∃ C : ℝ, has_lipschitz_SPR (𝕜 := 𝕜) (M ∘ T) C) ↔
-      ∃ C : ℝ, has_lipschitz_SPR_on (𝕜 := 𝕜) M C (LinearMap.range T : Set F) := by
+    (∃ C : ℝ, has_lipschitz_SPR 𝕜 (M ∘ T) C) ↔
+      ∃ C : ℝ, has_lipschitz_SPR_on 𝕜 M C (LinearMap.range T : Set F) := by
   simpa only [has_lipschitz_SPR_on_univ_iff, Set.image_univ, LinearMap.coe_range] using
     exists_has_lipschitz_SPR_on_comp_iff T ha hb hT_lower hT_upper M Set.univ
 
 /-- Norm-preserving linear maps preserve Lipschitz-SPR with the same constant. -/
 theorem has_lipschitz_SPR_on_comp_iff_of_norm_map (T : E →ₗ[𝕜] F)
     (hT : ∀ f : E, ‖T f‖ = ‖f‖) (M : F → R) (C : ℝ) (s : Set E) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) (M ∘ T) C s ↔
-      has_lipschitz_SPR_on (𝕜 := 𝕜) M C (T '' s) := by
+    has_lipschitz_SPR_on 𝕜 (M ∘ T) C s ↔
+      has_lipschitz_SPR_on 𝕜 M C (T '' s) := by
   simp only [has_lipschitz_SPR_on, Set.forall_mem_image,
     phaseDistance_map_eq_of_norm_map hT, Function.comp_apply]
 
@@ -469,8 +474,8 @@ theorem has_lipschitz_SPR_on_comp_iff_of_norm_map (T : E →ₗ[𝕜] F)
 then `N ∘ T` does `(C * b ^ (1 - γ) / a, γ)`-Hölder-SPR on `s`. -/
 theorem has_holder_SPR_on_comp [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F → R}
     {a b C γ : ℝ} {s : Set E} (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
-    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on (𝕜 := 𝕜) N C γ (T '' s)) :
-    has_holder_SPR_on (𝕜 := 𝕜) (N ∘ T) (C * b ^ (1 - γ) / a) γ s := by
+    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on 𝕜 N C γ (T '' s)) :
+    has_holder_SPR_on 𝕜 (N ∘ T) (C * b ^ (1 - γ) / a) γ s := by
   refine ⟨div_pos (mul_pos h.1 (Real.rpow_pos_of_pos hb _)) ha, h.2.1, h.2.2.1,
     fun f hf g hg ↦ ?_⟩
   have hnorm : (‖T f‖ + ‖T g‖) ^ (1 - γ) ≤ b ^ (1 - γ) * (‖f‖ + ‖g‖) ^ (1 - γ) :=
@@ -492,8 +497,8 @@ theorem has_holder_SPR_on_comp [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F
 then `N` does `(C * b / a ^ (1 - γ), γ)`-Hölder-SPR on `T '' s`. -/
 theorem has_holder_SPR_on_image [IsQuasiSeminorm R] {T : E →ₗ[𝕜] F} {N : F → R}
     {a b C γ : ℝ} {s : Set E} (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
-    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on (𝕜 := 𝕜) (N ∘ T) C γ s) :
-    has_holder_SPR_on (𝕜 := 𝕜) N (C * b / a ^ (1 - γ)) γ (T '' s) := by
+    (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (h : has_holder_SPR_on 𝕜 (N ∘ T) C γ s) :
+    has_holder_SPR_on 𝕜 N (C * b / a ^ (1 - γ)) γ (T '' s) := by
   have hp : 0 ≤ 1 - γ := sub_nonneg.2 h.2.2.1
   have hap : 0 < a ^ (1 - γ) := Real.rpow_pos_of_pos ha _
   refine ⟨div_pos (mul_pos h.1 hb) hap, h.2.1, h.2.2.1, ?_⟩
@@ -524,8 +529,8 @@ theorem exists_has_holder_SPR_on_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) (γ : ℝ) (s : Set E) :
-    (∃ C : ℝ, has_holder_SPR_on (𝕜 := 𝕜) (M ∘ T) C γ s) ↔
-      ∃ C : ℝ, has_holder_SPR_on (𝕜 := 𝕜) M C γ (T '' s) := by
+    (∃ C : ℝ, has_holder_SPR_on 𝕜 (M ∘ T) C γ s) ↔
+      ∃ C : ℝ, has_holder_SPR_on 𝕜 M C γ (T '' s) := by
   exact ⟨fun ⟨C, h⟩ ↦ ⟨_, has_holder_SPR_on_image (T := T) ha hb hT_lower hT_upper h⟩,
     fun ⟨C, h⟩ ↦ ⟨_, has_holder_SPR_on_comp (T := T) ha hb hT_lower hT_upper h⟩⟩
 
@@ -536,9 +541,9 @@ theorem exists_has_holder_SPR_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_lower : ∀ f : E, a * ‖f‖ ≤ ‖T f‖)
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) (γ : ℝ) :
-    (∃ C : ℝ, has_holder_SPR (𝕜 := 𝕜) (M ∘ T) C γ) ↔
+    (∃ C : ℝ, has_holder_SPR 𝕜 (M ∘ T) C γ) ↔
       ∃ C : ℝ,
-        has_holder_SPR_on (𝕜 := 𝕜) M C γ (LinearMap.range T : Set F) := by
+        has_holder_SPR_on 𝕜 M C γ (LinearMap.range T : Set F) := by
   simpa only [has_holder_SPR_on_univ_iff, Set.image_univ, LinearMap.coe_range] using
     exists_has_holder_SPR_on_comp_iff T ha hb hT_lower hT_upper M γ Set.univ
 
@@ -546,8 +551,8 @@ theorem exists_has_holder_SPR_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
 theorem has_holder_SPR_on_comp_iff_of_norm_map (T : E →ₗ[𝕜] F)
     (hT : ∀ f : E, ‖T f‖ = ‖f‖)
     (M : F → R) (C γ : ℝ) (s : Set E) :
-    has_holder_SPR_on (𝕜 := 𝕜) (M ∘ T) C γ s ↔
-      has_holder_SPR_on (𝕜 := 𝕜) M C γ (T '' s) := by
+    has_holder_SPR_on 𝕜 (M ∘ T) C γ s ↔
+      has_holder_SPR_on 𝕜 M C γ (T '' s) := by
   have hT_lower : ∀ f : E, 1 * ‖f‖ ≤ ‖T f‖ :=
     fun f ↦ le_of_eq ((one_mul _).trans (hT f).symm)
   have hT_upper : ∀ f : E, ‖T f‖ ≤ 1 * ‖f‖ :=

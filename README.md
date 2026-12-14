@@ -29,13 +29,14 @@ The abstract framework and the supporting analysis are in the namespace `PhaseRe
 ### Abstract framework
 
 [`Retrieval/Core`](PhaseRetrieval/Retrieval/Core) defines phase retrieval and its stability for an
-arbitrary measurement map `M : E → R` between real or complex quasi-seminormed spaces:
+arbitrary measurement map `M : E → R` between quasi-seminormed spaces over the scalar field
+`𝕜 = ℝ` or `ℂ`:
 
-- `is_phase_retrievable M`: for all `f, g ∈ E`, if `M f = M g`, then `f = ω • g` for some scalar
+- `is_phase_retrievable 𝕜 M`: for all `f, g ∈ E`, if `M f = M g`, then `f = ω • g` for some scalar
   with `‖ω‖ = 1`.
-- `phaseDistance f g`, written `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
-- `has_lipschitz_SPR M C`: `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖` for all `f, g ∈ E`.
-- `has_holder_SPR M C γ`:
+- `phaseDistance 𝕜 f g`, written `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖`.
+- `has_lipschitz_SPR 𝕜 M C`: `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖` for all `f, g ∈ E`.
+- `has_holder_SPR 𝕜 M C γ`:
   `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)` for all
   `f, g ∈ E`.
 
@@ -64,7 +65,7 @@ the library proves it: the mixing inequality is `norm_magnitudeAnalysisOperator_
 
 ### Frames and magnitude measurements
 
-A family `Φ : I → H` in a real or complex inner product space *does phase retrieval* (`does_PR Φ`)
+A family `Φ : I → H` in a real or complex inner product space *does phase retrieval* (`does_PR 𝕜 Φ`)
 if the magnitudes `‖⟪f, Φ n⟫‖` determine `f` up to a global phase.
 
 | Result | Lean name |
@@ -196,8 +197,9 @@ The library follows the Mathlib naming and style conventions, with the deviation
 
 - Predicates are written in `snake_case` (`does_PR`, `is_frame`, `has_lipschitz_SPR`), and
   "phase retrieval" and "stable phase retrieval" are abbreviated `PR` and `SPR` in names.
-- The scalar field is an implicit argument that Lean cannot infer, so statements specify it as
-  `does_PR (𝕜 := ℂ) Φ`.
+- The scalar field is the first explicit argument of every predicate that depends on it, as in
+  `does_PR ℂ Φ`, `is_frame ℝ Φ` or `has_lipschitz_SPR 𝕜 M C`. The predicates of the two
+  vector-lattice settings take no field, since it is fixed by the setting.
 
 ## How the library was developed
 

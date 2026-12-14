@@ -87,7 +87,7 @@ admits vectors `f` and `g` with `‖f‖ + ‖g‖ ≤ 4` at phase distance at l
 measurements are arbitrarily close. -/
 theorem exists_phase_separated_vectors_with_close_measurements {I : Type*}
     (hH : ¬ FiniteDimensional 𝕜 H) {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) {δ : ℝ} (hδ : 0 < δ) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ f g : H, ‖f‖ + ‖g‖ ≤ 4 ∧ 1 ≤ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ∧
       ‖𝓐 hΦ f - 𝓐 hΦ g‖ < δ := by
   -- A unit vector `u` has small coefficients outside a finite index set `s`; a unit vector `ψ`
@@ -133,7 +133,7 @@ private lemma exists_pos_forall_mul_rpow_mul_rpow_lt_one {C γ : ℝ} (hC : 0 < 
 measurements. -/
 theorem not_does_holder_SPR_of_not_finiteDimensional {I : Type*}
     (hH : ¬ FiniteDimensional 𝕜 H) (Φ : I → H) :
-    ¬ does_holder_SPR (𝕜 := 𝕜) Φ := by
+    ¬ does_holder_SPR 𝕜 Φ := by
   rintro ⟨C, γ, hΦ, hC, hγ, hγ₁, hstable⟩
   obtain ⟨δ, hδ, hlt⟩ := exists_pos_forall_mul_rpow_mul_rpow_lt_one hC hγ hγ₁
   obtain ⟨f, g, hnorm, hphase, hmeasure⟩ :=
@@ -145,7 +145,7 @@ theorem not_does_holder_SPR_of_not_finiteDimensional {I : Type*}
 magnitude measurements. -/
 theorem not_does_lipschitz_SPR_of_not_finiteDimensional {I : Type*}
     (hH : ¬ FiniteDimensional 𝕜 H) (Φ : I → H) :
-    ¬ does_lipschitz_SPR (𝕜 := 𝕜) Φ :=
+    ¬ does_lipschitz_SPR 𝕜 Φ :=
   fun ⟨C, h⟩ ↦ not_does_holder_SPR_of_not_finiteDimensional hH Φ
     ⟨C ^ (1 : ℝ), 1, does_holder_SPR_with_of_does_lipschitz_SPR_with one_pos le_rfl h⟩
 
@@ -334,9 +334,9 @@ private lemma holder_bound_of_discrete_estimates
 
 private lemma phaseDistance_le_projection_estimate {I : Type*}
     (Φ : I → H) {B G₀ : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
+    (hΦ : is_upper_frame_bound 𝕜 B Φ)
     (W : Submodule 𝕜 H) [FiniteDimensional 𝕜 W]
-    (hstable : has_lipschitz_SPR_on (𝕜 := 𝕜) (𝓐 hΦ.summable) G₀ (W : Set H))
+    (hstable : has_lipschitz_SPR_on 𝕜 (𝓐 hΦ.summable) G₀ (W : Set H))
     (f g : H) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤
       (1 + G₀ * Real.sqrt B) *
@@ -388,10 +388,10 @@ private lemma phaseDistance_le_projection_estimate {I : Type*}
 
 private lemma phaseDistance_le_shifted_discrete_estimate {I : Type*}
     (Φ : I → H) {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
+    (hΦ : is_upper_frame_bound 𝕜 B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
     (G : ℕ → ℝ)
-    (hG_stable : ∀ m, has_lipschitz_SPR_on (𝕜 := 𝕜)
+    (hG_stable : ∀ m, has_lipschitz_SPR_on 𝕜
       (𝓐 hΦ.summable) (G m) (V m : Set H))
     {γ R : ℝ} (f g : H)
     (hf : ∀ m, ‖f - (V m).orthogonalProjectionOnto f‖ ≤
@@ -422,16 +422,16 @@ private lemma phaseDistance_le_shifted_discrete_estimate {I : Type*}
 satisfy a Hölder stability estimate for magnitude measurements. -/
 theorem holder_stability_on_approximable_vectors {I : Type*}
     (Φ : I → H) {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ)
+    (hΦ : is_upper_frame_bound 𝕜 B Φ)
     (V : ℕ → Submodule 𝕜 H) [∀ m, FiniteDimensional 𝕜 (V m)]
     (G : ℕ → ℝ) (hG_mono : Monotone G)
     (hG_tendsto : Filter.Tendsto G Filter.atTop Filter.atTop)
-    (hG_stable : ∀ m, does_lipschitz_SPR_on_with (𝕜 := 𝕜) Φ (G m) (V m : Set H))
+    (hG_stable : ∀ m, does_lipschitz_SPR_on_with 𝕜 Φ (G m) (V m : Set H))
     {γ R : ℝ} (hγ : 1 < γ) (hR : 0 < R) :
     let 𝓑 : Set H := {f | ∀ m,
       ‖f - (V m).orthogonalProjectionOnto f‖ ≤
         G (m + 1) ^ (-γ) * R * ‖f‖}
-    does_gamma_holder_SPR_on_with (𝕜 := 𝕜) Φ ((γ - 1) / γ) 𝓑 := by
+    does_gamma_holder_SPR_on_with 𝕜 Φ ((γ - 1) / γ) 𝓑 := by
   dsimp only
   let G' : ℕ → ℝ := fun m ↦ G (m + 1)
   have hG'_mono : Monotone G' := fun _ _ hmn ↦ hG_mono (Nat.add_le_add_right hmn 1)

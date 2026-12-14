@@ -29,7 +29,7 @@ variable [StarAddMonoid Z] [StarModule ℂ Z]
 `u + i · v` and `u - i · v` are not phase equivalent. -/
 private lemma not_phase_equivalent_add_I_smul (u v : selfAdjoint Z)
     (h : LinearIndependent ℝ ![(u : Z), (v : Z)]) :
-    ¬ phase_equivalent (𝕜 := ℂ) ((u : Z) + Complex.I • (v : Z))
+    ¬ phase_equivalent ℂ ((u : Z) + Complex.I • (v : Z))
       ((u : Z) - Complex.I • (v : Z)) := by
   rintro ⟨a, _, ha⟩
   have hre : (u : Z) = a.re • (u : Z) + a.im • (v : Z) := by

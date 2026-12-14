@@ -69,7 +69,7 @@ private lemma abs_norm_sub_norm_le_of_mixing (a b : 𝕜) {r : ℝ} (hr : 0 ≤ 
 /-- Replacing `(f, g)` by `(f - r • (f + g), g - r • (f + g))` with `0 ≤ r ≤ 1 / 2` does not
 increase the discrepancy between magnitude measurements. -/
 theorem norm_magnitudeAnalysisOperator_sub_le_of_mixing {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) {r : ℝ}
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f g : H) {r : ℝ}
     (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
     ‖𝓐 hΦ (f - (r : 𝕜) • (f + g)) - 𝓐 hΦ (g - (r : 𝕜) • (f + g))‖ ≤ ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
   refine lp.norm_mono (by norm_num) fun n ↦ ?_
@@ -81,8 +81,8 @@ theorem norm_magnitudeAnalysisOperator_sub_le_of_mixing {Φ : I → H}
 /-- `C`-Lipschitz-SPR on a subspace `F` can be tested on orthogonal pairs `f, g ∈ F`, whose phase
 distance is `√(‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
 theorem does_lipschitz_SPR_on_with_iff_orthogonal {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (F : Submodule 𝕜 H) (C : ℝ) :
-    does_lipschitz_SPR_on_with (𝕜 := 𝕜) Φ C (F : Set H) ↔
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (F : Submodule 𝕜 H) (C : ℝ) :
+    does_lipschitz_SPR_on_with 𝕜 Φ C (F : Set H) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, ⟪f, g⟫_𝕜 = 0 →
         Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤ C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
   rw [does_lipschitz_SPR_on_with_iff hΦ, ← has_lipschitz_SPR_on,
@@ -97,8 +97,8 @@ theorem does_lipschitz_SPR_on_with_iff_orthogonal {Φ : I → H}
 /-- `C`-Lipschitz-SPR can be tested on orthogonal pairs `f, g`, whose phase distance is
 `√(‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
 theorem does_lipschitz_SPR_with_iff_orthogonal {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (C : ℝ) :
-    does_lipschitz_SPR_with (𝕜 := 𝕜) Φ C ↔
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (C : ℝ) :
+    does_lipschitz_SPR_with 𝕜 Φ C ↔
       0 < C ∧ ∀ f g : H, ⟪f, g⟫_𝕜 = 0 →
         Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤ C * ‖𝓐 hΦ f - 𝓐 hΦ g‖ := by
   rw [← does_lipschitz_SPR_on_with_univ_iff, ← Submodule.top_coe (R := 𝕜),

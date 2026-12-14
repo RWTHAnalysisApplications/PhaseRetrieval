@@ -55,8 +55,7 @@ variable [ComplexVectorLattice Z]
 A subset `s ⊆ Z` does `C`-Lipschitz-SPR when `C > 0` and
 `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
 def does_lipschitz_SPR_with (C : ℝ) (s : Set Z) : Prop :=
-  PhaseRetrieval.has_lipschitz_SPR_on
-    (𝕜 := ℂ) (fun f : Z ↦ |f|_ℂ) C s
+  PhaseRetrieval.has_lipschitz_SPR_on ℂ (fun f : Z ↦ |f|_ℂ) C s
 
 /-- The defining inequality for `C`-Lipschitz-SPR, expressed using an infimum over
 complex scalars of norm one. -/
@@ -78,8 +77,7 @@ def does_lipschitz_SPR (s : Set Z) : Prop :=
 A subset `s ⊆ Z` does `(C, γ)`-Hölder-SPR when `C > 0`, `0 < γ ≤ 1`, and, for `f, g ∈ s`,
 `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
 def does_holder_SPR_with (C γ : ℝ) (s : Set Z) : Prop :=
-  PhaseRetrieval.has_holder_SPR_on
-    (𝕜 := ℂ) (fun f : Z ↦ |f|_ℂ) C γ s
+  PhaseRetrieval.has_holder_SPR_on ℂ (fun f : Z ↦ |f|_ℂ) C γ s
 
 /-- The defining inequality for `(C, γ)`-Hölder-SPR, expressed using an infimum over
 complex scalars of norm one. -/

@@ -232,6 +232,14 @@ Maximum **100 characters** per line.
 - Each `·` subgoal bullet sits at the same indent level as the parent tactic;
   subsequent tactics within the branch are indented 2 more spaces.
 
+### Scalar field arguments
+
+A definition whose scalar field cannot be inferred from its other arguments takes the field as its
+first explicit argument, as Mathlib does for `LinearIndependent 𝕜 v`: write `does_PR 𝕜 Φ`,
+`is_frame 𝕜 Φ`, `phaseDistance 𝕜 f g`. Inside a section that declares `variable {𝕜 …}`, put
+`variable (𝕜) in` before such a definition. Theorems keep the field implicit, because it is
+determined by their hypotheses.
+
 ### `variable` blocks
 
 Use `variable` blocks to avoid repeating typeclass assumptions across related

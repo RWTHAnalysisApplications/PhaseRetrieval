@@ -28,7 +28,7 @@ variable {I : Type*}
 /-- The magnitude analysis operator of a family with square summable coefficients, taking values in
 `ℓ²`. -/
 def magnitudeAnalysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) : H → lp (fun _ : I ↦ ℝ) 2 :=
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) : H → lp (fun _ : I ↦ ℝ) 2 :=
   fun f ↦ lp.toNorm (𝓣 hΦ f)
 
 /-- Scoped notation for the magnitude analysis operator. -/
@@ -37,19 +37,19 @@ scoped notation "𝓐" => magnitudeAnalysisOperator
 /-- The entries of the magnitude analysis operator are the magnitudes of the inner products with
 the family. -/
 @[simp] theorem magnitudeAnalysisOperator_apply {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) (n : I) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f : H) (n : I) :
     𝓐 hΦ f n = ‖⟪f, Φ n⟫_𝕜‖ :=
   norm_inner_symm (Φ n) f
 
 /-- The magnitude analysis operator has the same `ℓ²`-norm as the analysis operator. -/
 @[simp] theorem norm_magnitudeAnalysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f : H) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f : H) :
     ‖𝓐 hΦ f‖ = ‖𝓣 hΦ f‖ :=
   lp.norm_toNorm
 
 /-- The magnitude analysis operator of a Parseval frame preserves norms. -/
 theorem norm_magnitudeAnalysisOperator_of_is_parseval_frame {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (hP : is_parseval_frame (𝕜 := 𝕜) Φ)
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (hP : is_parseval_frame 𝕜 Φ)
     (f : H) :
     ‖𝓐 hΦ f‖ = ‖f‖ := by
   have hsq : ‖𝓐 hΦ f‖ ^ 2 = ‖f‖ ^ 2 := by
@@ -60,22 +60,22 @@ theorem norm_magnitudeAnalysisOperator_of_is_parseval_frame {Φ : I → H}
 
 /-- The magnitude analysis operator maps zero to zero. -/
 @[simp] theorem magnitudeAnalysisOperator_zero {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) :
     𝓐 hΦ 0 = 0 := by
   ext n
   simp
 
 /-- The magnitude analysis operator is absolutely homogeneous. -/
 theorem magnitudeAnalysisOperator_smul {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (c : 𝕜) (f : H) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (c : 𝕜) (f : H) :
     𝓐 hΦ (c • f) = ‖c‖ • 𝓐 hΦ f := by
   ext n
   simp [inner_smul_left]
 
 /-- Phase equivalent vectors have the same magnitude measurements. -/
 theorem magnitudeAnalysisOperator_eq_of_phase_equivalent {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) {f g : H}
-    (h : phase_equivalent (𝕜 := 𝕜) f g) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) {f g : H}
+    (h : phase_equivalent 𝕜 f g) :
     𝓐 hΦ f = 𝓐 hΦ g := by
   obtain ⟨α, hα, rfl⟩ := h
   rw [magnitudeAnalysisOperator_smul, hα, one_smul]
@@ -83,7 +83,7 @@ theorem magnitudeAnalysisOperator_eq_of_phase_equivalent {Φ : I → H}
 /-- The distance between magnitude measurements is bounded by the `ℓ²`-norm of the analysis
 coefficients of the difference. -/
 theorem norm_magnitudeAnalysisOperator_sub_le {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f g : H) :
     ‖𝓐 hΦ f - 𝓐 hΦ g‖ ≤ ‖𝓣 hΦ (f - g)‖ := by
   apply lp.norm_mono (by norm_num)
   intro n
@@ -92,7 +92,7 @@ theorem norm_magnitudeAnalysisOperator_sub_le {Φ : I → H}
 
 /-- An upper frame bound `B` makes the magnitude analysis operator `√B`-Lipschitz. -/
 theorem lipschitzWith_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    (hΦ : is_upper_frame_bound 𝕜 B Φ) :
     LipschitzWith (Real.toNNReal (Real.sqrt B)) (𝓐 hΦ.summable) := by
   refine LipschitzWith.of_dist_le_mul fun f g ↦ ?_
   rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (Real.sqrt_nonneg B)]
@@ -101,16 +101,16 @@ theorem lipschitzWith_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
 
 /-- The magnitude analysis operator of a family with an upper frame bound is continuous. -/
 theorem continuous_magnitudeAnalysisOperator {Φ : I → H} {B : ℝ}
-    (hΦ : is_upper_frame_bound (𝕜 := 𝕜) B Φ) :
+    (hΦ : is_upper_frame_bound 𝕜 B Φ) :
     Continuous (𝓐 hΦ.summable) :=
   (lipschitzWith_magnitudeAnalysisOperator hΦ).continuous
 
 /-- A family with square summable coefficients does phase retrieval exactly when its magnitude
 analysis operator determines signals up to phase. -/
 theorem does_PR_iff_is_phase_retrievable_magnitudeAnalysisOperator
-    {Φ : I → H} (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) :
-    does_PR (𝕜 := 𝕜) Φ ↔
-      is_phase_retrievable (𝕜 := 𝕜) (𝓐 hΦ) := by
+    {Φ : I → H} (hΦ : has_square_summable_coefficients 𝕜 Φ) :
+    does_PR 𝕜 Φ ↔
+      is_phase_retrievable 𝕜 (𝓐 hΦ) := by
   rw [does_PR_iff_pointwise]
   constructor
   · intro h f g hfg
@@ -126,9 +126,9 @@ theorem does_PR_iff_is_phase_retrievable_magnitudeAnalysisOperator
 /-- A family with square summable coefficients does phase retrieval on `𝒞` exactly when its
 magnitude analysis operator determines the signals in `𝒞` up to phase. -/
 theorem does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
-    {Φ : I → H} (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (𝒞 : Set H) :
-    does_PR_on (𝕜 := 𝕜) Φ 𝒞 ↔
-      is_phase_retrievable_on (𝕜 := 𝕜) (𝓐 hΦ) 𝒞 := by
+    {Φ : I → H} (hΦ : has_square_summable_coefficients 𝕜 Φ) (𝒞 : Set H) :
+    does_PR_on 𝕜 Φ 𝒞 ↔
+      is_phase_retrievable_on 𝕜 (𝓐 hΦ) 𝒞 := by
   rw [does_PR_on_iff_pointwise]
   constructor
   · intro h f hf g hg hfg
@@ -144,7 +144,7 @@ theorem does_PR_on_iff_is_phase_retrievable_on_magnitudeAnalysisOperator
 /-- The squared differences of the magnitude measurements of two vectors are summable, with sum
 the squared distance between their magnitude-analysis vectors. -/
 theorem hasSum_norm_inner_sub_norm_inner_sq {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := 𝕜) Φ) (f g : H) :
+    (hΦ : has_square_summable_coefficients 𝕜 Φ) (f g : H) :
     HasSum (fun n : I ↦ (‖⟪f, Φ n⟫_𝕜‖ - ‖⟪g, Φ n⟫_𝕜‖) ^ 2) (‖𝓐 hΦ f - 𝓐 hΦ g‖ ^ 2) := by
   simpa [Real.norm_eq_abs, Real.rpow_two, sq_abs] using
     lp.hasSum_norm (by norm_num : 0 < (2 : ENNReal).toReal) (𝓐 hΦ f - 𝓐 hΦ g)

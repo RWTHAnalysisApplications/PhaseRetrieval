@@ -33,13 +33,13 @@ variable {I : Type*}
 /-- Over the reals, the magnitude analysis operator is the lattice absolute value of the analysis
 operator. -/
 theorem magnitudeAnalysisOperator_eq_abs_analysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) (f : H) :
+    (hΦ : has_square_summable_coefficients ℝ Φ) (f : H) :
     𝓐 hΦ f = |𝓣 hΦ f| := by
   ext n
   simp [lp.coeFn_abs, real_inner_comm]
 
 private lemma magnitudeAnalysisOperator_eq_comp {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) :
+    (hΦ : has_square_summable_coefficients ℝ Φ) :
     𝓐 hΦ = (fun u : lp (fun _ : I ↦ ℝ) 2 ↦ |u|) ∘ 𝓣 hΦ :=
   funext (magnitudeAnalysisOperator_eq_abs_analysisOperator hΦ)
 
@@ -48,8 +48,8 @@ private lemma magnitudeAnalysisOperator_eq_comp {Φ : I → H}
 /-- If the analysis operator is injective, `Φ` does PR exactly when the range of `𝓣` does PR in
 `ℓ²`. -/
 theorem does_PR_iff_does_PR_range_analysisOperator {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) (hT : Function.Injective (𝓣 hΦ)) :
-    does_PR (𝕜 := ℝ) Φ ↔ VectorLattices.Real.does_PR (Set.range (𝓣 hΦ)) := by
+    (hΦ : has_square_summable_coefficients ℝ Φ) (hT : Function.Injective (𝓣 hΦ)) :
+    does_PR ℝ Φ ↔ VectorLattices.Real.does_PR (Set.range (𝓣 hΦ)) := by
   rw [does_PR_iff_is_phase_retrievable_magnitudeAnalysisOperator hΦ,
     magnitudeAnalysisOperator_eq_comp]
   exact is_phase_retrievable_comp_iff hT _
@@ -57,9 +57,9 @@ theorem does_PR_iff_does_PR_range_analysisOperator {Φ : I → H}
 /-- If the range of `𝓣` does `C`-Lipschitz-SPR in `ℓ²` and `A` is a lower frame bound, then `Φ`
 does `(C / √A)`-Lipschitz-SPR. -/
 theorem does_lipschitz_SPR_with_of_range_analysisOperator {Φ : I → H} {A C : ℝ}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) (hA : is_lower_frame_bound (𝕜 := ℝ) A Φ)
+    (hΦ : has_square_summable_coefficients ℝ Φ) (hA : is_lower_frame_bound ℝ A Φ)
     (h : VectorLattices.Real.does_lipschitz_SPR_with C (Set.range (𝓣 hΦ))) :
-    does_lipschitz_SPR_with (𝕜 := ℝ) Φ (C / Real.sqrt A) := by
+    does_lipschitz_SPR_with ℝ Φ (C / Real.sqrt A) := by
   refine ⟨hΦ, (has_lipschitz_SPR_on_univ_iff _ _).1 ?_⟩
   rw [magnitudeAnalysisOperator_eq_comp]
   exact has_lipschitz_SPR_on_comp (Real.sqrt_pos.2 hA.pos)
@@ -68,7 +68,7 @@ theorem does_lipschitz_SPR_with_of_range_analysisOperator {Φ : I → H} {A C : 
 /-- If `Φ` does `C`-Lipschitz-SPR and `B` is an upper frame bound, then the range of `𝓣` does
 `(C * √B)`-Lipschitz-SPR in `ℓ²`. -/
 theorem range_analysisOperator_does_lipschitz_SPR_with {Φ : I → H} {B C : ℝ}
-    (hB : is_upper_frame_bound (𝕜 := ℝ) B Φ) (h : does_lipschitz_SPR_with (𝕜 := ℝ) Φ C) :
+    (hB : is_upper_frame_bound ℝ B Φ) (h : does_lipschitz_SPR_with ℝ Φ C) :
     VectorLattices.Real.does_lipschitz_SPR_with (C * Real.sqrt B) (Set.range (𝓣 hB.summable)) := by
   obtain ⟨hΦ, h⟩ := h
   rw [← has_lipschitz_SPR_on_univ_iff, magnitudeAnalysisOperator_eq_comp] at h
@@ -78,11 +78,11 @@ theorem range_analysisOperator_does_lipschitz_SPR_with {Φ : I → H} {B C : ℝ
 /-- For a frame with bounds `A ≤ B`, `(C, γ)`-Hölder-SPR of the range of `𝓣` in `ℓ²` gives
 `(C * √B ^ (1 - γ) / √A, γ)`-Hölder-SPR of `Φ`. -/
 theorem does_holder_SPR_with_of_range_analysisOperator {Φ : I → H} {A B C γ : ℝ}
-    (hΦ : is_frame_with_bounds (𝕜 := ℝ) A B Φ)
+    (hΦ : is_frame_with_bounds ℝ A B Φ)
     (h : VectorLattices.Real.does_holder_SPR_with C γ
       (Set.range (𝓣 hΦ.upper_frame_bound.summable))) :
-    does_holder_SPR_with (𝕜 := ℝ) Φ (C * Real.sqrt B ^ (1 - γ) / Real.sqrt A) γ := by
-  have hs : has_square_summable_coefficients (𝕜 := ℝ) Φ := hΦ.upper_frame_bound.summable
+    does_holder_SPR_with ℝ Φ (C * Real.sqrt B ^ (1 - γ) / Real.sqrt A) γ := by
+  have hs : has_square_summable_coefficients ℝ Φ := hΦ.upper_frame_bound.summable
   refine ⟨hs, (has_holder_SPR_on_univ_iff _ _ _).1 ?_⟩
   rw [magnitudeAnalysisOperator_eq_comp]
   exact has_holder_SPR_on_comp (Real.sqrt_pos.2 hΦ.lower_frame_bound.pos)
@@ -93,7 +93,7 @@ theorem does_holder_SPR_with_of_range_analysisOperator {Φ : I → H} {A B C γ 
 /-- For a frame with bounds `A ≤ B`, `(C, γ)`-Hölder-SPR of `Φ` gives
 `(C * √B / √A ^ (1 - γ), γ)`-Hölder-SPR of the range of `𝓣` in `ℓ²`. -/
 theorem range_analysisOperator_does_holder_SPR_with {Φ : I → H} {A B C γ : ℝ}
-    (hΦ : is_frame_with_bounds (𝕜 := ℝ) A B Φ) (h : does_holder_SPR_with (𝕜 := ℝ) Φ C γ) :
+    (hΦ : is_frame_with_bounds ℝ A B Φ) (h : does_holder_SPR_with ℝ Φ C γ) :
     VectorLattices.Real.does_holder_SPR_with (C * Real.sqrt B / Real.sqrt A ^ (1 - γ)) γ
       (Set.range (𝓣 hΦ.upper_frame_bound.summable)) := by
   obtain ⟨hs, h⟩ := h
@@ -115,7 +115,7 @@ private lemma min_abs_abs_eq_zero_iff (a b : ℝ) : min |a| |b| = 0 ↔ a = 0 �
 /-- The analysis coefficients of `f` and `g` are disjoint in `ℓ²` exactly when at every index
 one of the two coefficients vanishes. -/
 theorem abs_inf_abs_analysisOperator_eq_zero_iff {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) (f g : H) :
+    (hΦ : has_square_summable_coefficients ℝ Φ) (f g : H) :
     |𝓣 hΦ f| ⊓ |𝓣 hΦ g| = 0 ↔ ∀ n : I, ⟪f, Φ n⟫_ℝ = 0 ∨ ⟪g, Φ n⟫_ℝ = 0 := by
   simp only [lp.ext_iff, funext_iff, lp.coeFn_inf, lp.coeFn_abs, analysisOperator_apply,
     lp.coeFn_zero, Pi.zero_apply, real_inner_comm, min_abs_abs_eq_zero_iff]
@@ -123,22 +123,22 @@ theorem abs_inf_abs_analysisOperator_eq_zero_iff {Φ : I → H}
 /-- A family with square summable coefficients does PR exactly when the analysis coefficients of
 any two nonzero vectors are not disjoint in `ℓ²`. -/
 theorem does_PR_iff_abs_inf_abs_analysisOperator_ne_zero {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) :
-    does_PR (𝕜 := ℝ) Φ ↔ ∀ f g : H, f ≠ 0 → g ≠ 0 → |𝓣 hΦ f| ⊓ |𝓣 hΦ g| ≠ 0 := by
+    (hΦ : has_square_summable_coefficients ℝ Φ) :
+    does_PR ℝ Φ ↔ ∀ f g : H, f ≠ 0 → g ≠ 0 → |𝓣 hΦ f| ⊓ |𝓣 hΦ g| ≠ 0 := by
   simp only [does_PR_iff_forall_exists_inner_ne_zero, ne_eq,
     abs_inf_abs_analysisOperator_eq_zero_iff hΦ, not_forall, not_or]
 
 private lemma does_lipschitz_SPR_iff_range_analysisOperator {Φ : I → H} {A B : ℝ}
-    (hs : has_square_summable_coefficients (𝕜 := ℝ) Φ)
-    (hΦ : is_frame_with_bounds (𝕜 := ℝ) A B Φ) :
-    does_lipschitz_SPR (𝕜 := ℝ) Φ ↔ VectorLattices.Real.does_lipschitz_SPR (Set.range (𝓣 hs)) :=
+    (hs : has_square_summable_coefficients ℝ Φ)
+    (hΦ : is_frame_with_bounds ℝ A B Φ) :
+    does_lipschitz_SPR ℝ Φ ↔ VectorLattices.Real.does_lipschitz_SPR (Set.range (𝓣 hs)) :=
   ⟨fun ⟨C, h⟩ ↦ ⟨C * Real.sqrt B, range_analysisOperator_does_lipschitz_SPR_with
       hΦ.upper_frame_bound h⟩,
     fun ⟨C, h⟩ ↦ ⟨C / Real.sqrt A, does_lipschitz_SPR_with_of_range_analysisOperator hs
       hΦ.lower_frame_bound h⟩⟩
 
 private lemma norm_abs_inf_abs_analysisOperator_sq {Φ : I → H}
-    (hΦ : has_square_summable_coefficients (𝕜 := ℝ) Φ) (f g : H) :
+    (hΦ : has_square_summable_coefficients ℝ Φ) (f g : H) :
     ‖|𝓣 hΦ f| ⊓ |𝓣 hΦ g|‖ ^ 2 = ∑' n : I, (min |⟪f, Φ n⟫_ℝ| |⟪g, Φ n⟫_ℝ|) ^ 2 := by
   simpa [lp.coeFn_inf, lp.coeFn_abs, real_inner_comm, Real.norm_eq_abs] using
     lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ENNReal).toReal) (|𝓣 hΦ f| ⊓ |𝓣 hΦ g|)
@@ -155,7 +155,7 @@ private lemma mul_norm_abs_inf_abs_le {x y : lp (fun _ : I ↦ ℝ) 2} {c s t : 
     (mul_le_mul_of_nonneg_right ht (abs_nonneg _))
 
 private lemma mul_le_norm_abs_inf_abs_analysisOperator {Φ : I → H} {c a b δ : ℝ}
-    (hs : has_square_summable_coefficients (𝕜 := ℝ) Φ) (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b)
+    (hs : has_square_summable_coefficients ℝ Φ) (hc : 0 < c) (ha : c ≤ a) (hb : c ≤ b)
     {f g : H} (h : δ ≤ ‖|𝓣 hs (a⁻¹ • f)| ⊓ |𝓣 hs (b⁻¹ • g)|‖) :
     c * δ ≤ ‖|𝓣 hs f| ⊓ |𝓣 hs g|‖ :=
   calc
@@ -170,7 +170,7 @@ private lemma norm_inv_smul_eq_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [norm_smul, norm_inv, Real.norm_of_nonneg ha.le, hx, inv_mul_cancel₀ ha.ne']
 
 private lemma sqrt_mul_le_norm_abs_inf_abs {Φ : I → H} {A δ : ℝ}
-    (hs : has_square_summable_coefficients (𝕜 := ℝ) Φ) (hA : is_lower_frame_bound (𝕜 := ℝ) A Φ)
+    (hs : has_square_summable_coefficients ℝ Φ) (hA : is_lower_frame_bound ℝ A Φ)
     (h : ∀ f g : H, ‖𝓣 hs f‖ = 1 → ‖𝓣 hs g‖ = 1 → δ ≤ ‖|𝓣 hs f| ⊓ |𝓣 hs g|‖)
     {f g : H} (hf : ‖f‖ = 1) (hg : ‖g‖ = 1) :
     Real.sqrt A * δ ≤ ‖|𝓣 hs f| ⊓ |𝓣 hs g|‖ := by
@@ -184,7 +184,7 @@ private lemma sqrt_mul_le_norm_abs_inf_abs {Φ : I → H} {A δ : ℝ}
       (by rw [map_smul]; exact norm_inv_smul_eq_one (hA'.trans_le hgA) rfl))
 
 private lemma inv_sqrt_mul_le_norm_abs_inf_abs {Φ : I → H} {B δ : ℝ}
-    (hs : has_square_summable_coefficients (𝕜 := ℝ) Φ) (hB : is_upper_frame_bound (𝕜 := ℝ) B Φ)
+    (hs : has_square_summable_coefficients ℝ Φ) (hB : is_upper_frame_bound ℝ B Φ)
     (h : ∀ f g : H, ‖f‖ = 1 → ‖g‖ = 1 → δ ≤ ‖|𝓣 hs f| ⊓ |𝓣 hs g|‖)
     {f g : H} (hf : ‖𝓣 hs f‖ = 1) (hg : ‖𝓣 hs g‖ = 1) :
     (Real.sqrt B)⁻¹ * δ ≤ ‖|𝓣 hs f| ⊓ |𝓣 hs g|‖ := by
@@ -200,12 +200,12 @@ private lemma inv_sqrt_mul_le_norm_abs_inf_abs {Φ : I → H} {B δ : ℝ}
 /-- A frame does Lipschitz-SPR exactly when the overlap `∑ n, (min |⟪f, Φ n⟫| |⟪g, Φ n⟫|) ^ 2`
 is bounded below uniformly over unit vectors `f, g`. -/
 theorem does_lipschitz_SPR_iff_exists_uniform_inf_abs_bound {Φ : I → H}
-    (hΦ : is_frame (𝕜 := ℝ) Φ) :
-    does_lipschitz_SPR (𝕜 := ℝ) Φ ↔
+    (hΦ : is_frame ℝ Φ) :
+    does_lipschitz_SPR ℝ Φ ↔
       ∃ δ : ℝ, 0 < δ ∧ ∀ f g : H, ‖f‖ = 1 → ‖g‖ = 1 →
         δ ≤ ∑' n : I, (min |⟪f, Φ n⟫_ℝ| |⟪g, Φ n⟫_ℝ|) ^ 2 := by
   obtain ⟨A, B, hAB⟩ := hΦ
-  have hs : has_square_summable_coefficients (𝕜 := ℝ) Φ := hAB.upper_frame_bound.summable
+  have hs : has_square_summable_coefficients ℝ Φ := hAB.upper_frame_bound.summable
   have hA : 0 < Real.sqrt A := Real.sqrt_pos.2 hAB.lower_frame_bound.pos
   have hB : 0 < Real.sqrt B := Real.sqrt_pos.2 hAB.upper_frame_bound.pos
   rw [does_lipschitz_SPR_iff_range_analysisOperator hs hAB, ← LinearMap.coe_range,

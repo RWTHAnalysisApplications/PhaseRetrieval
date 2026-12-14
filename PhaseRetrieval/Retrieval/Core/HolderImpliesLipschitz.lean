@@ -87,12 +87,12 @@ include hA hD in
 /-- Hölder-SPR implies Lipschitz-SPR when every pair admits a separated replacement
 with controlled phase distance and no greater measurement discrepancy. -/
 theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_of_separated_pairs
-    (hholder : has_holder_SPR_on (𝕜 := 𝕜) M C γ s)
+    (hholder : has_holder_SPR_on 𝕜 M C γ s)
     (hpair : ∀ f ∈ s, ∀ g ∈ s, ∃ u ∈ s, ∃ v ∈ s,
       inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ A * inf_{‖ω : 𝕜‖ = 1} ‖u - ω • v‖ ∧
         (1 / D) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤ inf_{‖ω : 𝕜‖ = 1} ‖u - ω • v‖ ∧
           ‖M u - M v‖ ≤ ‖M f - M g‖) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M
+    has_lipschitz_SPR_on 𝕜 M
       (A * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ)) s := by
   have hC := hholder.1
   refine ⟨by positivity, fun f hf g hg ↦ ?_⟩
@@ -122,10 +122,10 @@ theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_innerProduct
     (hM_phase : ∀ (ω : 𝕜), ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = M f)
     (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - (r : 𝕜) • (f + g)) - M (g - (r : 𝕜) • (f + g))‖ ≤ ‖M f - M g‖)
-    (hholder : has_holder_SPR_on (𝕜 := 𝕜) M C γ (F : Set H)) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M
+    (hholder : has_holder_SPR_on 𝕜 M C γ (F : Set H)) :
+    has_lipschitz_SPR_on 𝕜 M
       (C ^ (1 / γ) * (Real.sqrt 2) ^ ((1 - γ) / γ)) (F : Set H) := by
-  suffices h : has_lipschitz_SPR_on (𝕜 := 𝕜) M
+  suffices h : has_lipschitz_SPR_on 𝕜 M
       (1 * C ^ (1 / γ) * (Real.sqrt 2 * 1) ^ ((1 - γ) / γ)) (F : Set H) by
     simpa only [one_mul, mul_one] using h
   apply has_lipschitz_SPR_on_of_has_holder_SPR_on_of_separated_pairs
@@ -155,8 +155,8 @@ theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_quasiNormed_real
     (hM_phase : ∀ ω : ℝ, ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = M f)
     (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - r • (f + g)) - M (g - r • (f + g))‖ ≤ ‖M f - M g‖)
-    (hholder : has_holder_SPR_on (𝕜 := ℝ) M C γ (F : Set E)) :
-    has_lipschitz_SPR_on (𝕜 := ℝ) M
+    (hholder : has_holder_SPR_on ℝ M C γ (F : Set E)) :
+    has_lipschitz_SPR_on ℝ M
       (C ^ (1 / γ) * (2 * K) ^ ((1 - γ) / γ)) (F : Set E) := by
   apply has_lipschitz_SPR_on_of_almost_orthogonal_real F M (hK := hK)
     hM_phase hM_mix le_rfl
@@ -177,8 +177,8 @@ theorem exists_has_holder_SPR_on_iff_exists_has_lipschitz_SPR_on_quasiNormed_rea
     (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - r • (f + g)) - M (g - r • (f + g))‖ ≤ ‖M f - M g‖)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1) :
-    (∃ C : ℝ, has_holder_SPR_on (𝕜 := ℝ) M C γ (F : Set E)) ↔
-      ∃ L : ℝ, has_lipschitz_SPR_on (𝕜 := ℝ) M L (F : Set E) := by
+    (∃ C : ℝ, has_holder_SPR_on ℝ M C γ (F : Set E)) ↔
+      ∃ L : ℝ, has_lipschitz_SPR_on ℝ M L (F : Set E) := by
   obtain ⟨K, hK⟩ := IsQuasiSeminorm.exists_quasi_triangle_constant (E := E)
   constructor
   · exact fun ⟨C, hC⟩ ↦ ⟨_,
@@ -206,8 +206,8 @@ theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_quasiNormed_complex
       ∃ e : Submodule.span ℂ ({f, g} : Set E) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2),
         ∀ x : Submodule.span ℂ ({f, g} : Set E),
           ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : E)‖)
-    (hholder : has_holder_SPR_on (𝕜 := ℂ) M C γ (F : Set E)) :
-    has_lipschitz_SPR_on (𝕜 := ℂ) M
+    (hholder : has_holder_SPR_on ℂ M C γ (F : Set E)) :
+    has_lipschitz_SPR_on ℂ M
       (D * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ)) (F : Set E) := by
   apply has_lipschitz_SPR_on_of_has_holder_SPR_on_of_separated_pairs
     (zero_lt_one.trans_le hD) (zero_lt_one.trans_le hD) hholder
@@ -226,8 +226,8 @@ theorem exists_has_holder_SPR_on_iff_exists_has_lipschitz_SPR_on_quasiNormed_com
         ∀ x : Submodule.span ℂ ({f, g} : Set E),
           ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ D * ‖(x : E)‖)
     (hγ : 0 < γ) (hγ₁ : γ ≤ 1) :
-    (∃ C : ℝ, has_holder_SPR_on (𝕜 := ℂ) M C γ (F : Set E)) ↔
-      ∃ L : ℝ, has_lipschitz_SPR_on (𝕜 := ℂ) M L (F : Set E) := by
+    (∃ C : ℝ, has_holder_SPR_on ℂ M C γ (F : Set E)) ↔
+      ∃ L : ℝ, has_lipschitz_SPR_on ℂ M L (F : Set E) := by
   obtain ⟨K, hK⟩ := IsQuasiSeminorm.exists_quasi_triangle_constant (E := E)
   constructor
   · exact fun ⟨C, hC⟩ ↦ ⟨_,
@@ -250,8 +250,8 @@ theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_normed_real
     (hM_phase : ∀ ω : ℝ, ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = M f)
     (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - r • (f + g)) - M (g - r • (f + g))‖ ≤ ‖M f - M g‖)
-    (hholder : has_holder_SPR_on (𝕜 := ℝ) M C γ (F : Set E)) :
-    has_lipschitz_SPR_on (𝕜 := ℝ) M
+    (hholder : has_holder_SPR_on ℝ M C γ (F : Set E)) :
+    has_lipschitz_SPR_on ℝ M
       (C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set E) := by
   simpa only [mul_one] using
     has_lipschitz_SPR_on_of_has_holder_SPR_on_quasiNormed_real F M
@@ -272,11 +272,11 @@ theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_normed
     (hM_phase : ∀ ω : 𝕜, ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f) = M f)
     (hM_mix : ∀ f ∈ F, ∀ g ∈ F, ∀ r : ℝ, 0 ≤ r → r ≤ 1 / 2 →
       ‖M (f - (r : 𝕜) • (f + g)) - M (g - (r : 𝕜) • (f + g))‖ ≤ ‖M f - M g‖)
-    (hholder : has_holder_SPR_on (𝕜 := 𝕜) M C γ (F : Set E)) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M
+    (hholder : has_holder_SPR_on 𝕜 M C γ (F : Set E)) :
+    has_lipschitz_SPR_on 𝕜 M
       (Real.sqrt 2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set E) := by
   have h2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  suffices h : has_lipschitz_SPR_on (𝕜 := 𝕜) M
+  suffices h : has_lipschitz_SPR_on 𝕜 M
       (Real.sqrt 2 * C ^ (1 / γ) * (Real.sqrt 2 * Real.sqrt 2) ^ ((1 - γ) / γ))
       (F : Set E) by
     simpa only [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)] using h

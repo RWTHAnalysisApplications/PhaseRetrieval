@@ -24,7 +24,7 @@ bound.
 its induced topology, which is always the case on normed spaces.
 
 We also introduce the notations:
-* `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` for `phaseDistance (𝕜 := 𝕜) f g`.
+* `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` for `phaseDistance 𝕜 f g`.
 * `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` denotes the same quantity, but requires
 `IsPhaseDistanceAttained 𝕜 E`, that is, requires showing that the infimum is actually attained.
 -/
@@ -38,6 +38,7 @@ section QuasiSeminorm
 
 variable [AddCommGroup E] [Module 𝕜 E] [Norm E]
 
+variable (𝕜) in
 /-- The phase distance between `f` and `g` is the infimum of the distances between `f`
 and `α • g` for every `α ∈ 𝕜` with `|α|=1`. -/
 @[nolint unusedArguments]
@@ -49,19 +50,19 @@ noncomputable def phaseDistance [IsQuasiSeminorm E] (f g : E) : ℝ :=
 end QuasiSeminorm
 
 /-- For every pair `f g : E`, a scalar of modulus one realizes the infimum defining
-`phaseDistance (𝕜 := 𝕜) f g`. -/
+`phaseDistance 𝕜 f g`. -/
 class IsPhaseDistanceAttained (𝕜 E : Type*) [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E] : Prop where
   /-- A scalar `α` of modulus one minimizes `‖f - α • g‖` for the given vectors `f` and `g`. -/
   exists_eq_norm_sub_smul (f g : E) :
-    ∃ α : 𝕜, ‖α‖ = 1 ∧ phaseDistance (𝕜 := 𝕜) f g = ‖f - α • g‖
+    ∃ α : 𝕜, ‖α‖ = 1 ∧ phaseDistance 𝕜 f g = ‖f - α • g‖
 
-/-- The notation `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` denotes `phaseDistance (𝕜 := 𝕜) f g`
+/-- The notation `inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` denotes `phaseDistance 𝕜 f g`
 without an attainment assumption. -/
 syntax:max (name := phaseDistanceInfimum) "inf_{" "‖" ident ppSpace ":" ppSpace term "‖"
     ppSpace "=" ppSpace num "}" ppSpace term:51 : term
 
-/-- The notation `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` denotes `phaseDistance (𝕜 := 𝕜) f g`
+/-- The notation `min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖` denotes `phaseDistance 𝕜 f g`
 and requires `IsPhaseDistanceAttained 𝕜 E`. -/
 syntax:max (name := phaseDistanceMinimum) "min_{" "‖" ident ppSpace ":" ppSpace term "‖"
     ppSpace "=" ppSpace num "}" ppSpace term:51 : term
@@ -206,7 +207,7 @@ theorem IsPhaseDistanceAttained.of_continuous_norm [NormSMulClass 𝕜 E]
 
 /-- Phase-equivalent vectors have zero phase distance, even for a quasi-seminorm. -/
 theorem phaseDistance_eq_zero_of_phase_equivalent {f g : E}
-    (h : phase_equivalent (𝕜 := 𝕜) f g) : inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 := by
+    (h : phase_equivalent 𝕜 f g) : inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 := by
   rcases h with ⟨α, hα, hfg⟩
   exact le_antisymm
     (by simpa only [hfg, sub_self, IsQuasiSeminorm.norm_zero] using
@@ -343,7 +344,7 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiNorm E] [NormSMulClas
 
 /-- Two vectors have zero phase distance exactly when they are phase equivalent. -/
 @[simp] theorem phaseDistance_eq_zero_iff (f g : E) :
-    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 ↔ phase_equivalent (𝕜 := 𝕜) f g := by
+    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = 0 ↔ phase_equivalent 𝕜 f g := by
   constructor
   · intro h
     let : TopologicalSpace E := IsQuasiSeminorm.topology E

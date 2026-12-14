@@ -121,7 +121,7 @@ private lemma norm_smul_le_norm_add_smul_add_overlap (a b : 𝕜)
 private lemma one_sub_two_mul_norm_inf_le_phaseDistance_add_sub
     (u v : ℓ^p(ℕ, 𝕜)) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     1 - 2 * ‖lp.toNorm u ⊓ lp.toNorm v‖ ≤
-      PhaseRetrieval.phaseDistance (𝕜 := 𝕜) (u + v) (u - v) := by
+      PhaseRetrieval.phaseDistance 𝕜 (u + v) (u - v) := by
   obtain ⟨ω, hω, hphase⟩ := PhaseRetrieval.exists_phaseDistance_eq_norm_sub_smul
     (𝕜 := 𝕜) (u + v) (u - v)
   have hminus : ‖(1 : 𝕜) - ω‖ ≤ 2 := by
@@ -142,7 +142,7 @@ private lemma one_sub_two_mul_norm_inf_le_phaseDistance_add_sub
 infinite-dimensional subspace of real or complex `ℓᵖ`. -/
 theorem not_exists_has_lipschitz_SPR_on_toNorm_of_not_finiteDimensional (hp : p ≠ ∞)
     (F : Submodule 𝕜 ℓ^p(ℕ, 𝕜)) (hF : ¬ FiniteDimensional 𝕜 F) :
-    ¬ ∃ C : ℝ, PhaseRetrieval.has_lipschitz_SPR_on (𝕜 := 𝕜)
+    ¬ ∃ C : ℝ, PhaseRetrieval.has_lipschitz_SPR_on 𝕜
       (lp.toNorm : ℓ^p(ℕ, 𝕜) → ℓ^p(ℕ, ℝ)) C (F : Set ℓ^p(ℕ, 𝕜)) := by
   rintro ⟨C, hC⟩
   obtain ⟨u, hu, v, hv, hun, hvn, huv⟩ :=
@@ -184,8 +184,8 @@ inner product spaces.
 -/
 
 example (hH : ¬ FiniteDimensional ℝ H) {Φ : ℕ → H} {A B : ℝ}
-    (hΦ : is_frame_with_bounds (𝕜 := ℝ) A B Φ) :
-    ¬ does_lipschitz_SPR (𝕜 := ℝ) Φ := by
+    (hΦ : is_frame_with_bounds ℝ A B Φ) :
+    ¬ does_lipschitz_SPR ℝ Φ := by
   -- The analysis operator embeds the space into an infinite-dimensional subspace of ℓ².
   let T := analysisOperator hΦ.upper_frame_bound.summable
   have hT : Function.Injective T := by

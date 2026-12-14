@@ -38,8 +38,8 @@ private lemma mem_orthogonal_span_of_forall_inner_eq_zero {s : Set H} {f : H}
 
 /-- A family with the complement property does phase retrieval over the real scalar field. -/
 theorem does_PR_of_has_complement_property {Φ : I → H}
-    (h_complement : has_complement_property (𝕜 := ℝ) Φ) :
-    does_PR (𝕜 := ℝ) Φ := by
+    (h_complement : has_complement_property ℝ Φ) :
+    does_PR ℝ Φ := by
   rw [does_PR_iff_pointwise]
   intro f g h_measurements
   by_contra h_phase
@@ -83,7 +83,7 @@ theorem does_PR_of_has_complement_property {Φ : I → H}
 /-- A family in a real Hilbert space does phase retrieval if and only if it has the
 complement property. -/
 theorem does_PR_iff_has_complement_property {Φ : I → H} :
-    does_PR (𝕜 := ℝ) Φ ↔ has_complement_property (𝕜 := ℝ) Φ :=
+    does_PR ℝ Φ ↔ has_complement_property ℝ Φ :=
   ⟨has_complement_property_of_does_PR, does_PR_of_has_complement_property⟩
 
 omit [CompleteSpace H] in
@@ -98,7 +98,7 @@ omit [CompleteSpace H] in
 /-- Over the real scalar field, a family does phase retrieval exactly when any two nonzero
 vectors have a common index at which both coefficients are nonzero. -/
 theorem does_PR_iff_forall_exists_inner_ne_zero {Φ : I → H} :
-    does_PR (𝕜 := ℝ) Φ ↔
+    does_PR ℝ Φ ↔
       ∀ f g : H, f ≠ 0 → g ≠ 0 → ∃ n : I, ⟪f, Φ n⟫_ℝ ≠ 0 ∧ ⟪g, Φ n⟫_ℝ ≠ 0 := by
   rw [does_PR_iff_pointwise]
   simp only [phase_equivalent_real_iff]

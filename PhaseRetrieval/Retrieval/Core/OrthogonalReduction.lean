@@ -157,7 +157,7 @@ increase under simultaneous mixing, Lipschitz-SPR on a subspace of a real or com
 product space can be tested on orthogonal pairs. -/
 theorem has_lipschitz_SPR_on_iff_orthogonal
     (C : ℝ) :
-    has_lipschitz_SPR_on (𝕜 := 𝕜) M C (F : Set H) ↔
+    has_lipschitz_SPR_on 𝕜 M C (F : Set H) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, ⟪f, g⟫_𝕜 = 0 →
         min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ C * ‖M f - M g‖ := by
   constructor
@@ -407,7 +407,7 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_real
       (1 / D) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
-    has_lipschitz_SPR_on (𝕜 := ℝ) M C (F : Set E) := by
+    has_lipschitz_SPR_on ℝ M C (F : Set E) := by
   refine ⟨hC, fun f hf g hg ↦ ?_⟩
   obtain ⟨u, hu, v, hv, hd, hsep, hM⟩ :=
     exists_almost_orthogonal_pair_real F M (hK := hK) hM_phase hM_mix hD hf hg
@@ -472,7 +472,7 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_complex
       (1 / D) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
-    has_lipschitz_SPR_on (𝕜 := ℂ) M (D * C) (F : Set E) := by
+    has_lipschitz_SPR_on ℂ M (D * C) (F : Set E) := by
   refine ⟨mul_pos (zero_lt_one.trans_le hD) hC, fun f hf g hg ↦ ?_⟩
   obtain ⟨u, hu, v, hv, hd, hsep, hM⟩ :=
     exists_almost_orthogonal_pair_complex F M hM_phase hM_mix hD hCompare hf hg
@@ -562,7 +562,7 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_normed_real
       (1 / Real.sqrt 2) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
-    has_lipschitz_SPR_on (𝕜 := ℝ) M C (F : Set E) := by
+    has_lipschitz_SPR_on ℝ M C (F : Set E) := by
   exact has_lipschitz_SPR_on_of_almost_orthogonal_real F M
     (hK := ⟨le_rfl, fun f g ↦ by simpa only [one_mul] using norm_add_le f g⟩)
     hM_phase hM_mix (mul_one (Real.sqrt 2)).le hC horth
@@ -592,7 +592,7 @@ theorem has_lipschitz_SPR_on_of_almost_orthogonal_normed_complex
       (1 / Real.sqrt 2) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℂ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
-    has_lipschitz_SPR_on (𝕜 := ℂ) M (Real.sqrt 2 * C) (F : Set E) := by
+    has_lipschitz_SPR_on ℂ M (Real.sqrt 2 * C) (F : Set E) := by
   apply has_lipschitz_SPR_on_of_almost_orthogonal_complex F M hM_phase hM_mix
     (by norm_num : (1 : ℝ) ≤ Real.sqrt 2) hC ?_ horth
   intro f _ g _ hfg

@@ -77,7 +77,7 @@ private lemma norm_stft_add_eq_norm_stft_sub (g : ℝ →₂[volume] ℂ) {s : �
 
 private lemma false_of_window_eq_zero {S : Set (ℝ × ℝ)}
     (H : ∀ f h : ℝ →₂[volume] ℂ, (∀ z ∈ S, ‖𝓥 (0 : ℝ →₂[volume] ℂ) f z‖ =
-      ‖𝓥 (0 : ℝ →₂[volume] ℂ) h z‖) → phase_equivalent (𝕜 := ℂ) f h) : False := by
+      ‖𝓥 (0 : ℝ →₂[volume] ℂ) h z‖) → phase_equivalent ℂ f h) : False := by
   obtain ⟨f, hf⟩ := exists_ne_zero
   have hzero (F : ℝ →₂[volume] ℂ) (z : ℝ × ℝ) : 𝓥 (0 : ℝ →₂[volume] ℂ) F z = 0 := by
     rw [stft_eq_inner, map_zero, inner_zero_left]
@@ -86,7 +86,7 @@ private lemma false_of_window_eq_zero {S : Set (ℝ × ℝ)}
 
 private lemma not_phase_equivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h ≠ 0) {s : ℝ} (hs : s ≠ 0)
     (ω₀ : ℝ) :
-    ¬ phase_equivalent (𝕜 := ℂ)
+    ¬ phase_equivalent ℂ
       (timeFrequencyShiftₗᵢ (0, ω₀) (h + Complex.I • timeFrequencyShiftₗᵢ (s, 0) h))
       (timeFrequencyShiftₗᵢ (0, ω₀) (h - Complex.I • timeFrequencyShiftₗᵢ (s, 0) h)) := by
   rintro ⟨α, -, hα⟩
@@ -103,7 +103,7 @@ private lemma not_phase_equivalent_add_sub {h : ℝ →₂[volume] ℂ} (hh : h 
 square-integrable signals up to a global phase, whatever the window. -/
 theorem not_does_PR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
     {S : Set (ℝ × ℝ)} {ω₀ s : ℝ} (hs : 0 < s) (hS : ∀ z ∈ S, ∃ k : ℤ, z.2 = ω₀ + k / s) :
-    ¬ does_PR (𝕜 := ℂ) (gaborSystem g S) := by
+    ¬ does_PR ℂ (gaborSystem g S) := by
   rw [does_PR_gaborSystem_iff_norm_stft]
   intro H
   by_cases hg : g = 0
@@ -120,7 +120,7 @@ theorem not_does_PR_gaborSystem_of_subset_lines (g : ℝ →₂[volume] ℂ)
 global phase, whatever the window. -/
 theorem not_does_PR_gaborSystem_lattice (g : ℝ →₂[volume] ℂ)
     (Λ : Submodule ℤ (ℝ × ℝ)) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (z₀ : ℝ × ℝ) :
-    ¬ does_PR (𝕜 := ℂ) (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
+    ¬ does_PR ℂ (gaborSystem g (z₀ +ᵥ (Λ : Set (ℝ × ℝ)))) := by
   obtain ⟨c, ω₀, s, hs, hΛ⟩ := exists_parallel_lines_of_isZLattice Λ z₀
   rw [← (chirpₗᵢ c).apply_symm_apply g, does_PR_gaborSystem_chirpₗᵢ_iff]
   refine not_does_PR_gaborSystem_of_subset_lines _ (ω₀ := ω₀) hs ?_

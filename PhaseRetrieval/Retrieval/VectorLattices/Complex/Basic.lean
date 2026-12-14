@@ -28,7 +28,7 @@ The name follows the usual wording in vector and Banach lattice theory: a subset
 respect to the ambient lattice modulus). We omit `_on` because the measurement map is fixed in
 this setting and the subset is already an explicit argument. -/
 def does_PR (s : Set Z) : Prop :=
-  is_phase_retrievable_on (𝕜 := ℂ) (fun f : Z ↦ |f|_ℂ) s
+  is_phase_retrievable_on ℂ (fun f : Z ↦ |f|_ℂ) s
 
 /-- A subset `s ⊆ Z` of a complex vector lattice does PR iff
 equal lattice moduli determine vectors up to a complex scalar of norm one. -/
