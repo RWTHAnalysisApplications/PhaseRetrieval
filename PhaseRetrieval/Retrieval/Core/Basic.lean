@@ -88,7 +88,7 @@ theorem is_uniqueness_set_of_subset [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Se
   fun F hF ↦ hZ F (h𝓖 hF)
 
 /-- The zero subspace does phase retrieval for every measurement. -/
-@[simp] theorem is_phase_retrievable_on_bot {𝕜 : Type w} [RCLike 𝕜]
+theorem is_phase_retrievable_on_bot {𝕜 : Type w} [RCLike 𝕜]
     [AddCommMonoid X] [Module 𝕜 X] (M : X → Y) :
     is_phase_retrievable_on (𝕜 := 𝕜) M ((⊥ : Submodule 𝕜 X) : Set X) :=
   fun f hf g hg _ ↦ ⟨1, norm_one, by

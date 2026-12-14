@@ -7,25 +7,21 @@ import PhaseRetrieval.Retrieval.Core.Stability
 import PhaseRetrieval.Analysis.NormedSpace.EuclideanRenorming
 
 /-!
-# Separated pairs and orthogonal reduction in Banach and quasi-Banach spaces
+# Separated pairs and orthogonal reduction
 
-This file introduces pair replacements `(f, g) → (f₀, g₀)` that control phase distance,
-that is, satisfy `inf_{‖ω‖ = 1} ‖f - ω • g‖ ≤ A * inf_{‖ω‖ = 1} ‖f₀ - ω • g₀‖`, without
-the increasing measurement discrepancy `‖M f - M g‖` , that is, satisfying that
-`‖M f₀ - M g₀‖ ≤ ‖M f - M g‖`.
+For a measurement map `M` that ignores global phases and whose discrepancy `‖M f - M g‖` does not
+increase under the mixing `(f, g) ↦ (f - r • (f + g), g - r • (f + g))` with `0 ≤ r ≤ 1 / 2`,
+every pair `(f, g)` in a subspace can be replaced by a separated pair `(u, v)` with
+`inf_{‖ω‖ = 1} ‖f - ω • g‖ ≤ A * inf_{‖ω‖ = 1} ‖u - ω • v‖` and `‖M u - M v‖ ≤ ‖M f - M g‖`.
+Stable phase retrieval (SPR) estimates therefore only need to be tested on separated pairs.
 
-This allows stable phase retrieval (SPR) estimates to be tested on suitably separated pairs.
-
-This is done first for real and complex inner product spaces, where the replacement pairs
-can be chosen orthogonal with `A = 1`, and Lipschitz-SPR reduces to estimates on orthogonal pairs.
-
-We then extend these reductions to real and complex normed and quasi-normed spaces,
-including Banach and quasi-Banach spaces, where almost-orthogonal pairs replace orthogonal ones:
-* In the real case, the reduction preserves the recovery constant.
-* In the complex case, the constant is multiplied by a Euclidean comparison factor,
-  which is `√2` for normed spaces.
+In inner product spaces the replacement can be chosen orthogonal with `A = 1`, so Lipschitz-SPR
+reduces to orthogonal pairs. In real quasi-normed spaces almost-orthogonal pairs suffice and the
+recovery constant is preserved. In complex quasi-normed spaces the reduction assumes a constant
+`D` such that the span of any two linearly independent vectors of the subspace admits a linear
+equivalence `e` onto the Euclidean plane `ℂ²` with `‖x‖ ≤ ‖e x‖ ≤ D * ‖x‖`; the recovery constant
+is then multiplied by `D`. In normed spaces this assumption always holds with `D = √2`.
 -/
-
 
 open scoped InnerProductSpace
 
@@ -55,7 +51,7 @@ private lemma phaseDistance_eq_norm_sub_of_aligned_phase (f g : H) (ω : 𝕜)
   linarith
 
 /-- For a pair `f`, `g` such that `⟪f, g⟫ ∈ ℝ` and `‖f - g‖ ≤ ‖f + g‖`, there
-exists `0 ≤ r ≤ 1 / 2` such that `f - r(f + g)` and `g - r(f + g)` are orthogonal
+exists `0 ≤ r ≤ 1 / 2` such that `f - r • (f + g)` and `g - r • (f + g)` are orthogonal
 and the phase distance between them equals `‖f - g‖`. -/
 private lemma exists_orthogonal_mixing_of_inner_im_eq_zero (f g : H)
     (hfg : ‖f - g‖ ≤ ‖f + g‖) (him : RCLike.im ⟪f, g⟫_𝕜 = 0) :
@@ -103,9 +99,9 @@ private lemma exists_orthogonal_mixing_of_inner_im_eq_zero (f g : H)
       ← norm_sub_smul_eq_sqrt_of_inner_eq_zero huv (ω := 1) norm_one, one_smul, hsub]
 
 /-- Given any pair `f, g` in a real or complex inner product space, there exist a scalar
-`ω` with `‖ω‖ = 1` and a parameter `0 ≤ r ≤ 1 / 2` such that the vectors `f - r(f + ωg)`
-and `ωg - r(f + ωg)` in their span are orthogonal and have the same phase distance as
-the original pair. -/
+`ω` with `‖ω‖ = 1` and a parameter `0 ≤ r ≤ 1 / 2` such that the vectors
+`f - r • (f + ω • g)` and `ω • g - r • (f + ω • g)` in their span are orthogonal and have the
+same phase distance as the original pair. -/
 private lemma exists_orthogonal_mixing (f g : H) :
     ∃ ω : 𝕜, ‖ω‖ = 1 ∧ ∃ r : ℝ, 0 ≤ r ∧ r ≤ 1 / 2 ∧
       ⟪f - (r : 𝕜) • (f + ω • g), ω • g - (r : 𝕜) • (f + ω • g)⟫_𝕜 = 0 ∧
@@ -132,7 +128,7 @@ variable (hM_phase : ∀ (ω : 𝕜), ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f)
       ‖M (f - (r : 𝕜) • (f + g)) - M (g - (r : 𝕜) • (f + g))‖ ≤ ‖M f - M g‖)
 
 include hM_phase hM_mix in
-/-- For phase-invariant measurements whose discrepancy decreases under simultaneous mixing,
+/-- For phase-invariant measurements whose discrepancy does not increase under simultaneous mixing,
 every pair admits orthogonal replacements in its span with the same phase distance and
 no greater measurement discrepancy. -/
 theorem exists_orthogonal_pair
@@ -156,8 +152,9 @@ theorem exists_orthogonal_pair
     hM_mix f hf (ω • g) (F.smul_mem ω hg) r hr_nonneg hr_le_half
 
 include hM_phase hM_mix in
-/-- **Orthogonal reduction:** Lipschitz SPR on a subspace of a real or complex inner
-product space can be tested over orthogonal pairs. -/
+/-- **Orthogonal reduction:** for phase-invariant measurements whose discrepancy does not
+increase under simultaneous mixing, Lipschitz-SPR on a subspace of a real or complex inner
+product space can be tested on orthogonal pairs. -/
 theorem has_lipschitz_SPR_on_iff_orthogonal
     (C : ℝ) :
     has_lipschitz_SPR_on (𝕜 := 𝕜) M C (F : Set H) ↔
@@ -211,7 +208,7 @@ variable (hM_phase : ∀ (ω : 𝕜), ‖ω‖ = 1 → ∀ f ∈ F, M (ω • f)
       ‖M (f - (r : 𝕜) • (f + g)) - M (g - (r : 𝕜) • (f + g))‖ ≤ ‖M f - M g‖)
 
 include hM_phase hM_mix in
-/-- For phase-invariant measurements whose discrepancy decreases under simultaneous mixing,
+/-- For phase-invariant measurements whose discrepancy does not increase under simultaneous mixing,
 every pair in a subspace `S` admits replacements within `S` with orthogonal images under `e`,
 that preserve the phase distance between the images and do not increase the
 measurement discrepancy. -/
@@ -233,9 +230,10 @@ private lemma exists_orthogonal_images
 
 include hM_phase hM_mix in
 open scoped QuasiNormedSubmodule in
-/-- If `span{f, g}` admits a Hilbert norm with distortion at most `D`, then `f` and `g`
-can be replaced within their span by `u, v` with orthogonal images under `e` and no greater
-measurement discrepancy. -/
+/-- If a linear equivalence `e` maps the span of `f` and `g` onto an inner product space with
+`‖x‖ ≤ ‖e x‖ ≤ D * ‖x‖`, then `f` and `g` can be replaced within their span by `u`, `v` with
+orthogonal images under `e`, phase distance controlled by `D`, separation
+`(1 / D) * √(‖u‖ ^ 2 + ‖v‖ ^ 2)` and no greater measurement discrepancy. -/
 theorem exists_orthogonal_pair_of_linearEquiv
     {f g : E} (hf : f ∈ F) (hg : g ∈ F)
     (e : (Submodule.span 𝕜 ({f, g} : Set E)) ≃ₗ[𝕜] H)
@@ -284,7 +282,7 @@ private lemma exists_norm_preserving_linearEquiv_of_not_linearIndependent
     congrArg norm hx
 
 include hM_phase hM_mix in
-/-- For phase-invariant measurements whose discrepancy decreases under simultaneous mixing,
+/-- For phase-invariant measurements whose discrepancy does not increase under simultaneous mixing,
 every dependent pair in a real or complex quasi-normed space admits separated replacements
 in its span with distortion at most `D ≥ 1` and no greater measurement discrepancy. -/
 theorem exists_separated_pair_of_not_linearIndependent

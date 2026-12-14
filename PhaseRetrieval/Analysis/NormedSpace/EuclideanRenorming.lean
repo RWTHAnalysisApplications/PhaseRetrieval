@@ -220,7 +220,7 @@ private lemma exists_determinant_increasing_perturbation
 
 private lemma exists_maximal_determinant_map
     {H : Type*} [FiniteDimensional 𝕜 E]
-    [NormedAddCommGroup H] [NormedSpace 𝕜 H] [FiniteDimensional 𝕜 H] [Nontrivial H]
+    [NormedAddCommGroup H] [NormedSpace 𝕜 H] [FiniteDimensional 𝕜 H]
     (e₀ : E ≃L[𝕜] H) :
     ∃ A : H →L[𝕜] E,
       ‖A‖ ≤ 1 ∧
@@ -270,7 +270,6 @@ private lemma exists_maximal_determinant_map
   · exact hmax (by simpa only [Metric.mem_closedBall, dist_zero_right] using hC)
 
 private lemma norm_le_sqrt_two_mul_of_maximal_determinant
-    [FiniteDimensional 𝕜 E]
     (e₀ : E ≃L[𝕜] EuclideanSpace 𝕜 (Fin 2))
     (A : EuclideanSpace 𝕜 (Fin 2) →L[𝕜] E)
     (hA : ‖A‖ ≤ 1)

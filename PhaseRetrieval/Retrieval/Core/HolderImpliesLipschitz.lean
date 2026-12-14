@@ -15,6 +15,12 @@ on subspaces `F` for measurements `M` satisfying:
 `‖M (f - (r : 𝕜) • (f + g)) - M (g - (r : 𝕜) • (f + g))‖ ≤ ‖M f - M g‖`, that is,
 every pair `(f, g)` can be replaced without increasing its measurement discrepancy
 defined as `‖M f - M g‖`.
+
+This is proved in inner product spaces, in real quasi-normed spaces and in real and complex
+normed spaces. In complex quasi-normed spaces it is proved under an additional assumption: there
+is a constant `D` such that the span of any two linearly independent `f, g ∈ F` admits a linear
+equivalence `e` onto the Euclidean plane `ℂ²` with `‖x‖ ≤ ‖e x‖ ≤ D * ‖x‖`. In normed spaces
+this always holds with `D = √2`.
 -/
 
 namespace PhaseRetrieval
@@ -78,7 +84,7 @@ private lemma phaseDistance_le_of_holder_of_separated
         mul_le_mul_of_nonneg_left hsep (Real.sqrt_nonneg 2)
 
 include hA hD in
-/-- Hölder-SPR implies Lipschitz-SPR when every pair admit a separated replacement
+/-- Hölder-SPR implies Lipschitz-SPR when every pair admits a separated replacement
 with controlled phase distance and no greater measurement discrepancy. -/
 theorem has_lipschitz_SPR_on_of_has_holder_SPR_on_of_separated_pairs
     (hholder : has_holder_SPR_on (𝕜 := 𝕜) M C γ s)

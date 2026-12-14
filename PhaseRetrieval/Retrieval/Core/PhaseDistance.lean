@@ -40,7 +40,10 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E]
 
 /-- The phase distance between `f` and `g` is the infimum of the distances between `f`
 and `α • g` for every `α ∈ 𝕜` with `|α|=1`. -/
+@[nolint unusedArguments]
 noncomputable def phaseDistance [IsQuasiSeminorm E] (f g : E) : ℝ :=
+  -- The quasi-seminorm assumption is unused in the body: the phase-distance notation passes it
+  -- on to `IsPhaseDistanceAttained` to decide between `inf` and `min`.
   sInf {d : ℝ | ∃ α : 𝕜, ‖α‖ = 1 ∧ d = ‖f - α • g‖}
 
 end QuasiSeminorm

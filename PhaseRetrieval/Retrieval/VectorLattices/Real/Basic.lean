@@ -42,7 +42,7 @@ theorem does_PR_of_subset {s t : Set E} (hst : s ⊆ t)
   is_retrievable_on_of_subset hst ht
 
 /-- The zero subspace of a real vector lattice `E` does PR. -/
-@[simp] theorem does_PR_bot :
+theorem does_PR_bot :
     does_PR ((⊥ : Submodule ℝ E) : Set E) :=
   is_phase_retrievable_on_bot (𝕜 := ℝ) (fun f : E ↦ |f|)
 
