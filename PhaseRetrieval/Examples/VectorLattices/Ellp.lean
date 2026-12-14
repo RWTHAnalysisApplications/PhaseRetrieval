@@ -180,7 +180,8 @@ Our next example illustrates how the bridge between frame measurements and vecto
 measurements in `Retrieval/InnerProductMeasurements/VectorLattice` transfers the failure
 of Lipschitz-SPR for lattice absolute-value measurements `M x = |x|` on
 infinite-dimensional subspaces of real `ℓ²` to countable real frames in infinite-dimensional
-inner product spaces.
+inner product spaces. The conclusion is a special case of
+`not_doesLipschitzSPR_of_not_finiteDimensional`, which needs no frame bounds.
 -/
 
 example (hH : ¬ FiniteDimensional ℝ H) {Φ : ℕ → H} {A B : ℝ}

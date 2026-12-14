@@ -26,52 +26,6 @@ variable {Z : Type*}
 
 section Mixing
 
-private lemma abs_sub_le_of_sq_sub_eq {u v a b t : ℝ}
-    (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 ≤ a) (hb : 0 ≤ b) (ht : 0 ≤ t)
-    (hsum : t * (a + b) ≤ u + v) (hsq : u ^ 2 - v ^ 2 = t * (a ^ 2 - b ^ 2)) :
-    |u - v| ≤ |a - b| := by
-  by_cases huv : u + v = 0
-  · have hu0 : u = 0 := by linarith
-    have hv0 : v = 0 := by linarith
-    simp [hu0, hv0]
-  · apply le_of_mul_le_mul_right (a := u + v) ?_
-      (lt_of_le_of_ne (add_nonneg hu hv) (Ne.symm huv))
-    calc
-      |u - v| * (u + v) = |(u - v) * (u + v)| := by
-        rw [abs_mul, abs_of_nonneg (add_nonneg hu hv)]
-      _ = |t * (a - b) * (a + b)| := congrArg abs (by nlinarith only [hsq])
-      _ = |a - b| * (t * (a + b)) := by
-        rw [abs_mul, abs_mul, abs_of_nonneg ht, abs_of_nonneg (add_nonneg ha hb)]
-        ring
-      _ ≤ |a - b| * (u + v) := mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
-
-private lemma mul_norm_le_of_mixing (a b : ℂ) (r : ℝ)
-    (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
-    (1 - 2 * r) * ‖a‖ ≤
-      (1 - r) * ‖a - (r : ℂ) * (a + b)‖ + r * ‖b - (r : ℂ) * (a + b)‖ := by
-  have heq : ((1 - 2 * r : ℝ) : ℂ) * a =
-      ((1 - r : ℝ) : ℂ) * (a - (r : ℂ) * (a + b)) +
-        (r : ℂ) * (b - (r : ℂ) * (a + b)) := by push_cast; ring
-  simpa only [← heq, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg hr, abs_of_nonneg (show 0 ≤ 1 - r by linarith),
-    abs_of_nonneg (show 0 ≤ 1 - 2 * r by linarith)] using
-    norm_add_le (((1 - r : ℝ) : ℂ) * (a - (r : ℂ) * (a + b)))
-      ((r : ℂ) * (b - (r : ℂ) * (a + b)))
-
-private lemma complex_abs_norm_sub_norm_le_of_mixing (a b : ℂ) (r : ℝ)
-    (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
-    |‖a - (r : ℂ) * (a + b)‖ - ‖b - (r : ℂ) * (a + b)‖| ≤ |‖a‖ - ‖b‖| := by
-  refine abs_sub_le_of_sq_sub_eq (norm_nonneg _) (norm_nonneg _)
-    (norm_nonneg _) (norm_nonneg _) (by linarith : 0 ≤ 1 - 2 * r) ?_ ?_
-  · have ha := mul_norm_le_of_mixing a b r hr hr_half
-    have hb := mul_norm_le_of_mixing b a r hr hr_half
-    rw [add_comm b a] at hb
-    nlinarith only [ha, hb]
-  · simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-      Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.ofReal_re, Complex.ofReal_im]
-    ring
-
 open scoped QuasiNormedSelfAdjoint
 
 variable [AddCommGroup Z] [Module ℂ Z] [StarAddMonoid Z] [StarModule ℂ Z]
@@ -111,7 +65,7 @@ theorem abs_modulus_sub_modulus_le_of_mixing (f g : Z) {r : ℝ}
     intro x
     simpa [hemod, map_smul, map_add, mul_add, j,
       ComplexLatticeLinearFunction.coordinate, continuousComplexCoordinate]
-      using complex_abs_norm_sub_norm_le_of_mixing (x 0) (x 1) r hr hr_half
+      using abs_norm_sub_norm_le_of_mixing (x 0) (x 1) hr hr_half
   let T := ComplexLatticeLinearFunction.functionalCalculus ![f, g]
   have hmod (z : complexLatticeLinearFunctions 2) :
       T.toSelfAdjointVecLatHom |z|_ℂ = |T z|_ℂ := Subtype.ext (T.map_modulus z)

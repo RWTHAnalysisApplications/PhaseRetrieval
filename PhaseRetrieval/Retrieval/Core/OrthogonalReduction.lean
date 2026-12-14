@@ -27,6 +27,57 @@ open scoped InnerProductSpace
 
 namespace PhaseRetrieval
 
+section ScalarMixing
+
+/-!
+## The scalar mixing inequality
+-/
+
+variable {𝕜 : Type*} [RCLike 𝕜]
+
+private lemma abs_sub_le_of_sq_sub_eq {u v a b t : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (ha : 0 ≤ a)
+    (hb : 0 ≤ b) (ht : 0 ≤ t) (hsum : t * (a + b) ≤ u + v)
+    (hsq : u ^ 2 - v ^ 2 = t * (a ^ 2 - b ^ 2)) :
+    |u - v| ≤ |a - b| := by
+  rcases (add_nonneg hu hv).eq_or_lt with h | h
+  · rw [show u - v = 0 by linarith, abs_zero]
+    exact abs_nonneg _
+  · refine le_of_mul_le_mul_right ?_ h
+    calc |u - v| * (u + v) = |(u - v) * (u + v)| := by rw [abs_mul, abs_of_pos h]
+      _ = |a - b| * (t * (a + b)) := by
+        rw [show (u - v) * (u + v) = (a - b) * (t * (a + b)) by linear_combination hsq,
+          abs_mul, abs_of_nonneg (mul_nonneg ht (add_nonneg ha hb))]
+      _ ≤ |a - b| * (u + v) := mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
+
+private lemma mul_norm_le_of_mixing (a b : 𝕜) {r : ℝ} (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
+    (1 - 2 * r) * ‖a‖ ≤
+      (1 - r) * ‖a - (r : 𝕜) * (a + b)‖ + r * ‖b - (r : 𝕜) * (a + b)‖ := by
+  have heq : ((1 - 2 * r : ℝ) : 𝕜) * a = ((1 - r : ℝ) : 𝕜) * (a - (r : 𝕜) * (a + b)) +
+      (r : 𝕜) * (b - (r : 𝕜) * (a + b)) := by
+    push_cast
+    ring
+  simpa only [← heq, norm_mul, RCLike.norm_ofReal, abs_of_nonneg hr,
+    abs_of_nonneg (show 0 ≤ 1 - r by linarith), abs_of_nonneg (show 0 ≤ 1 - 2 * r by linarith)]
+    using norm_add_le (((1 - r : ℝ) : 𝕜) * (a - (r : 𝕜) * (a + b)))
+      ((r : 𝕜) * (b - (r : 𝕜) * (a + b)))
+
+/-- For scalars `a`, `b` and `0 ≤ r ≤ 1 / 2`, replacing `(a, b)` by
+`(a - r * (a + b), b - r * (a + b))` does not increase the distance between the moduli. -/
+theorem abs_norm_sub_norm_le_of_mixing (a b : 𝕜) {r : ℝ} (hr : 0 ≤ r)
+    (hr_half : r ≤ 1 / 2) :
+    |‖a - (r : 𝕜) * (a + b)‖ - ‖b - (r : 𝕜) * (a + b)‖| ≤ |‖a‖ - ‖b‖| := by
+  refine abs_sub_le_of_sq_sub_eq (t := 1 - 2 * r) (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
+    (norm_nonneg _) (by linarith) ?_ ?_
+  · have ha := mul_norm_le_of_mixing a b hr hr_half
+    have hb := mul_norm_le_of_mixing b a hr hr_half
+    rw [add_comm b a] at hb
+    linarith
+  · simp only [RCLike.norm_sq_eq_def, map_sub, map_add, RCLike.re_ofReal_mul,
+      RCLike.im_ofReal_mul]
+    ring
+
+end ScalarMixing
+
 section InnerProduct
 
 /-!
