@@ -190,14 +190,14 @@ variable [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 variable [AddCommGroup R] [Norm R]
 
 /-- If `e` satisfies `‖x‖ ≤ ‖e x‖` and `e u`, `e v` are orthogonal, the phase distance
-between the `e u` and `e v` is at least `Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2)`. -/
+between the `e u` and `e v` is at least `√(‖u‖ ^ 2 + ‖v‖ ^ 2)`. -/
 private lemma sqrt_norm_sq_add_le_phaseDistance_of_orthogonal
     (S : Submodule 𝕜 E) (e : S ≃ₗ[𝕜] H)
     (he : ∀ x : S, ‖(x : E)‖ ≤ ‖e x‖)
     (u v : S) (huv : ⟪e u, e v⟫_𝕜 = 0) :
     Real.sqrt (‖(u : E)‖ ^ 2 + ‖(v : E)‖ ^ 2) ≤
-      min_{‖ω : 𝕜‖ = 1} ‖e u - ω • e v‖ := by
-  exact (Real.sqrt_le_sqrt (add_le_add
+      min_{‖ω : 𝕜‖ = 1} ‖e u - ω • e v‖ :=
+  (Real.sqrt_le_sqrt (add_le_add
     ((sq_le_sq₀ (IsQuasiSeminorm.norm_nonneg _) (norm_nonneg _)).mpr (he u))
     ((sq_le_sq₀ (IsQuasiSeminorm.norm_nonneg _) (norm_nonneg _)).mpr (he v)))).trans_eq
       (phaseDistance_eq_sqrt_of_inner_eq_zero huv).symm
@@ -562,8 +562,8 @@ theorem hasLipschitzSPROn_of_almost_orthogonal_normed_real
       (1 / Real.sqrt 2) * Real.sqrt (‖u‖ ^ 2 + ‖v‖ ^ 2) ≤
         inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ →
       inf_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ ≤ C * ‖M u - M v‖) :
-    HasLipschitzSPROn ℝ M C (F : Set E) := by
-  exact hasLipschitzSPROn_of_almost_orthogonal_real F M
+    HasLipschitzSPROn ℝ M C (F : Set E) :=
+  hasLipschitzSPROn_of_almost_orthogonal_real F M
     (hK := ⟨le_rfl, fun f g ↦ by simpa only [one_mul] using norm_add_le f g⟩)
     hM_phase hM_mix (mul_one (Real.sqrt 2)).le hC horth
 

@@ -10,8 +10,10 @@ import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 /-!
 # Abstract phase retrieval
 
-Basic predicates describing measurements that respect an ambiguity relation and recover signals
-up to that relation. Phase retrieval transfers along injective linear maps.
+A measurement map `M` is retrievable with respect to an equivalence relation if equal
+measurements force equivalent vectors; phase retrieval is the case of vectors that agree up to a
+scalar of norm one. Homogeneous measurements that vanish only at zero do phase retrieval on
+subspaces of dimension at most one, and phase retrieval transfers along injective linear maps.
 -/
 
 namespace PhaseRetrieval
@@ -77,7 +79,7 @@ def IsPhaseRetrievableQuotient {𝕜 : Type w} [RCLike 𝕜] [AddCommMonoid X]
     [Module 𝕜 X] (M : Quotient (phaseSetoid 𝕜 X) → Y) : Prop :=
   Function.Injective M
 
-/-- The zero subspace does phase retrieval for every measurement. -/
+/-- Every measurement does phase retrieval on the zero subspace. -/
 theorem isPhaseRetrievableOn_bot {𝕜 : Type w} [RCLike 𝕜]
     [AddCommMonoid X] [Module 𝕜 X] (M : X → Y) :
     IsPhaseRetrievableOn 𝕜 M ((⊥ : Submodule 𝕜 X) : Set X) :=
@@ -89,7 +91,7 @@ section OneDimensional
 variable {𝕜 : Type w} [RCLike 𝕜]
 variable [AddCommGroup X] [Module 𝕜 X] [AddCommGroup Y] [Module ℝ Y]
 
-/-- A measurement map `M` such that `M(af) = |a|M(f)` and that vanishes only
+/-- A measurement map `M` such that `M (a • f) = ‖a‖ • M f` and that vanishes only
 at zero gives phase retrieval on every subspace spanned by one vector. -/
 theorem isPhaseRetrievableOn_span_singleton
     (M : X → Y) (hM_smul : ∀ (a : 𝕜) (f : X), M (a • f) = ‖a‖ • M f)
@@ -109,7 +111,7 @@ theorem isPhaseRetrievableOn_span_singleton
   rw [← mul_smul, mul_assoc, ← hb, ← hab, ha, ← mul_assoc,
     inv_mul_cancel₀ (norm_ne_zero_iff.mp (hα.trans_ne one_ne_zero)), one_mul]
 
-/-- A measurement map `M` such that `M(af) = |a|M(f)` and that vanishes only
+/-- A measurement map `M` such that `M (a • f) = ‖a‖ • M f` and that vanishes only
 at zero gives phase retrieval on every subspace of dimension at most one. -/
 theorem isPhaseRetrievableOn_of_rank_le_one
     (M : X → Y) (hM_smul : ∀ (a : 𝕜) (f : X), M (a • f) = ‖a‖ • M f)

@@ -446,9 +446,9 @@ theorem exists_hasLipschitzSPROn_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) (s : Set E) :
     (∃ C : ℝ, HasLipschitzSPROn 𝕜 (M ∘ T) C s) ↔
-      ∃ C : ℝ, HasLipschitzSPROn 𝕜 M C (T '' s) := by
-  exact ⟨fun ⟨C, h⟩ ↦ ⟨_, hasLipschitzSPROn_image (T := T) hb hT_upper h⟩,
-    fun ⟨C, h⟩ ↦ ⟨_, hasLipschitzSPROn_comp (T := T) ha hT_lower h⟩⟩
+      ∃ C : ℝ, HasLipschitzSPROn 𝕜 M C (T '' s) :=
+  ⟨fun ⟨_, h⟩ ↦ ⟨_, hasLipschitzSPROn_image (T := T) hb hT_upper h⟩,
+    fun ⟨_, h⟩ ↦ ⟨_, hasLipschitzSPROn_comp (T := T) ha hT_lower h⟩⟩
 
 /-- Two-sided positive norm bounds identify existence of Lipschitz-SPR through a
 linear map with existence of Lipschitz-SPR on its range. -/
@@ -530,9 +530,9 @@ theorem exists_hasHolderSPROn_comp_iff (T : E →ₗ[𝕜] F) {a b : ℝ}
     (hT_upper : ∀ f : E, ‖T f‖ ≤ b * ‖f‖)
     (M : F → R) (γ : ℝ) (s : Set E) :
     (∃ C : ℝ, HasHolderSPROn 𝕜 (M ∘ T) C γ s) ↔
-      ∃ C : ℝ, HasHolderSPROn 𝕜 M C γ (T '' s) := by
-  exact ⟨fun ⟨C, h⟩ ↦ ⟨_, hasHolderSPROn_image (T := T) ha hb hT_lower hT_upper h⟩,
-    fun ⟨C, h⟩ ↦ ⟨_, hasHolderSPROn_comp (T := T) ha hb hT_lower hT_upper h⟩⟩
+      ∃ C : ℝ, HasHolderSPROn 𝕜 M C γ (T '' s) :=
+  ⟨fun ⟨_, h⟩ ↦ ⟨_, hasHolderSPROn_image (T := T) ha hb hT_lower hT_upper h⟩,
+    fun ⟨_, h⟩ ↦ ⟨_, hasHolderSPROn_comp (T := T) ha hb hT_lower hT_upper h⟩⟩
 
 /-- Two-sided positive norm bounds identify existence of Hölder-SPR through a
 linear map with existence of Hölder-SPR on its range, with the same exponent. -/

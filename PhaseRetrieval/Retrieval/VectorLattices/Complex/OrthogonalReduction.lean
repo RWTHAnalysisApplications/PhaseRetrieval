@@ -12,8 +12,8 @@ import BanLat.ComplexBanachLattice.FunctionalCalculus
 # Orthogonal reduction in complex vector lattices
 
 Given vectors `f, g` and a real parameter `0 ≤ r ≤ 1 / 2`, the transformation
-replaces `(f, g) ↦ (f - r • (f + g), g - r • (f + g))`, which we refer to as
-*simultaneous mixing* does not increase the discrepancy `‖|f| - |g|‖`.
+`(f, g) ↦ (f - r • (f + g), g - r • (f + g))`, which we refer to as
+*simultaneous mixing*, does not increase the discrepancy `‖|f|_ℂ - |g|_ℂ‖`.
 
 This allows Lipschitz stable phase retrieval (SPR) to be tested on separated pairs,
 with a factor `√2` in the normed setting and a Euclidean comparison factor in the
@@ -127,8 +127,8 @@ variable [Norm Z] [IsQuasiSeminorm Z] [HasSolidQuasiSeminorm (selfAdjoint Z)]
 theorem norm_modulus_sub_modulus_le_of_mixing (f g : Z) {r : ℝ}
     (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
     ‖|f - (r : ℂ) • (f + g)|_ℂ - |g - (r : ℂ) • (f + g)|_ℂ‖ ≤
-      ‖|f|_ℂ - |g|_ℂ‖ := by
-  exact HasSolidQuasiSeminorm.norm_le_norm_of_abs_le_abs
+      ‖|f|_ℂ - |g|_ℂ‖ :=
+  HasSolidQuasiSeminorm.norm_le_norm_of_abs_le_abs
     (abs_modulus_sub_modulus_le_of_mixing f g hr hr_half)
 
 end Mixing
@@ -178,15 +178,15 @@ variable [HasSolidQuasiSeminorm (selfAdjoint Z)]
 
 /-- In a complex normed vector lattice, a `C`-Lipschitz-SPR estimate on pairs with
 phase distance at least `(1 / √2) * √(‖f‖ ^ 2 + ‖g‖ ^ 2)` gives Lipschitz-SPR on the
- whole subspace with constant `√2 * C`. -/
+whole subspace with constant `√2 * C`. -/
 theorem doesLipschitzSPRWith_of_almost_orthogonal
     (F : Submodule ℂ Z) {C : ℝ} (hC : 0 < C)
     (horth : ∀ f ∈ F, ∀ g ∈ F,
       (1 / Real.sqrt 2) * Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) ≤
         inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ →
       inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖) :
-    DoesLipschitzSPRWith (Real.sqrt 2 * C) (F : Set Z) := by
-  exact PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_normed_complex
+    DoesLipschitzSPRWith (Real.sqrt 2 * C) (F : Set Z) :=
+  PhaseRetrieval.hasLipschitzSPROn_of_almost_orthogonal_normed_complex
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by rw [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half)

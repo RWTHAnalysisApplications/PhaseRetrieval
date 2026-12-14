@@ -31,7 +31,7 @@ section PR
 variable {E : Type*} [AddCommGroup E] [Lattice E] [IsOrderedAddMonoid E]
 variable [VectorLattice E]
 
-/-- For all `a, b ∈ ℝ` holds that `||a+b|-|a-b|| = 2(|a|∧|b|)`. -/
+/-- For all real `a` and `b`, `|(|a + b| - |a - b|)| = 2 * min |a| |b|`. -/
 private lemma real_abs_abs_add_sub_abs_sub (a b : ℝ) :
     |(|a + b| - |a - b|)| = 2 * min |a| |b| := by
   simp only [abs, max_def, min_def]

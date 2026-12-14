@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 # Orthogonal reduction in real vector lattices
 
 Given vectors `f, g` and a real parameter `0 ≤ r ≤ 1 / 2`, the transformation
-replaces `(f, g) ↦ (f - r • (f + g), g - r • (f + g))`, which we refer to as
+`(f, g) ↦ (f - r • (f + g), g - r • (f + g))`, which we refer to as
 *simultaneous mixing*, does not increase the discrepancy `‖|f| - |g|‖`.
 
 This allows Lipschitz stable phase retrieval (SPR) to be tested on orthogonal pairs
@@ -55,8 +55,8 @@ variable [Norm E] [IsQuasiSeminorm E] [HasSolidQuasiSeminorm E]
 does not increase the discrepancy between lattice absolute values. -/
 theorem norm_abs_sub_abs_le_of_mixing (f g : E) {r : ℝ}
     (hr : 0 ≤ r) (hr_half : r ≤ 1 / 2) :
-    ‖|f - r • (f + g)| - |g - r • (f + g)|‖ ≤ ‖|f| - |g|‖ := by
-  exact HasSolidQuasiSeminorm.norm_le_norm_of_abs_le_abs
+    ‖|f - r • (f + g)| - |g - r • (f + g)|‖ ≤ ‖|f| - |g|‖ :=
+  HasSolidQuasiSeminorm.norm_le_norm_of_abs_le_abs
     (abs_abs_sub_abs_le_of_mixing f g hr hr_half)
 
 end Mixing
@@ -74,8 +74,8 @@ theorem exists_orthogonal_pair (f g : Lp ℝ 2 μ) :
       ∃ v ∈ Submodule.span ℝ ({f, g} : Set (Lp ℝ 2 μ)),
         ⟪u, v⟫_ℝ = 0 ∧
         min_{‖ω : ℝ‖ = 1} ‖u - ω • v‖ = min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ∧
-        ‖|u| - |v|‖ ≤ ‖|f| - |g|‖ := by
-  exact PhaseRetrieval.exists_orthogonal_pair (𝕜 := ℝ) (⊤ : Submodule ℝ (Lp ℝ 2 μ))
+        ‖|u| - |v|‖ ≤ ‖|f| - |g|‖ :=
+  PhaseRetrieval.exists_orthogonal_pair (𝕜 := ℝ) (⊤ : Submodule ℝ (Lp ℝ 2 μ))
     (fun f : Lp ℝ 2 μ ↦ |f|)
     (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half)
@@ -86,8 +86,8 @@ theorem doesLipschitzSPRWith_iff_orthogonal
     (F : Submodule ℝ (Lp ℝ 2 μ)) (C : ℝ) :
     DoesLipschitzSPRWith C (F : Set (Lp ℝ 2 μ)) ↔
       0 < C ∧ ∀ f ∈ F, ∀ g ∈ F, ⟪f, g⟫_ℝ = 0 →
-        min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ := by
-  exact PhaseRetrieval.hasLipschitzSPROn_iff_orthogonal (𝕜 := ℝ)
+        min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ :=
+  PhaseRetrieval.hasLipschitzSPROn_iff_orthogonal (𝕜 := ℝ)
     F (fun f : Lp ℝ 2 μ ↦ |f|)
     (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half) C

@@ -30,10 +30,11 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E] [IsQuasiSeminorm E]
 variable [AddCommGroup R] [Norm R] [IsQuasiSeminorm R]
 variable {M : E → R} {s : Set E}
 
-variable {C A D : ℝ} (hC : 0 < C) (hA : 0 < A) (hD : 0 < D)
-variable {γ : ℝ} (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1)
+variable {C A D γ : ℝ}
 
 section SeparatedPairs
+
+variable (hC : 0 < C) (hA : 0 < A) (hD : 0 < D) (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1)
 
 include hC hγ_pos hγ_le in
 private lemma le_mul_of_holder_bound {d m B t : ℝ}
@@ -103,8 +104,7 @@ theorem hasLipschitzSPROn_of_hasHolderSPROn_of_separated_pairs
       mul_le_mul_of_nonneg_left
         (phaseDistance_le_of_holder_of_separated hC hD hholder.2.1 hholder.2.2.1
           (hholder.2.2.2 u hu v hv) hsep) hA.le
-    _ = A * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ) * ‖M u - M v‖ :=
-      by ring
+    _ = A * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ) * ‖M u - M v‖ := by ring
     _ ≤ A * C ^ (1 / γ) * (Real.sqrt 2 * D) ^ ((1 - γ) / γ) * ‖M f - M g‖ :=
       mul_le_mul_of_nonneg_left hM (by positivity)
 

@@ -16,8 +16,8 @@ This file introduces the usual phase distance in real or complex quasi-seminorme
 It establishes that:
 * For homogeneous quasi-norms, zero phase distance characterizes phase equivalence.
 * Over the real scalars, phase distance equals `min ‖f - g‖ ‖f + g‖` and is always attained.
-* A lower semicontinuous phase objective attains the infimum, which is always the case on
-normed spaces.
+* If `α ↦ ‖f - α • g‖` is lower semicontinuous on the unit sphere of `𝕜`, the infimum is
+attained; this is always the case on normed spaces.
 * A linear map with a lower or an upper norm bound rescales phase distance by at most that
 bound.
 * Phase distance is jointly continuous when the homogeneous quasi-seminorm is continuous in
@@ -40,7 +40,7 @@ variable [AddCommGroup E] [Module 𝕜 E] [Norm E]
 
 variable (𝕜) in
 /-- The phase distance between `f` and `g` is the infimum of the distances between `f`
-and `α • g` for every `α ∈ 𝕜` with `|α|=1`. -/
+and `α • g` for every `α ∈ 𝕜` with `‖α‖ = 1`. -/
 @[nolint unusedArguments]
 noncomputable def phaseDistance [IsQuasiSeminorm E] (f g : E) : ℝ :=
   -- The quasi-seminorm assumption is unused in the body: the phase-distance notation passes it
@@ -151,8 +151,8 @@ theorem phaseDistance_le_norm_sub (f g : E) :
 
 /-- The phase distance from a vector to itself is zero. -/
 @[simp] theorem phaseDistance_self (f : E) :
-    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • f‖ = 0 := by
-  exact le_antisymm
+    inf_{‖ω : 𝕜‖ = 1} ‖f - ω • f‖ = 0 :=
+  le_antisymm
     (by simpa only [sub_self, IsQuasiSeminorm.norm_zero] using
       phaseDistance_le_norm_sub (𝕜 := 𝕜) f f)
     (phaseDistance_nonneg f f)
@@ -174,7 +174,8 @@ theorem exists_phaseDistance_eq_norm_sub_smul [IsPhaseDistanceAttained 𝕜 E] (
     ∃ α : 𝕜, ‖α‖ = 1 ∧ min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = ‖f - α • g‖ :=
   IsPhaseDistanceAttained.exists_eq_norm_sub_smul f g
 
-/-- A lower semicontinuous phase objective attains phase distance. -/
+/-- If `α ↦ ‖f - α • g‖` is lower semicontinuous on the unit sphere of `𝕜`, the infimum
+defining the phase distance is attained. -/
 theorem exists_phaseDistance_eq_norm_sub_smul_of_lowerSemicontinuousOn (f g : E)
     (h : LowerSemicontinuousOn (fun α : 𝕜 ↦ ‖f - α • g‖) (Metric.sphere 0 1)) :
     ∃ α : 𝕜, ‖α‖ = 1 ∧ inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = ‖f - α • g‖ := by
@@ -288,8 +289,8 @@ theorem mul_phaseDistance_le_phaseDistance_map_le_mul {T : E →ₗ[𝕜] F} {a 
     (ha : 0 < a) (hb : 0 < b) (hTa : ∀ x : E, a * ‖x‖ ≤ ‖T x‖)
     (hTb : ∀ x : E, ‖T x‖ ≤ b * ‖x‖) (f g : E) :
     a * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ ≤ inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ∧
-      inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ := by
-  exact ⟨mul_phaseDistance_le_phaseDistance_map ha hTa f g,
+      inf_{‖ω : 𝕜‖ = 1} ‖T f - ω • T g‖ ≤ b * inf_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ :=
+  ⟨mul_phaseDistance_le_phaseDistance_map ha hTa f g,
     phaseDistance_map_le_mul hb hTb f g⟩
 
 /-- A linear map `T` with `‖T x‖ = ‖x‖` preserves phase distance. -/
@@ -435,7 +436,7 @@ open scoped InnerProductSpace
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
 /-- For orthogonal vectors `f`, `g`, every scalar `ω` of modulus one satisfies
-`‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
+`‖f - ω • g‖ = √(‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
 theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : ⟪f, g⟫_𝕜 = 0)
     {ω : 𝕜} (hω : ‖ω‖ = 1) : ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg (f - ω • g))]
@@ -443,7 +444,7 @@ theorem norm_sub_smul_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : ⟪f, g⟫_𝕜 
     map_zero, sub_zero, norm_smul, hω, one_mul]
 
 /-- The phase distance between orthogonal vectors in a real or complex inner product space
-is `Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
+is `√(‖f‖ ^ 2 + ‖g‖ ^ 2)`. -/
 theorem phaseDistance_eq_sqrt_of_inner_eq_zero {f g : H} (hfg : ⟪f, g⟫_𝕜 = 0) :
     min_{‖ω : 𝕜‖ = 1} ‖f - ω • g‖ = Real.sqrt (‖f‖ ^ 2 + ‖g‖ ^ 2) := by
   apply IsLeast.csInf_eq

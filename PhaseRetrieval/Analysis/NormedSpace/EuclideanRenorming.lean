@@ -48,7 +48,6 @@ private lemma norm_comp_conjugate_diagonal_le_one
       ‖C₀ z‖ ≤ ‖C‖ * ‖b.repr.symm z‖ := C.le_opNorm _
       _ = ‖C‖ * ‖z‖ := by rw [b.repr.symm.norm_map]
       _ ≤ 1 * ‖z‖ := mul_le_mul_of_nonneg_right hC (norm_nonneg z)
-      _ = 1 * ‖z‖ := rfl
   let e₁ : EuclideanSpace 𝕜 (Fin 2) := EuclideanSpace.single 0 1
   have hp₀ : ‖C₀ (((R : ℝ) : 𝕜) • e₁)‖ ≤ 1 := by
     simpa [C₀, e₁] using hp
@@ -68,8 +67,7 @@ private lemma norm_comp_conjugate_diagonal_le_one
       abs_of_pos hc_pos] at ⊢
     change (a * ‖q 0‖) ^ 2 + (c * ‖q 1‖) ^ 2 ≤ 1 ^ 2
     rw [mul_pow, mul_pow, ha_sq, hc_sq]
-    nlinarith [mul_nonneg hε_pos.le
-      (sq_nonneg ‖q 1‖)]
+    nlinarith [mul_nonneg hε_pos.le (sq_nonneg ‖q 1‖)]
   apply (C.comp D).opNorm_le_bound (by norm_num)
   intro y
   let x := b.repr y
@@ -193,10 +191,10 @@ private lemma exists_determinant_increasing_perturbation
     nlinarith
   let a := √(1 + ε * (R ^ 2 - 1))
   let c := √(1 - ε)
-  have ha_sq : a ^ 2 = 1 + ε * (R ^ 2 - 1) := by
-    exact Real.sq_sqrt (by positivity)
-  have hc_sq : c ^ 2 = 1 - ε := by
-    exact Real.sq_sqrt (by linarith)
+  have ha_sq : a ^ 2 = 1 + ε * (R ^ 2 - 1) :=
+    Real.sq_sqrt (by positivity)
+  have hc_sq : c ^ 2 = 1 - ε :=
+    Real.sq_sqrt (by linarith)
   have ha_pos : 0 < a := Real.sqrt_pos.2 (by positivity)
   have hc_pos : 0 < c := Real.sqrt_pos.2 (by linarith)
   let d : Fin 2 → 𝕜 := fun i ↦ if i = 0 then (a : 𝕜) else (c : 𝕜)
@@ -234,16 +232,16 @@ private lemma exists_maximal_determinant_map
     rw [continuous_clm_apply]
     intro x
     fun_prop
-  have hobjective : Continuous objective := by
-    exact (ContinuousLinearMap.continuous_det.comp hcomp).norm
+  have hobjective : Continuous objective :=
+    (ContinuousLinearMap.continuous_det.comp hcomp).norm
   obtain ⟨A, hA, hmax⟩ := (isCompact_closedBall (0 : H →L[𝕜] E) 1).exists_isMaxOn
     (by simp) hobjective.continuousOn
   have hA' : ‖A‖ ≤ 1 := by
     simpa only [Metric.mem_closedBall, dist_zero_right] using hA
   let r : ℝ := (‖(e₀.symm : H →L[𝕜] E)‖ + 1)⁻¹
   let B : H →L[𝕜] E := ((r : ℝ) : 𝕜) • (e₀.symm : H →L[𝕜] E)
-  have hr_pos : 0 < r := by
-    exact inv_pos.mpr (by positivity)
+  have hr_pos : 0 < r :=
+    inv_pos.mpr (by positivity)
   have hr_ne : ((r : ℝ) : 𝕜) ≠ 0 := by
     exact_mod_cast ne_of_gt hr_pos
   have hB : ‖B‖ ≤ 1 := by
@@ -334,20 +332,18 @@ private lemma exists_euclidean_equiv_with_norm_bounds
     (A.toLinearMap.linearEquivOfInjective hA_injective
       (finrank_euclideanSpace_fin.trans hdim.symm)).toContinuousLinearEquiv
   refine ⟨Aequiv.symm, ?_, hA⟩
-  have hsymm : ‖(Aequiv.symm : E →L[𝕜] EuclideanSpace 𝕜 (Fin 2))‖ ≤ √2 := by
-    apply Aequiv.symm.toContinuousLinearMap.opNorm_le_bound (Real.sqrt_nonneg 2)
-    intro x
-    have h :=
-      norm_le_sqrt_two_mul_of_maximal_determinant e₀ A hA hdet hmax (Aequiv.symm x)
-    convert h using 1
-    · rfl
-    · congr 2
-      change x = Aequiv (Aequiv.symm x)
-      exact (Aequiv.apply_symm_apply x).symm
-  exact hsymm
+  apply Aequiv.symm.toContinuousLinearMap.opNorm_le_bound (Real.sqrt_nonneg 2)
+  intro x
+  have h :=
+    norm_le_sqrt_two_mul_of_maximal_determinant e₀ A hA hdet hmax (Aequiv.symm x)
+  convert h using 1
+  · rfl
+  · congr 2
+    change x = Aequiv (Aequiv.symm x)
+    exact (Aequiv.apply_symm_apply x).symm
 
-/-- Every two-dimensional real or complex normed space admits a Euclidean equivalence
-with normalized distortion at most `√2`. -/
+/-- Every two-dimensional real or complex normed space admits a continuous linear equivalence
+`e` onto Euclidean space with `(1 / √2) * ‖e x‖ ≤ ‖x‖ ≤ ‖e x‖`. -/
 theorem exists_euclidean_equiv_with_pointwise_norm_bounds
     [FiniteDimensional 𝕜 E]
     (hdim : finrank 𝕜 E = 2) :
@@ -373,34 +369,36 @@ theorem exists_euclidean_equiv_span_pair_of_linearIndependent
     {f g : E} (hfg : LinearIndependent 𝕜 ![f, g]) :
     ∃ e : Submodule.span 𝕜 ({f, g} : Set E) ≃ₗ[𝕜] EuclideanSpace 𝕜 (Fin 2),
       ∀ x : Submodule.span 𝕜 ({f, g} : Set E),
-        ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖ := by
-  have hdim : Module.finrank 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) = 2 := by
+        ‖(x : E)‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ √2 * ‖(x : E)‖ := by
+  have hdim : finrank 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) = 2 := by
     rw [← Matrix.range_cons_cons_empty f g ![]]
     exact finrank_span_eq_card hfg
   let : FiniteDimensional 𝕜 (Submodule.span 𝕜 ({f, g} : Set E)) :=
     FiniteDimensional.of_finrank_pos (by omega)
   obtain ⟨e, he⟩ := exists_euclidean_equiv_with_pointwise_norm_bounds hdim
   refine ⟨e.toLinearEquiv, fun x ↦ ⟨(he x).2, ?_⟩⟩
-  change ‖e x‖ ≤ Real.sqrt 2 * ‖(x : E)‖
+  change ‖e x‖ ≤ √2 * ‖(x : E)‖
   exact (div_le_iff₀' (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))).mp
     (by simpa only [one_div, inv_mul_eq_div, Submodule.norm_coe] using (he x).1)
 
-/-- The normalized real form of the two-dimensional Euclidean renorming. -/
+/-- Every two-dimensional real normed space admits a continuous linear equivalence `e` onto
+Euclidean space with `(1 / √2) * ‖e x‖ ≤ ‖x‖ ≤ ‖e x‖`. -/
 theorem exists_real_euclidean_equiv_norm_bounds
     [NormedSpace ℝ E]
     [FiniteDimensional ℝ E]
     (hdim : finrank ℝ E = 2) :
     ∃ e : E ≃L[ℝ] EuclideanSpace ℝ (Fin 2),
-      ∀ x, (1 / √2) * ‖e x‖ ≤ ‖x‖ ∧ ‖x‖ ≤ ‖e x‖ := by
-  exact exists_euclidean_equiv_with_pointwise_norm_bounds hdim
+      ∀ x, (1 / √2) * ‖e x‖ ≤ ‖x‖ ∧ ‖x‖ ≤ ‖e x‖ :=
+  exists_euclidean_equiv_with_pointwise_norm_bounds hdim
 
-/-- The normalized complex form of the two-dimensional Euclidean renorming. -/
+/-- Every two-dimensional complex normed space admits a continuous linear equivalence `e` onto
+Euclidean space with `(1 / √2) * ‖e x‖ ≤ ‖x‖ ≤ ‖e x‖`. -/
 theorem exists_complex_euclidean_equiv_norm_bounds
     [NormedSpace ℂ E]
     [FiniteDimensional ℂ E]
     (hdim : finrank ℂ E = 2) :
     ∃ e : E ≃L[ℂ] EuclideanSpace ℂ (Fin 2),
-      ∀ x, (1 / √2) * ‖e x‖ ≤ ‖x‖ ∧ ‖x‖ ≤ ‖e x‖ := by
-  exact exists_euclidean_equiv_with_pointwise_norm_bounds hdim
+      ∀ x, (1 / √2) * ‖e x‖ ≤ ‖x‖ ∧ ‖x‖ ≤ ‖e x‖ :=
+  exists_euclidean_equiv_with_pointwise_norm_bounds hdim
 
 end PhaseRetrieval

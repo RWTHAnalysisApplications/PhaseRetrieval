@@ -70,8 +70,8 @@ theorem doesLipschitzSPRWith_of_doesHolderSPRWith
     (F : Submodule ℝ E) {C γ : ℝ}
     (h : DoesHolderSPRWith C γ (F : Set E)) :
     DoesLipschitzSPRWith
-      (C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set E) := by
-  exact PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_normed_real
+      (C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set E) :=
+  PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_normed_real
     F (fun f : E ↦ |f|)
     (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half) h
@@ -90,8 +90,8 @@ theorem doesLipschitzSPRWith_of_doesHolderSPRWith_L2
     (F : Submodule ℝ (Lp ℝ 2 μ)) {C γ : ℝ}
     (h : DoesHolderSPRWith C γ (F : Set (Lp ℝ 2 μ))) :
     DoesLipschitzSPRWith
-      (C ^ (1 / γ) * Real.sqrt 2 ^ ((1 - γ) / γ)) (F : Set (Lp ℝ 2 μ)) := by
-  exact PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_innerProduct
+      (C ^ (1 / γ) * Real.sqrt 2 ^ ((1 - γ) / γ)) (F : Set (Lp ℝ 2 μ)) :=
+  PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_innerProduct
     F (fun f : Lp ℝ 2 μ ↦ |f|)
     (fun ω hω f _ ↦ by simp only [abs_smul', ← Real.norm_eq_abs, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_abs_sub_abs_le_of_mixing f g hr hr_half) h

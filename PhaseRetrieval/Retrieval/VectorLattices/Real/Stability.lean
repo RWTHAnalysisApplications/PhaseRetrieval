@@ -11,8 +11,8 @@ import BanLat.QuasiNormed.Lattice
 # Stability of phase retrieval (SPR) in real vector lattices
 
 This file defines Lipschitz-SPR and Hölder-SPR for subsets of real quasi-seminormed vector lattices:
-* Lipschitz-SPR: `min_{‖ω : ℝ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f| - |g|‖`.
-* Hölder-SPR: `min_{‖ω : ℝ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f| - |g|‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)`.
+* Lipschitz-SPR: `min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖`.
+* Hölder-SPR: `min_{‖ω : ℝ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`.
 Both inequalities hold for all `f, g ∈ s`, with `C > 0` and `0 < γ ≤ 1`.
 
 Predicates ending in `With` fix the supplied parameters, whereas omitted parameters are
@@ -44,7 +44,7 @@ variable [Norm E] [IsQuasiSeminorm E]
 /-- Specializes `HasLipschitzSPROn` to `f ↦ |f|` over `ℝ`.
 
 A subset `s ⊆ E` does `C`-Lipschitz-SPR when `C > 0` and
-`min ‖f - g‖ ‖f + g‖ ≤ C · ‖|f| - |g|‖` for all `f, g ∈ s`. -/
+`min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖` for all `f, g ∈ s`. -/
 def DoesLipschitzSPRWith (C : ℝ) (s : Set E) : Prop :=
   PhaseRetrieval.HasLipschitzSPROn ℝ (fun f : E ↦ |f|) C s
 
@@ -57,14 +57,14 @@ theorem doesLipschitzSPRWith_iff (C : ℝ) (s : Set E) :
   rfl
 
 /-- A subset `s ⊆ E` does Lipschitz-SPR when there exists `C > 0` such that
-`min ‖f - g‖ ‖f + g‖ ≤ C · ‖|f| - |g|‖` for all `f, g ∈ s`. -/
+`min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖` for all `f, g ∈ s`. -/
 def DoesLipschitzSPR (s : Set E) : Prop :=
   ∃ C : ℝ, DoesLipschitzSPRWith C s
 
 /-- Specializes `HasHolderSPROn` to `f ↦ |f|` over `ℝ`.
 
 A subset `s ⊆ E` does `(C, γ)`-Hölder-SPR when `C > 0`, `0 < γ ≤ 1`, and
-`min ‖f - g‖ ‖f + g‖ ≤ C · ‖|f| - |g|‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)` for all `f, g ∈ s`. -/
+`min ‖f - g‖ ‖f + g‖ ≤ C * ‖|f| - |g|‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)` for all `f, g ∈ s`. -/
 def DoesHolderSPRWith (C γ : ℝ) (s : Set E) : Prop :=
   PhaseRetrieval.HasHolderSPROn ℝ (fun f : E ↦ |f|) C γ s
 

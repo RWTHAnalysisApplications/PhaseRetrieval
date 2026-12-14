@@ -9,7 +9,7 @@ import PhaseRetrieval.Retrieval.VectorLattices.Complex.OrthogonalReduction
 /-!
 # Hölder stability implies Lipschitz stability in complex vector lattices
 
-This file states that, over linear subspaces of complex normed vector lattices,
+This file shows that, over linear subspaces of complex normed vector lattices,
 Hölder stable phase retrieval (SPR) at any fixed exponent `0 < γ ≤ 1` implies
 Lipschitz-SPR (changing the recovery constant).
 
@@ -27,14 +27,12 @@ section QuasiNormedVectorLattice
 
 open scoped QuasiNormedSelfAdjoint
 
-variable [AddCommGroup Z] [Module ℂ Z] [Norm Z] [IsQuasiNorm Z] [instNormSMul : NormSMulClass ℂ Z]
+variable [AddCommGroup Z] [Module ℂ Z] [Norm Z] [IsQuasiNorm Z] [NormSMulClass ℂ Z]
 variable [StarAddMonoid Z] [StarModule ℂ Z]
 variable [Lattice (selfAdjoint Z)] [IsOrderedAddMonoid (selfAdjoint Z)]
 variable [ComplexVectorLattice Z]
-variable [instUniformComplete : IsUniformlyCompleteComplexVectorLattice Z]
-variable [instSolid : HasSolidQuasiSeminorm (selfAdjoint Z)]
-
-include instNormSMul instUniformComplete instSolid
+variable [IsUniformlyCompleteComplexVectorLattice Z]
+variable [HasSolidQuasiSeminorm (selfAdjoint Z)]
 
 /-- Let `F` be a complex linear subspace of a complex quasi-normed vector lattice,
 with uniform Euclidean comparison factor `D` over all two-dimensional complex subspaces of `F`.
@@ -100,10 +98,8 @@ variable [NormedAddCommGroup Z] [NormedSpace ℂ Z]
 variable [StarAddMonoid Z] [StarModule ℂ Z]
 variable [Lattice (selfAdjoint Z)] [IsOrderedAddMonoid (selfAdjoint Z)]
 variable [ComplexVectorLattice Z]
-variable [instUniformComplete : IsUniformlyCompleteComplexVectorLattice Z]
-variable [instSolid : HasSolidQuasiSeminorm (selfAdjoint Z)]
-
-include instUniformComplete instSolid
+variable [IsUniformlyCompleteComplexVectorLattice Z]
+variable [HasSolidQuasiSeminorm (selfAdjoint Z)]
 
 /-- In a subspace of a complex normed vector lattice, `(C, γ)`-Hölder-SPR
 implies Lipschitz-SPR with constant
@@ -112,8 +108,8 @@ theorem doesLipschitzSPRWith_of_doesHolderSPRWith
     (F : Submodule ℂ Z) {C γ : ℝ}
     (h : DoesHolderSPRWith C γ (F : Set Z)) :
     DoesLipschitzSPRWith
-      (Real.sqrt 2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set Z) := by
-  exact PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_normed
+      (Real.sqrt 2 * C ^ (1 / γ) * 2 ^ ((1 - γ) / γ)) (F : Set Z) :=
+  PhaseRetrieval.hasLipschitzSPROn_of_hasHolderSPROn_normed
     F (fun f : Z ↦ |f|_ℂ)
     (fun ω hω f _ ↦ by simp only [ComplexVectorLattice.modulus_smul, hω, one_smul])
     (fun f _ g _ r hr hr_half ↦ norm_modulus_sub_modulus_le_of_mixing f g hr hr_half) h
@@ -122,8 +118,8 @@ theorem doesLipschitzSPRWith_of_doesHolderSPRWith
 for `0 < γ ≤ 1` is equivalent to Lipschitz-SPR. -/
 theorem doesGammaHolderSPRWith_iff_doesLipschitzSPR
     (F : Submodule ℂ Z) {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1) :
-    DoesGammaHolderSPRWith γ (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
-  exact doesGammaHolderSPRWith_iff_doesLipschitzSPR_quasiNormed F
+    DoesGammaHolderSPRWith γ (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) :=
+  doesGammaHolderSPRWith_iff_doesLipschitzSPR_quasiNormed F
     (Real.one_le_sqrt.mpr (by norm_num : (1 : ℝ) ≤ 2))
     (fun f _ g _ hfg ↦
       PhaseRetrieval.exists_euclidean_equiv_span_pair_of_linearIndependent hfg) hγ hγ₁
@@ -131,8 +127,8 @@ theorem doesGammaHolderSPRWith_iff_doesLipschitzSPR
 /-- In a subspace of a complex normed vector lattice,
 Hölder-SPR is equivalent to Lipschitz-SPR. -/
 theorem doesHolderSPR_iff_doesLipschitzSPR (F : Submodule ℂ Z) :
-    DoesHolderSPR (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) := by
-  exact doesHolderSPR_iff_doesLipschitzSPR_quasiNormed F
+    DoesHolderSPR (F : Set Z) ↔ DoesLipschitzSPR (F : Set Z) :=
+  doesHolderSPR_iff_doesLipschitzSPR_quasiNormed F
     (Real.one_le_sqrt.mpr (by norm_num : (1 : ℝ) ≤ 2))
     (fun f _ g _ hfg ↦
       PhaseRetrieval.exists_euclidean_equiv_span_pair_of_linearIndependent hfg)

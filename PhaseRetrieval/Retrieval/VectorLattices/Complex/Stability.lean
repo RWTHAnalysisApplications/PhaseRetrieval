@@ -12,8 +12,8 @@ import PhaseRetrieval.Retrieval.VectorLattices.Complex.Basic
 
 This file defines Lipschitz-SPR and Hölder-SPR for subsets of complex vector lattices
 equipped with a quasi-seminorm:
-* Lipschitz-SPR: `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖`.
-* Hölder-SPR: `inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)`.
+* Lipschitz-SPR: `inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖`.
+* Hölder-SPR: `inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`.
 
 The scope `QuasiNormedSelfAdjoint` equips `selfAdjoint Z` with the ambient quasi-seminorm.
 
@@ -53,7 +53,7 @@ variable [ComplexVectorLattice Z]
 /-- Specializes `PhaseRetrieval.HasLipschitzSPROn` to `f ↦ |f|_ℂ` over `ℂ`.
 
 A subset `s ⊆ Z` does `C`-Lipschitz-SPR when `C > 0` and
-`inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
+`inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
 def DoesLipschitzSPRWith (C : ℝ) (s : Set Z) : Prop :=
   PhaseRetrieval.HasLipschitzSPROn ℂ (fun f : Z ↦ |f|_ℂ) C s
 
@@ -66,7 +66,7 @@ theorem doesLipschitzSPRWith_iff (C : ℝ) (s : Set Z) :
   rfl
 
 /-- A subset `s ⊆ Z` does Lipschitz-SPR when there exists `C > 0` such that
-`inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
+`inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖` for all `f, g ∈ s`. -/
 def DoesLipschitzSPR (s : Set Z) : Prop :=
   ∃ C : ℝ, DoesLipschitzSPRWith C s
 
@@ -75,7 +75,7 @@ def DoesLipschitzSPR (s : Set Z) : Prop :=
 /-- Specializes `PhaseRetrieval.HasHolderSPROn` to `f ↦ |f|_ℂ` over `ℂ`.
 
 A subset `s ⊆ Z` does `(C, γ)`-Hölder-SPR when `C > 0`, `0 < γ ≤ 1`, and, for `f, g ∈ s`,
-`inf_{‖ω : ℂ‖ = 1} ‖f - ω · g‖ ≤ C · ‖|f|_ℂ - |g|_ℂ‖ ^ γ · (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
+`inf_{‖ω : ℂ‖ = 1} ‖f - ω • g‖ ≤ C * ‖|f|_ℂ - |g|_ℂ‖ ^ γ * (‖f‖ + ‖g‖) ^ (1 - γ)`. -/
 def DoesHolderSPRWith (C γ : ℝ) (s : Set Z) : Prop :=
   PhaseRetrieval.HasHolderSPROn ℂ (fun f : Z ↦ |f|_ℂ) C γ s
 
@@ -223,8 +223,8 @@ theorem doesHolderSPRWith_of_doesLipschitzSPRWith
 /-! ## Stability passes to closures -/
 
 private lemma continuous_modulus [ComplexBanachLattice Z] :
-    Continuous (fun f : Z ↦ |f|_ℂ) := by
-  exact (LipschitzWith.of_dist_le_mul (K := 1) fun f g ↦ by
+    Continuous (fun f : Z ↦ |f|_ℂ) :=
+  (LipschitzWith.of_dist_le_mul (K := 1) fun f g ↦ by
     simpa only [NNReal.coe_one, one_mul, dist_eq_norm] using
       ComplexBanachLattice.norm_modulus_sub_modulus_le f g).continuous
 
