@@ -10,11 +10,12 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Sets of uniqueness for entire functions of Gaussian growth
 
-A set `Z` is a set of uniqueness for a class of functions if every function of the class that
-vanishes on `Z` vanishes identically. An entire function `F` with `‖F z‖ ≤ C exp (α |z|² / 2)`
-that vanishes on a set `Z ⊆ ℂ` of lower density greater than `α / π` vanishes identically. In
-particular, every lattice of covolume less than `π / α` is a set of uniqueness for such
-functions.
+A set `Z` is a set of uniqueness for a class of functions if two functions of the class that agree
+on `Z` are equal, and a vanishing set of uniqueness if every function of the class that vanishes
+on `Z` vanishes identically. The two notions agree for additive subgroups of functions. An entire
+function `F` with `‖F z‖ ≤ C exp (α |z|² / 2)` that vanishes on a set `Z ⊆ ℂ` of lower density
+greater than `α / π` vanishes identically. In particular, every lattice of covolume less than
+`π / α` is a vanishing set of uniqueness for such functions.
 -/
 
 open Metric Real
@@ -22,15 +23,45 @@ open scoped ENNReal
 
 namespace PhaseRetrieval
 
-/-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if every function in `𝓕` that
-vanishes on `Z` vanishes identically. -/
-def IsUniquenessSet {X Y : Type*} [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
+section UniquenessSets
+
+variable {X Y : Type*}
+
+/-- A set `Z` is a set of uniqueness for a class `𝓕` of functions if two functions in `𝓕` that
+agree on `Z` are equal. -/
+def IsUniquenessSet (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
+  ∀ F ∈ 𝓕, ∀ G ∈ 𝓕, Set.EqOn F G Z → F = G
+
+/-- A set `Z` is a vanishing set of uniqueness for a class `𝓕` of functions if every function in
+`𝓕` that vanishes on `Z` vanishes identically. -/
+def IsVanishingUniquenessSet [Zero Y] (𝓕 : Set (X → Y)) (Z : Set X) : Prop :=
   ∀ F ∈ 𝓕, Set.EqOn F 0 Z → F = 0
 
 /-- A set of uniqueness for a class of functions is a set of uniqueness for every subclass. -/
-theorem isUniquenessSet_of_subset {X Y : Type*} [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
+theorem isUniquenessSet_of_subset {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
     (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : IsUniquenessSet 𝓕 Z) : IsUniquenessSet 𝓖 Z :=
+  fun F hF G hG ↦ hZ F (h𝓖 hF) G (h𝓖 hG)
+
+/-- A vanishing set of uniqueness for a class of functions is one for every subclass. -/
+theorem isVanishingUniquenessSet_of_subset [Zero Y] {𝓕 𝓖 : Set (X → Y)} {Z : Set X}
+    (h𝓖 : 𝓖 ⊆ 𝓕) (hZ : IsVanishingUniquenessSet 𝓕 Z) : IsVanishingUniquenessSet 𝓖 Z :=
   fun F hF ↦ hZ F (h𝓖 hF)
+
+/-- A set of uniqueness for a class containing the zero function is a vanishing set of
+uniqueness. -/
+theorem IsUniquenessSet.isVanishingUniquenessSet [Zero Y] {𝓕 : Set (X → Y)} {Z : Set X}
+    (hZ : IsUniquenessSet 𝓕 Z) (h₀ : (0 : X → Y) ∈ 𝓕) : IsVanishingUniquenessSet 𝓕 Z :=
+  fun F hF h ↦ hZ F hF 0 h₀ h
+
+/-- For an additive subgroup of functions, the two notions of a set of uniqueness agree. -/
+theorem isUniquenessSet_iff_isVanishingUniquenessSet [AddGroup Y] {S : Type*}
+    [SetLike S (X → Y)] [AddSubgroupClass S (X → Y)] (s : S) {Z : Set X} :
+    IsUniquenessSet (s : Set (X → Y)) Z ↔ IsVanishingUniquenessSet (s : Set (X → Y)) Z :=
+  ⟨fun h ↦ h.isVanishingUniquenessSet (zero_mem s), fun h F hF G hG hFG ↦
+    sub_eq_zero.mp <| h (F - G) (sub_mem hF hG) fun z hz ↦ by
+      rw [Pi.sub_apply, hFG hz, sub_self, Pi.zero_apply]⟩
+
+end UniquenessSets
 
 /-- The entire functions of Gaussian growth `‖F z‖ ≤ C exp (α |z|² / 2)` for some constant `C`. -/
 def entireGaussianGrowth (α : ℝ) : Set (ℂ → ℂ) :=
@@ -337,20 +368,20 @@ theorem eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity {F : ℂ → ℂ} {α :
           gcongr
           exact le_max_left _ _
 
-/-- A set of lower density greater than `α / π` is a set of uniqueness for the entire functions of
-growth `exp (α |z|² / 2)`. -/
-theorem isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
+/-- A set of lower density greater than `α / π` is a vanishing set of uniqueness for the entire
+functions of growth `exp (α |z|² / 2)`. -/
+theorem isVanishingUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ}
     (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
-    IsUniquenessSet (entireGaussianGrowth α) Z :=
+    IsVanishingUniquenessSet (entireGaussianGrowth α) Z :=
   fun _ hF hzero ↦ eq_zero_of_le_analyticOrderAt_of_lt_lowerDensity hF (k := 1)
     (fun _ hz ↦ one_le_analyticOrderAt hF.1 (hzero hz)) (by rwa [Nat.cast_one, one_mul])
 
-/-- A lattice of covolume less than `π / α` is a set of uniqueness for the entire functions of
-growth `exp (α |z|² / 2)`. -/
-theorem isUniquenessSet_entireGaussianGrowth_zlattice (Γ : Submodule ℤ ℂ) [DiscreteTopology Γ]
-    [IsZLattice ℝ Γ] {α : ℝ} (hcovol : ZLattice.covolume Γ < π / α) :
-    IsUniquenessSet (entireGaussianGrowth α) Γ := by
-  refine isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity ?_
+/-- A lattice of covolume less than `π / α` is a vanishing set of uniqueness for the entire
+functions of growth `exp (α |z|² / 2)`. -/
+theorem isVanishingUniquenessSet_entireGaussianGrowth_zlattice (Γ : Submodule ℤ ℂ)
+    [DiscreteTopology Γ] [IsZLattice ℝ Γ] {α : ℝ} (hcovol : ZLattice.covolume Γ < π / α) :
+    IsVanishingUniquenessSet (entireGaussianGrowth α) Γ := by
+  refine isVanishingUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity ?_
   have hcov := ZLattice.covolume_pos Γ MeasureTheory.volume
   rw [lowerDensity_zlattice, ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hcov)]
   rcases le_or_gt α 0 with h | h

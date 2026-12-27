@@ -170,8 +170,9 @@ theorem fockSpace_subset_entireGaussianGrowth {α : ℝ} (hα : 0 < α) :
 theorem isUniquenessSet_fockSpace_of_lt_lowerDensity {Z : Set ℂ} {α : ℝ} (hα : 0 < α)
     (hZ : ENNReal.ofReal (α / π) < lowerDensity Z) :
     IsUniquenessSet (fockSpace α : Set (ℂ → ℂ)) Z :=
-  isUniquenessSet_of_subset (fockSpace_subset_entireGaussianGrowth hα)
-    (isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity hZ)
+  (isUniquenessSet_iff_isVanishingUniquenessSet (fockSpace α)).mpr <|
+    isVanishingUniquenessSet_of_subset (fockSpace_subset_entireGaussianGrowth hα)
+      (isVanishingUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity hZ)
 
 private lemma shift_mem_fockSpace {α : ℝ} (hα : 0 < α) {F : ℂ → ℂ} (hF : F ∈ fockSpace α)
     (z : ℂ) : (fun w ↦ F (w + z) * Complex.exp (-(α * conj z * w) - ((α / 2 * ‖z‖ ^ 2 : ℝ) : ℂ))) ∈
@@ -320,11 +321,12 @@ private lemma exists_norm_le_of_isModifiedSigma {Γ : Submodule ℤ ℂ} [Discre
 theorem isUniquenessSet_fockSpace_vadd_zlattice {α : ℝ} (hα : 0 < α) (Γ : Submodule ℤ ℂ)
     [DiscreteTopology Γ] [IsZLattice ℝ Γ] (hcovol : ZLattice.covolume Γ ≤ π / α) (v : ℂ) :
     IsUniquenessSet (fockSpace α : Set (ℂ → ℂ)) (v +ᵥ (Γ : Set ℂ)) := by
-  intro F hF hzero
+  refine (isUniquenessSet_iff_isVanishingUniquenessSet (fockSpace α)).mpr fun F hF hzero ↦ ?_
   have hcov := ZLattice.covolume_pos Γ volume
   rcases hcovol.lt_or_eq with hlt | heq
   · -- Below the critical covolume, the shifted lattice is too dense.
-    refine isUniquenessSet_fockSpace_of_lt_lowerDensity hα ?_ F hF hzero
+    refine (isUniquenessSet_fockSpace_of_lt_lowerDensity hα ?_).isVanishingUniquenessSet
+      (zero_mem _) F hF hzero
     rw [lowerDensity_vadd, lowerDensity_zlattice, ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hcov),
       div_lt_iff₀ Real.pi_pos, inv_mul_eq_div, lt_div_iff₀ hcov]
     rw [lt_div_iff₀ hα] at hlt

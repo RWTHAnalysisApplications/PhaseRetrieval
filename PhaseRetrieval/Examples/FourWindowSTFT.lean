@@ -79,6 +79,7 @@ private lemma phaseEquivalent_of_bargmann_eq_mul {f h : ℝ →₂[volume] ℂ} 
     (hZ : IsUniquenessSet (fockSpace (2 * π) : Set (ℂ → ℂ)) Z) (hloc : ∀ z ∈ Z, ∃ τ : ℂ,
       ‖τ‖ = 1 ∧ 𝓑 f z = τ * 𝓑 h z ∧ deriv (𝓑 f) z = τ * deriv (𝓑 h) z) :
     PhaseEquivalent ℂ f h := by
+  have hZ := hZ.isVanishingUniquenessSet (fockSpace (2 * π)).zero_mem
   have hle : fockSpace π ≤ fockSpace (2 * π) := by
     simpa only [polyanalyticFockSpace_one] using polyanalyticFockSpace_mono (n := 1) (m := 1)
       le_rfl Real.pi_pos (by linarith [Real.pi_pos] : π ≤ 2 * π)

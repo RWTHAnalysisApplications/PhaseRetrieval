@@ -388,7 +388,7 @@ private lemma eq_zero_iff_mem_of_quasiPeriods {Γ : Submodule ℤ ℂ} [Discrete
     refine Set.disjoint_left.mpr fun x hx hx' ↦ hzΓ ?_
     obtain ⟨γ, hγ, rfl⟩ := hx'
     simpa using Γ.sub_mem hx hγ
-  refine hS₀ (isUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity
+  refine hS₀ (isVanishingUniquenessSet_entireGaussianGrowth_of_lt_lowerDensity
     (Z := (Γ : Set ℂ) ∪ (z +ᵥ (Γ : Set ℂ))) ?_ S hgrowth ?_)
   · refine (ofReal_lt_two_mul_lowerDensity Γ).trans_le ?_
     rw [two_mul]
