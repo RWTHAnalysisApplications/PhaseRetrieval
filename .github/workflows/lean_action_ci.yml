@@ -18,6 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
+      # doc-gen4 before v4.37 can fail with "resource exhausted (error code: 12, not enough
+      # memory)" while it spawns its source-link jobs (leanprover/doc-gen4#434). Memory
+      # overcommit is enabled as a workaround until the toolchain can be updated.
+      - name: Allow memory overcommit for the documentation build
+        if: github.ref == 'refs/heads/main'
+        run: sudo sysctl -w vm.overcommit_memory=1
       # Builds the API documentation and deploys it to GitHub Pages, for pushes to `main` only.
-      - uses: leanprover-community/docgen-action@v1
+      - uses: leanprover-community/docgen-action@main
         if: github.ref == 'refs/heads/main'
