@@ -173,12 +173,12 @@ uses the same Lean toolchain:
 [[require]]
 name = "PhaseRetrieval"
 git = "https://github.com/RWTHAnalysisApplications/PhaseRetrieval"
-rev = "main"
+rev = "v0.1.0"
 ```
 
-There is no release yet. The first one will be tagged `v0.1.0`, built with Lean and Mathlib
-`v4.35.0`; later releases follow the pattern `vMAJOR.MINOR.PATCH`. Until then, use `main`. Tags
-named after a Lean version, such as `v4.35.0`, are created automatically whenever the toolchain is
+The current release is `v0.1.0`, built with Lean and Mathlib `v4.35.0`; releases follow the
+pattern `vMAJOR.MINOR.PATCH`. Use `rev = "main"` for the latest development version. Tags named
+after a Lean version, such as `v4.35.0`, are created automatically whenever the toolchain is
 updated and mark the first commit on that toolchain.
 
 The [API documentation](https://rwthanalysisapplications.github.io/PhaseRetrieval/docs/) is
