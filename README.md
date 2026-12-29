@@ -216,6 +216,11 @@ theorem statements and reviewed every signature; the proofs were written by LLM 
 adapted from BanLat; an introduction to this way of working is given
 [here](https://davidmunozlahoz.github.io/aymath/The-LLM/#the-llm).
 
+## Contributing
+
+Contributions are welcome through pull requests. [CONTRIBUTING.md](CONTRIBUTING.md) describes the
+process and what a change should satisfy.
+
 ## References
 
 Lean files in this repository do not cite the literature, so the sources of the formalized
