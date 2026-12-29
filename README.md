@@ -13,6 +13,9 @@ continuous.
 Every statement in the library is checked by Lean. The library contains no custom
 axioms.
 
+The [API documentation](https://rwthanalysisapplications.github.io/PhaseRetrieval/docs/) lists
+every definition and theorem with its statement and is searchable.
+
 ## What is formalized
 
 The library has three settings, each with
@@ -178,22 +181,19 @@ There is no release yet. The first one will be tagged `v0.1.0`, built with Lean 
 named after a Lean version, such as `v4.35.0`, are created automatically whenever the toolchain is
 updated and mark the first commit on that toolchain.
 
-API documentation can be generated locally with
-[doc-gen4](https://github.com/leanprover/doc-gen4):
+The [API documentation](https://rwthanalysisapplications.github.io/PhaseRetrieval/docs/) is
+rebuilt from `main` on every push. The library's own pages start at
+[`PhaseRetrieval`](https://rwthanalysisapplications.github.io/PhaseRetrieval/docs/PhaseRetrieval.html).
+To generate it locally with [doc-gen4](https://github.com/leanprover/doc-gen4), run
 
 ```bash
 cd docbuild
 lake build PhaseRetrieval:docs
-```
-
-This writes a static website to `docbuild/.lake/build/doc`. Its search and navigation do not work
-when `index.html` is opened directly as a file, so serve the folder locally,
-
-```bash
 python3 -m http.server 8000 --directory .lake/build/doc
 ```
 
-and open <http://localhost:8000> in a browser.
+and open <http://localhost:8000> in a browser. The pages must be served this way, because search
+and navigation do not work when `index.html` is opened as a file.
 
 ## Conventions
 
